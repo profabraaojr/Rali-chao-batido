@@ -1,0 +1,82 @@
+# Chão Batido: registro de decisões
+
+Decisões aprovadas pelo criador na entrevista de concepção, concluída em 29/12/2026.
+Mudanças futuras devem citar o número da decisão, o motivo e as consequências.
+
+## A. Identidade
+
+1. Experiência híbrida: física coerente com assistências ajustáveis.
+2. Referência de dirigibilidade: Colin McRae Rally 2.0 e DiRT 3.
+3. Universo: rali brasileiro atual, com carros compactos e picapes. Neve em etapas internacionais.
+4. Nome: Chão Batido.
+5. Público principal: jogador casual de PC.
+6. Visual: realismo com direção de arte e qualidade gráfica ajustável.
+7. Experiência central: superar o cronômetro. É o critério de desempate entre recursos.
+
+## B. Plataforma e tecnologia
+
+8. Navegador primeiro, Windows depois. Salvamento e carregamento de arquivos isolados desde o início.
+9. Máquina mínima: notebook comum com vídeo integrado e 8 GB de RAM (meta: 30 FPS, qualidade baixa).
+   Alvo da qualidade alta: placa na faixa da GTX 1650 e 16 GB de RAM (meta: 60 FPS em 1080p).
+10. Fantasmas e ranking em duas fases: local primeiro, online depois. Sem multiplayer em tempo real.
+11. TypeScript, Three.js e WebGL 2, com shaders isolados no módulo de renderização.
+
+## C. Física e dirigibilidade
+
+12. Modelo próprio de suspensão, pneus, motor, câmbio e diferencial sobre o Rapier (carroceria e colisões). Passo fixo.
+13. Trações dianteira, integral e traseira, calibradas nessa ordem.
+14. Três perfis de assistência (Iniciante, Intermediário, Piloto), com ajuste fino. Recordes guardam as assistências usadas.
+15. Dano visual e mecânico leve. Carro inteiro a cada tentativa no contrarrelógio; dano acumulado no campeonato; opção só visual.
+16. Câmeras: perseguição próxima (padrão) e distante, capô, para-choque e cockpit. Replay no roadmap.
+
+## D. Veículos
+
+17. Três veículos originais, sem marcas reais: hatch compacto (dianteira), hatch de competição (integral), picape leve (traseira).
+18. Modelagem por scripts no Blender. O hatch compacto é o teste de qualidade antes dos demais.
+19. Personalização estética e acerto básico: pneus, suspensão, altura, freio e câmbio.
+
+## E. Pistas e ambientes
+
+20. Quatro ambientes, nesta ordem: interior de terra vermelha, serra e mata, sertão, Patagônia.
+21. Duas pistas por ambiente, também no sentido inverso: 8 traçados, 16 percursos.
+22. Clima e horário escolhidos antes da largada e constantes até a chegada. Quatro horários; climas próprios de cada ambiente.
+23. Editor de pistas para desenvolvedores, em página separada. Editor para jogadores no roadmap.
+
+## F. Modos de jogo
+
+24. Contrarrelógio, treinamento, campeonato e carreira, nessa ordem. Desafios no roadmap.
+25. Rivais com tempos e fantasmas gerados por piloto virtual durante o desenvolvimento, em três dificuldades.
+
+## G. Interface
+
+26. HUD enxuto, com elementos opcionais, tamanho ajustável e informação que não depende só da cor.
+27. Teclado e gamepad, com remapeamento. Volante no roadmap.
+28. Garagem 3D como menu principal, mapa na escolha das pistas, botão para repetir a última corrida.
+29. Português (original) e inglês. Textos fora do código; idioma da voz independente do idioma dos menus.
+
+## H. Áudio
+
+30. Copiloto com voz sintética gerada durante o desenvolvimento; voz humana pode substituí-la depois.
+31. Motor e câmbio sintetizados a partir da física; demais efeitos a partir de gravações livres. Motor sujeito a amostra e aprovação.
+32. Música em menus e resultados, desligada por padrão na corrida.
+
+## I. Progressão
+
+33. Economia leve, só na carreira, sem dinheiro real. Contrarrelógio com tudo liberado e desempenho padrão.
+34. Licenças, medalhas (bronze, prata, ouro e Tempo do Criador) e recompensas apenas estéticas.
+
+## J. Infraestrutura
+
+35. Código sob MIT; arte, som e pistas sob CC BY 4.0. Material de terceiros em registro separado.
+36. Código, comentários e commits em inglês; documentos em português; README e guia de contribuição nos dois idiomas.
+37. Repositório público desde o início.
+
+## K. Aprovação do GDD (29/12/2026)
+
+38. GDD 1.0 aprovado, incluindo as propostas marcadas com [P]. Metas numéricas seguem sujeitas a calibração e medição.
+39. Veículos: Tiziu, Acauã e Seriema. Pistas: Olaria, Canavial, Mata Fechada, Mirante, Leito Seco, Lajedo, Estepe e Passo Branco.
+40. Carreira com um veículo por campeonato (Tiziu, Seriema, Acauã); licença seguinte para os três primeiros colocados.
+41. Tempo do Criador em 16 voltas de referência, uma por percurso.
+42. Reposicionamento soma 5 segundos; recordes apenas para tentativas limpas.
+43. Dirigibilidade aprovada antes da arte definitiva.
+44. Instalação autorizada das bibliotecas listadas em `TOOLING.md`, seção 5. Blender e ferramentas de voz exigem nova aprovação.
