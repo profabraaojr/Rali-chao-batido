@@ -4,6 +4,19 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as
 
 ## [Não lançado]
 
+### Adicionado
+- Pista Olaria, em terra batida, nos dois sentidos, com relevo, acostamento e valetas.
+- Corrida contra o relógio: contagem de cinco segundos, três parciais, chegada e resultado por setor.
+- Penalidades por corte de caminho e por reposicionamento.
+- Repetição com um botão, pausa e comparação com o melhor tempo desde a abertura da página.
+- Tela inicial com escolha de sentido e do campo de provas, por teclado, mouse ou gamepad.
+
+### Alterado
+- No campo de provas, Backspace volta à largada. No gamepad, reposicionar exige segurar o botão.
+
+### Provisório
+- Carro e cenário em formas simples, até as etapas 3 e 4. Os tempos se perdem ao fechar a página, até a etapa 6.
+
 ## [0.2.0] - 2026-12-29
 
 ### Adicionado

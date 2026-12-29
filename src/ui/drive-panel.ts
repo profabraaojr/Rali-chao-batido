@@ -1,6 +1,7 @@
 import type { Place } from '../terrain/proving-ground';
 import type { VehicleState } from '../vehicle/vehicle';
 import { element } from './dom';
+import { controlsHelp } from './help';
 import type { Text } from './text';
 
 export interface Status {
@@ -11,8 +12,6 @@ export interface Status {
 
 /** Speed, gear and engine speed, plus the state of the page and the places of the ground. */
 export class DrivePanel {
-  readonly #message: HTMLParagraphElement;
-  readonly #details = element('div');
   readonly #speed = element('b', '0');
   readonly #gear = element('b', '1');
   readonly #rpm = element('b', '0');
@@ -25,13 +24,12 @@ export class DrivePanel {
     private readonly text: Text,
     private readonly locale: string,
     version: string,
+    places: readonly Place[],
+    onPlace: (place: Place) => void,
   ) {
-    this.#message = element('p', text.loading);
-    this.#message.setAttribute('role', 'status');
     this.#warning = element('p', text.slowed);
     this.#warning.className = 'warning';
     this.#warning.hidden = true;
-    this.#details.hidden = true;
     this.#speed.dataset.testid = 'speed';
     this.#gear.dataset.testid = 'gear';
     this.#frameRate.dataset.testid = 'frame-rate';
@@ -55,21 +53,19 @@ export class DrivePanel {
       element('dt', text.version),
       element('dd', version),
     );
-    const { title, ...lines } = text.controls;
-    const help = element(
-      'details',
-      '',
-      element('summary', title),
-      element('ul', '', ...Object.values(lines).map((line) => element('li', line))),
+    root.append(
+      element('h1', 'Chão Batido'),
+      element('p', text.provingGround),
+      gauges,
+      list,
+      controlsHelp(text),
+      this.#places(places, onPlace),
+      this.#warning,
     );
-    this.#details.append(gauges, list, help);
-    root.append(element('h1', 'Chão Batido'), this.#message, this.#details, this.#warning);
   }
 
-  /** Shows the gauges and the buttons that move the car. */
-  showReady(places: readonly Place[], onPlace: (place: Place) => void): void {
-    this.#message.textContent = this.text.stage;
-    this.#details.hidden = false;
+  /** Buttons that move the car. */
+  #places(places: readonly Place[], onPlace: (place: Place) => void): HTMLFieldSetElement {
     const buttons = places.map((place) => {
       const button = element('button', this.text.places[place.name]);
       button.type = 'button';
@@ -79,14 +75,7 @@ export class DrivePanel {
       });
       return button;
     });
-    const group = element('fieldset', '', element('legend', this.text.place), ...buttons);
-    this.#details.append(group);
-  }
-
-  showStartError(): void {
-    this.#message.setAttribute('role', 'alert');
-    this.#message.textContent = this.text.startError;
-    this.#details.hidden = true;
+    return element('fieldset', '', element('legend', this.text.place), ...buttons);
   }
 
   updateGauges({ forwardSpeed, gear, rpm }: VehicleState): void {

@@ -1,6 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
 
-const READY = 'Campo de provas';
 const speed = async (page: Page) => Number(await page.getByTestId('speed').textContent());
 
 /** Opens the page and collects anything that a player should never cause. */
@@ -12,7 +11,8 @@ async function open(page: Page): Promise<string[]> {
   });
   page.on('requestfailed', (request) => problems.push(request.url()));
   await page.goto('/');
-  await expect(page.getByRole('status')).toContainText(READY);
+  await page.getByRole('button', { name: 'Campo de provas' }).click();
+  await expect(page.locator('#drive')).toContainText('Campo de provas');
   return problems;
 }
 
@@ -85,7 +85,7 @@ test.describe('in another language', () => {
   test.use({ locale: 'en-US' });
   test('shows the English text', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('status')).toContainText('Proving ground');
+    await expect(page.getByRole('button', { name: 'Proving ground' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
 });

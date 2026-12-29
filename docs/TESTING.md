@@ -26,7 +26,18 @@ Simulação sem tela, em piso plano, com antitravamento e controle de tração l
 
 Velocidade máxima em terra batida seca: 183 km/h. As faixas aprovadas estão em `tests/unit/vehicle.test.ts`.
 
-## Cobertura atual (etapa 1)
+## Medidas da Olaria (etapa 2)
+| Medida | Valor |
+|---|---|
+| Distância entre largada e chegada | 3,23 km |
+| Piloto de teste, sentido direto | 2min17,9s |
+| Piloto de teste, sentido inverso | 2min17,3s |
+| Chamadas de desenho por quadro, na largada | 106 a 120 (limite do GDD na qualidade baixa: 300) |
+| Triângulos por quadro, na largada | 79 mil a 95 mil |
+
+O piloto de teste é cauteloso e serve só para conferir a pista. Não é o piloto virtual da etapa 5 nem referência de tempo.
+
+## Cobertura atual (etapa 2, parte A)
 - Carga em repouso com erro de até 2%; carro parado não treme nem escorrega, inclusive no gelo.
 - Freio segura o carro em rampa de 20 graus.
 - Transferência de peso na frenagem e na curva; simetria entre esquerda e direita.
@@ -38,6 +49,12 @@ Velocidade máxima em terra batida seca: 183 km/h. As faixas aprovadas estão em
 - Mesmo número de passos e resultado físico idêntico a 30, 60 e 144 quadros por segundo.
 - Computador lento: a simulação desacelera, sem passos maiores.
 - Aba suspensa: o intervalo é ignorado.
+- Pista: dados inválidos, distâncias, raio de curva, subidas de até 13% e objetos afastados da estrada.
+- Chão da colisão igual ao da imagem, com tolerância de 1 cm, em 3.000 pontos da Olaria.
+- Piloto de teste completa a Olaria nos dois sentidos, sem penalidade.
+- Tempo de parcial idêntico a 30, 60 e 144 quadros por segundo.
+- Contagem, parciais, chegada, corte, reposicionamento e melhor tempo da sessão.
+- No navegador: contagem, pausa sem alterar o tempo, repetição, resultado por setor e comparação entre tentativas.
 - Textos com as mesmas chaves nos dois idiomas.
 - Página acompanha o tamanho da janela e explica a falta de WebGL 2.
 

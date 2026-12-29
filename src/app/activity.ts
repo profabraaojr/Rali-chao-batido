@@ -1,0 +1,24 @@
+import type { Object3D } from 'three';
+import type { Vec3 } from '../core/vec';
+import type { Command } from '../input/driver-input';
+import type { Controls } from '../vehicle/vehicle';
+
+/** Something the player does with the car. The main loop runs one at a time. */
+export interface Activity {
+  readonly scenery: Object3D;
+  /** One simulation step. */
+  step(controls: Controls): void;
+  /** Prepares an image between the last two steps. Returns the point that the player looks at. */
+  frame(alpha: number, elapsedSeconds: number): Vec3;
+  updateStatus(status: FrameStatus): void;
+  command(command: Command): void;
+  /** Shows or hides the panels that belong to this activity. */
+  setVisible(visible: boolean): void;
+  dispose(): void;
+}
+
+export interface FrameStatus {
+  framesPerSecond: number;
+  slowed: boolean;
+  simulatedSeconds: number;
+}

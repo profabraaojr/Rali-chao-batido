@@ -50,6 +50,18 @@ describe('keyboard', () => {
     expect(input.keyDown('KeyZ')).toBe(false);
   });
 
+  it('puts the car back at once with the key, and after holding the gamepad button', () => {
+    const { input, commands } = create();
+    input.keyDown('KeyR');
+    expect(commands).toEqual(['reset']);
+    commands.length = 0;
+    input.updatePad(pad(0, [1]));
+    steps(input, 40);
+    expect(commands).toEqual([]);
+    steps(input, 120);
+    expect(commands).toEqual(['reset']);
+  });
+
   it('releases the pedals when the page loses the focus', () => {
     const { input } = create();
     input.keyDown('KeyW');

@@ -10,6 +10,7 @@ const COLORS: Record<SurfaceName, number> = {
   wetDirt: 0x4d2716,
   sand: 0xd2b27c,
   snow: 0xf1f4f7,
+  grass: 0x7f8440,
   ice: 0xa6d3e6,
 };
 
@@ -40,7 +41,7 @@ function gridTexture(size: number): THREE.Texture {
   return texture;
 }
 
-function label(text: string): THREE.Sprite {
+export function label(text: string): THREE.Sprite {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 128;

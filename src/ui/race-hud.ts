@@ -1,0 +1,141 @@
+import type { Race } from '../game/race';
+import type { Attempt } from '../game/session-best';
+import type { VehicleState } from '../vehicle/vehicle';
+import { element } from './dom';
+import { formatDifference, formatTime } from './format';
+import type { Text } from './text';
+
+/** Time that a partial time or a penalty stays on the screen, in seconds. */
+const NOTICE_SECONDS = 4;
+const GO_SECONDS = 1;
+
+export interface HudFrame {
+  race: Race;
+  car: VehicleState;
+  stuck: boolean;
+  /** Part of the stage already covered, from 0 to 1. */
+  share: number;
+  best: Attempt | undefined;
+  elapsedSeconds: number;
+}
+
+/** Lean display of a race: time, partial times, speed, gear and progress. */
+export class RaceHud {
+  readonly #time = element('div');
+  readonly #notice = element('div');
+  readonly #message = element('div');
+  readonly #speed = element('b');
+  readonly #gear = element('b');
+  readonly #rpm = element('div');
+  readonly #progress = element('progress');
+  readonly #frameRate = element('div');
+  #splits = 0;
+  #penalties = 0;
+  #noticeSeconds = 0;
+
+  constructor(
+    root: HTMLElement,
+    private readonly text: Text,
+    private readonly locale: string,
+  ) {
+    this.#time.className = 'time';
+    this.#time.dataset.testid = 'race-time';
+    this.#notice.className = 'notice';
+    this.#notice.setAttribute('role', 'status');
+    this.#message.className = 'message';
+    this.#message.dataset.testid = 'race-message';
+    this.#speed.dataset.testid = 'speed';
+    this.#gear.dataset.testid = 'gear';
+    this.#rpm.className = 'rpm';
+    this.#progress.max = 1;
+    this.#progress.setAttribute('aria-label', text.race.progress);
+    this.#frameRate.className = 'frame-rate';
+    this.#frameRate.dataset.testid = 'frame-rate';
+    const clock = element('div', '', this.#time, this.#notice);
+    clock.className = 'clock';
+    const gauges = element(
+      'div',
+      '',
+      this.#rpm,
+      element('span', text.gear),
+      this.#gear,
+      this.#speed,
+      element('span', text.speed),
+    );
+    gauges.className = 'race-gauges';
+    root.append(clock, this.#message, gauges, this.#progress, this.#frameRate);
+  }
+
+  /** Forgets the notices of the previous attempt. */
+  clear(): void {
+    this.#splits = 0;
+    this.#penalties = 0;
+    this.#noticeSeconds = 0;
+    this.#notice.replaceChildren();
+  }
+
+  update({ race, car, stuck, share, best, elapsedSeconds }: HudFrame): void {
+    setText(this.#time, formatTime(race.time, this.locale));
+    setText(this.#speed, Math.abs(car.forwardSpeed * 3.6).toFixed(0));
+    setText(this.#gear, car.gear < 0 ? 'R' : String(car.gear));
+    this.#rpm.style.setProperty('--share', Math.min(1, car.rpm / 7000).toFixed(2));
+    this.#progress.value = Math.min(1, Math.max(0, share));
+    setText(this.#message, this.#currentMessage(race, stuck));
+
+    this.#noticeSeconds -= elapsedSeconds;
+    if (race.penalties.length > this.#penalties) {
+      const penalty = race.penalties.at(-1);
+      this.#penalties = race.penalties.length;
+      if (penalty) {
+        this.#show(
+          `${this.text.race[penalty.kind]}: ${formatDifference(penalty.seconds, this.locale)} s`,
+          'slower',
+        );
+      }
+    } else if (race.splitTimes.length > this.#splits) {
+      this.#splits = race.splitTimes.length;
+      this.#showSplit(race.splitTimes.at(-1) ?? 0, best?.splitTimes[this.#splits - 1]);
+    } else if (this.#noticeSeconds <= 0 && this.#notice.hasChildNodes()) {
+      this.#notice.replaceChildren();
+    }
+  }
+
+  updateStatus({ framesPerSecond, slowed }: { framesPerSecond: number; slowed: boolean }): void {
+    const rate = `${framesPerSecond.toFixed(0)} FPS`;
+    this.#frameRate.textContent = slowed ? `${rate}. ${this.text.slowed}` : rate;
+  }
+
+  #currentMessage(race: Race, stuck: boolean): string {
+    const words = this.text.race;
+    if (race.phase === 'countdown') return String(Math.ceil(race.countdown));
+    if (race.phase === 'finished') return words.finish;
+    if (stuck) return words.stuck;
+    if (race.offRoad) return words.offRoad;
+    return race.time - race.penaltySeconds < GO_SECONDS ? words.go : '';
+  }
+
+  #showSplit(time: number, best: number | undefined): void {
+    const name = `${this.text.race.split} ${this.#splits}: ${formatTime(time, this.locale)}`;
+    if (best === undefined) this.#show(name);
+    else {
+      const difference = time - best;
+      // The sign repeats the meaning of the colour.
+      this.#show(
+        `${name}  ${formatDifference(difference, this.locale)}`,
+        difference > 0 ? 'slower' : 'faster',
+      );
+    }
+  }
+
+  #show(content: string, kind = ''): void {
+    const line = element('span', content);
+    line.className = kind;
+    this.#notice.replaceChildren(line);
+    this.#noticeSeconds = NOTICE_SECONDS;
+  }
+}
+
+/** Avoids work for the browser when nothing changed. */
+function setText(node: HTMLElement, content: string): void {
+  if (node.textContent !== content) node.textContent = content;
+}

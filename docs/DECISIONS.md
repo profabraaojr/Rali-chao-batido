@@ -90,3 +90,8 @@ Mudanças futuras devem citar o número da decisão, o motivo e as consequência
 48. Etapa 1 aprovada como proposta, com a publicação no GitHub Pages antecipada da etapa 2 para a 1.
 49. Publicação pelo GitHub Actions, depois das verificações. O ramo `gh-pages` foi criado como alternativa enquanto o Pages não ativava; não é usado.
 50. Dirigibilidade do Tiziu aprovada em 29/12/2026, com os valores de `content/vehicles/tiziu.json`. Etapa 1 concluída, versão 0.2.0. Mudança nesses valores exige nova aprovação.
+
+## N. Etapa 2 (29/12/2026)
+51. Etapa 2 aprovada em duas partes, cada uma com aprovação própria: primeiro a pista Olaria, depois o editor.
+52. Cenário definitivo do interior adiado para a etapa 4. Até lá, árvores, cercas e construções são formas provisórias.
+53. Campo de provas mantido como opção da tela inicial.

@@ -9,8 +9,8 @@ Abre no computador, sem instalar nada. É preciso teclado ou gamepad; os [comand
 Jogo de rali em 3D para navegador, gratuito e de código aberto, com estradas de terra inspiradas no interior do Brasil.
 O adversário é o cronômetro.
 
-**Situação: etapa 1, física, concluída (versão 0.2).** Já é possível dirigir um carro provisório em um campo de provas. Ainda não há
-pista, modelo definitivo nem jogo. O caminho até a versão 1.0 está em [ROADMAP](docs/ROADMAP.md).
+**Situação: etapa 2, primeira pista, em andamento (versão 0.3).** Já é possível correr contra o relógio na pista Olaria, nos dois
+sentidos, com carro e cenário provisórios. O caminho até a versão 1.0 está em [ROADMAP](docs/ROADMAP.md).
 
 ## Executar no computador
 
@@ -34,8 +34,10 @@ Abra o endereço mostrado no terminal, normalmente `http://localhost:5173`.
 | Freio de mão | Espaço | A ou Cruz |
 | Subir e descer marcha (manual) | E e Q | RB e LB |
 | Trocar câmera | C | Y ou Triângulo |
-| Desvirar o carro | R | B ou Círculo |
-| Mostrar ou ocultar painéis | T | |
+| Desvirar ou voltar à pista (+5 s) | R | B ou Círculo (segurar) |
+| Repetir a corrida | Backspace | View |
+| Pausar | Esc | Menu |
+| Painéis do campo de provas | T | |
 
 ## Verificar
 

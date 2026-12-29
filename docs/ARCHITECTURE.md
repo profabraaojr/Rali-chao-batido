@@ -8,16 +8,27 @@ gerar tempos do piloto virtual sem abrir o jogo.
 comandos → simulação (120 Hz) → estado → imagem, som e interface (a cada quadro)
 ```
 
-## O que existe hoje (etapa 1)
+## O que existe hoje (etapa 2, parte A)
 
 | Arquivo | Função |
 |---|---|
-| `src/main.ts` | Monta as partes e executa o ciclo principal |
+| `src/main.ts` | Ciclo principal e passagem entre telas |
+| `src/app/` | Une simulação, imagem e painéis em cada atividade: corrida ou campo de provas |
 | `src/core/fixed-step.ts` | Converte tempo de quadro em passos regulares |
 | `src/core/frame-rate.ts` | Média da taxa de quadros |
 | `src/core/vec.ts` | Vetores, rotações e funções numéricas |
-| `src/physics/world.ts` | Mundo Rapier, chão e sólidos fixos |
+| `src/core/validate.ts` | Conferência de dados externos |
+| `src/core/random.ts` | Números e relevo repetíveis a partir de uma semente |
+| `src/physics/world.ts` | Mundo Rapier, chão, relevo e sólidos fixos |
 | `src/terrain/` | Superfícies e descrição do campo de provas |
+| `src/track/track.ts` | Formato e validação dos dados da pista |
+| `src/track/path.ts` | Eixo da estrada: posição, curvatura e ponto mais próximo |
+| `src/track/terrain.ts` | Relevo, corte da estrada, acostamento e valetas |
+| `src/track/scenery.ts` | Posição de árvores, arbustos e cercas |
+| `src/track/stage.ts` | Pista em um dos sentidos |
+| `src/game/race.ts` | Contagem, parciais, penalidades e chegada |
+| `src/game/stage-run.ts` | Corrida completa sem imagem: mundo, carro e regras |
+| `src/game/session-best.ts` | Melhor tempo enquanto a página está aberta |
 | `src/vehicle/spec.ts` | Formato e validação dos dados do veículo |
 | `src/vehicle/tire.ts` | Força do pneu |
 | `src/vehicle/drivetrain.ts` | Motor, embreagem, câmbio e diferencial |
@@ -25,9 +36,10 @@ comandos → simulação (120 Hz) → estado → imagem, som e interface (a cada
 | `src/vehicle/interpolate.ts` | Estado entre dois passos, para a imagem |
 | `src/input/driver-input.ts` | Teclado e gamepad |
 | `src/camera/car-camera.ts` | Câmeras |
-| `src/render/` | Renderizador, campo de provas e carro provisórios |
-| `src/ui/` | Painéis, textos e estilo |
+| `src/render/` | Renderizador, pista, campo de provas e carro provisórios |
+| `src/ui/` | Menus, painel da corrida, resultado, medição, textos e estilo |
 | `content/vehicles/` | Dados dos veículos |
+| `content/tracks/` | Dados das pistas |
 | `content/text/` | Textos em português e inglês |
 | `tools/licenses.mjs` | Lista e controle de licenças |
 
@@ -36,12 +48,12 @@ Cada pasta é criada quando recebe código. Não há módulos vazios no reposit�
 
 | Pasta | Responsabilidade | Etapa |
 |---|---|---|
-| `track/` | Dados da pista, parciais e notas | 2 |
+| Notas do copiloto, em `track/` | Avisos de curva | 2 (parte B) e 6 |
 | `editor/` (na raiz) | Editor de pistas, fora do pacote do jogo | 2 |
 | `assets/`, `audio/` | Carregamento de arquivos e som | 3 |
 | `render/` | Luz, materiais, partículas e os 12 recursos gráficos | 4 |
 | `ai/` | Piloto virtual | 5 |
-| `game/`, `storage/`, `settings/` | Regras, salvamento e opções | 2, 6 |
+| `storage/`, `settings/` | Salvamento e opções | 6 |
 
 O multiplayer em tempo real está fora do projeto (decisão 10).
 
@@ -57,9 +69,31 @@ O multiplayer em tempo real está fora do projeto (decisão 10).
 | `ai` | `vehicle`, `track` e os anteriores |
 | `game` | Módulos de simulação e `storage` |
 | `render`, `audio`, `camera`, `ui` | Leem o estado; nunca o alteram |
+| `app` | Todos, menos `main.ts` |
 | `main.ts` | Todos |
 
 O campo de provas é descrito uma vez, em `terrain/proving-ground.ts`; colisão e imagem usam os mesmos dados.
+
+## Pista
+O arquivo traz poucos pontos do eixo, com largura, elevação e inclinação lateral. Na carga, `buildCourse` calcula:
+
+1. Uma curva suave pelos pontos, amostrada a cada 2 m.
+2. O relevo em malha de 2 m: colinas geradas por semente, estrada apoiada na média delas, acostamento e valeta.
+3. Os objetos, também por semente, sempre afastados da estrada.
+
+O mesmo cálculo serve aos dois sentidos; `Stage` só espelha as distâncias. A colisão e a imagem próxima usam a mesma malha. Ao
+longe, a imagem usa uma versão simplificada.
+
+A malha é deslocada alguns centímetros de propósito. O Rapier pode não acertar o chão quando um raio cai exatamente sobre a
+linha entre duas células, e coordenadas redondas são comuns nos dados.
+
+## Corrida
+- O tempo conta passos da simulação, e o instante exato da linha é interpolado dentro do passo.
+- O carro saiu da pista quando o centro passa 1,5 m da borda. Na volta, a distância ganha no eixo é comparada com a percorrida.
+  Diferença acima de 8 m é corte: soma o tempo do trecho poupado, pela velocidade média da tentativa, mais 2 s.
+- Reposicionar devolve o carro ao ponto de saída, nunca adiante. A mais de 45 m da estrada isso é automático.
+- Parciais e chegada só valem com o carro na pista.
+- Com um menu aberto a simulação para. Trocar de aba abre a pausa.
 
 ## Tempo
 - O passo é sempre 1/120 s. O quadro executa quantos passos couberem no tempo decorrido.

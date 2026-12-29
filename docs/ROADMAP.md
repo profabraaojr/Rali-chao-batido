@@ -1,6 +1,7 @@
 # Roadmap
 
-Etapas 0 e 1 concluídas e aprovadas em 29/12/2026. Etapa atual: **2, em proposta**. Cada etapa só começa depois da aprovação do criador.
+Etapas 0 e 1 concluídas e aprovadas em 29/12/2026. Etapa atual: **2, aprovada em 29/12/2026**: parte A (pista
+Olaria) implementada, à espera de avaliação; parte B (editor) não iniciada. Cada etapa só começa depois da aprovação do criador.
 
 Cada etapa segue: proposta, aprovação, implementação, testes, desempenho, apresentação e nova aprovação. O jogo permanece executável
 em todas.

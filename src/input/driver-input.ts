@@ -3,7 +3,7 @@ import { approach, clamp } from '../core/vec';
 import type { Controls } from '../vehicle/vehicle';
 
 /** Actions that happen once per press. */
-export type Command = 'camera' | 'reset' | 'panel';
+export type Command = 'camera' | 'reset' | 'panel' | 'pause' | 'restart';
 
 /** Physical key positions, so that the layout of the keyboard does not matter. */
 const KEYS = {
@@ -21,11 +21,26 @@ const PRESSED_KEYS: Record<string, Command | 'shiftUp' | 'shiftDown'> = {
   KeyC: 'camera',
   KeyR: 'reset',
   KeyT: 'panel',
+  Escape: 'pause',
+  Backspace: 'restart',
 };
 
 /** Button numbers of the standard gamepad layout. */
-const PAD = { handbrake: 0, reset: 1, camera: 3, shiftDown: 4, shiftUp: 5, brake: 6, throttle: 7 };
+const PAD = {
+  handbrake: 0,
+  reset: 1,
+  camera: 3,
+  shiftDown: 4,
+  shiftUp: 5,
+  brake: 6,
+  throttle: 7,
+  restart: 8,
+  pause: 9,
+};
 const STICK_DEAD_ZONE = 0.08;
+
+/** The gamepad button must be held, because putting the car back costs time in a race. */
+const RESET_HOLD_SECONDS = 0.4;
 
 /** Change per second of the emulated pedals and steering wheel. */
 const PEDAL_RATE = 6;
@@ -47,6 +62,7 @@ export class DriverInput {
   #steer = 0;
   #throttle = 0;
   #brake = 0;
+  #resetSeconds = 0;
 
   constructor(private readonly onCommand: (command: Command) => void) {}
 
@@ -79,7 +95,8 @@ export class DriverInput {
       ['shiftUp', 'shiftUp'],
       ['shiftDown', 'shiftDown'],
       ['camera', 'camera'],
-      ['reset', 'reset'],
+      ['restart', 'restart'],
+      ['pause', 'pause'],
     ] as const) {
       const button = PAD[name];
       const pressed = pad?.buttons[button]?.pressed ?? false;
@@ -93,6 +110,10 @@ export class DriverInput {
   step(): Controls {
     const isHeld = (codes: readonly string[]) => (codes.some((c) => this.#held.has(c)) ? 1 : 0);
     const button = (index: number) => this.#pad?.buttons[index]?.value ?? 0;
+
+    const wasHeld = this.#resetSeconds >= RESET_HOLD_SECONDS;
+    this.#resetSeconds = button(PAD.reset) > 0.5 ? this.#resetSeconds + STEP_SECONDS : 0;
+    if (!wasHeld && this.#resetSeconds >= RESET_HOLD_SECONDS) this.onCommand('reset');
 
     const target = isHeld(KEYS.left) - isHeld(KEYS.right);
     // Faster when returning to the centre or crossing it, as when countersteering.
@@ -130,7 +151,13 @@ export function listenToKeyboard(input: DriverInput): void {
     event.target instanceof HTMLElement && event.target.matches('input, select, textarea, button');
 
   window.addEventListener('keydown', (event) => {
-    if (inField(event) || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (
+      (inField(event) && event.code !== 'Escape') ||
+      event.ctrlKey ||
+      event.altKey ||
+      event.metaKey
+    )
+      return;
     if (input.keyDown(event.code, event.repeat)) event.preventDefault();
   });
   window.addEventListener('keyup', (event) => input.keyUp(event.code));

@@ -1,5 +1,4 @@
 {
-  "stage": "Proving ground: provisional car and scenery, to evaluate the handling.",
   "loading": "Loading...",
   "frameRate": "Frames per second",
   "simulationTime": "Simulated time",
@@ -15,9 +14,11 @@
     "handbrake": "Handbrake: Space",
     "shift": "Gears in manual mode: E up, Q down",
     "camera": "Change camera: C",
-    "reset": "Turn the car upright: R",
-    "panel": "Show or hide the panels: T",
-    "gamepad": "Gamepad: triggers, left stick, A handbrake, RB and LB gears, Y camera, B upright"
+    "reset": "Turn the car upright or put it back on the road: R",
+    "panel": "Show or hide the proving ground panels: T",
+    "gamepad": "Gamepad: triggers, left stick, A handbrake, RB and LB gears, Y camera, B (hold) put back, View restart, Menu pause",
+    "restart": "Restart the race: Backspace",
+    "pause": "Pause: Esc"
   },
   "place": "Go to",
   "places": {
@@ -37,7 +38,8 @@
     "wetDirt": "Wet dirt",
     "sand": "Sand",
     "snow": "Packed snow",
-    "ice": "Ice"
+    "ice": "Ice",
+    "grass": "Grass"
   },
   "wheels": {
     "title": "Wheels",
@@ -67,5 +69,39 @@
     "copy": "Copy tuning",
     "copied": "Tuning copied",
     "copyFailed": "Could not copy"
-  }
+  },
+  "provingGround": "Proving ground: provisional car and scenery, to evaluate the handling.",
+  "menu": {
+    "subtitle": "Rally against the clock. Version in development, with provisional car and scenery.",
+    "choose": "Choose where to drive",
+    "olariaForward": "Olaria, forward",
+    "olariaReverse": "Olaria, reverse",
+    "provingGround": "Proving ground",
+    "pause": "Paused",
+    "resume": "Resume",
+    "restart": "Restart",
+    "leave": "Leave to the menu",
+    "otherWay": "Race the other way"
+  },
+  "race": {
+    "go": "Go!",
+    "split": "Split",
+    "penalty": "Penalty",
+    "reposition": "Put back on the road",
+    "cut": "Shortcut",
+    "offRoad": "Off the road",
+    "stuck": "R or B: return to the road (+5 s)",
+    "start": "Start",
+    "finish": "Finish",
+    "result": "Result",
+    "sector": "Sector",
+    "time": "Time",
+    "difference": "Difference",
+    "total": "Total",
+    "best": "Best time of this session",
+    "first": "First time without penalties in this session",
+    "notClean": "Attempts with penalties do not count as the best time.",
+    "progress": "Progress along the stage"
+  },
+  "gear": "Gear"
 }

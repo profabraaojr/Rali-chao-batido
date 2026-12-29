@@ -15,8 +15,15 @@ export default defineConfig({
     locale: 'pt-BR',
     launchOptions: executablePath ? { executablePath } : {},
   },
-  webServer: {
-    command: 'npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
-    url: 'http://127.0.0.1:4173',
-  },
+  webServer: [
+    {
+      command: 'npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
+      url: 'http://127.0.0.1:4173',
+    },
+    {
+      // Serves each file separately, so that a test can replace the track with a short one.
+      command: 'npm run dev -- --host 127.0.0.1 --port 4174 --strictPort',
+      url: 'http://127.0.0.1:4174',
+    },
+  ],
 });

@@ -11,6 +11,7 @@ const SUN_DIRECTION = new THREE.Vector3(40, 60, 20).normalize();
 export class View {
   readonly scene = new THREE.Scene();
   readonly #renderer: THREE.WebGLRenderer;
+  #content: THREE.Object3D | null = null;
   readonly #sun = new THREE.DirectionalLight(0xfff0d8, 3);
 
   constructor(
@@ -23,7 +24,7 @@ export class View {
 
     const skyColor = new THREE.Color(0xa9c4d6);
     this.scene.background = skyColor;
-    this.scene.fog = new THREE.Fog(skyColor, 120, 700);
+    this.scene.fog = new THREE.Fog(skyColor, 150, 900);
     this.scene.add(new THREE.HemisphereLight(0xcfe3f2, 0x7a3b20, 1.5));
 
     this.#sun.castShadow = true;
@@ -39,6 +40,16 @@ export class View {
     this.#resize();
   }
 
+  /** Replaces the scenery and frees the memory of the previous one. */
+  show(content: THREE.Object3D | null): void {
+    if (this.#content) {
+      this.scene.remove(this.#content);
+      disposeTree(this.#content);
+    }
+    this.#content = content;
+    if (content) this.scene.add(content);
+  }
+
   render(focus: { x: number; y: number; z: number }): void {
     this.#sun.target.position.copy(focus);
     this.#sun.position.copy(focus).addScaledVector(SUN_DIRECTION, 100);
@@ -52,4 +63,19 @@ export class View {
     this.camera.aspect = width / Math.max(height, 1);
     this.camera.updateProjectionMatrix();
   }
+}
+
+/** Frees geometries, materials and textures of an object and its children. */
+function disposeTree(root: THREE.Object3D): void {
+  root.traverse((object) => {
+    if (object instanceof THREE.InstancedMesh) object.dispose();
+    if (!(object instanceof THREE.Mesh || object instanceof THREE.Sprite)) return;
+    object.geometry.dispose();
+    for (const material of [object.material].flat()) {
+      for (const value of Object.values(material)) {
+        if (value instanceof THREE.Texture) value.dispose();
+      }
+      material.dispose();
+    }
+  });
 }

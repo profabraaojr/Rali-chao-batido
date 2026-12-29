@@ -1,27 +1,23 @@
 import './ui/style.css';
+import olaria from '../content/tracks/olaria.json';
 import tiziu from '../content/vehicles/tiziu.json';
+import type { Activity } from './app/activity';
+import { ProvingGround } from './app/proving-ground';
+import { type RaceResult, StageRace } from './app/stage-race';
 import { CarCamera } from './camera/car-camera';
 import { FixedStepClock } from './core/fixed-step';
 import { FrameRateMeter } from './core/frame-rate';
-import { connectedPad, DriverInput, listenToKeyboard } from './input/driver-input';
-import { createPhysicsWorld, groundHeight } from './physics/world';
-import { createProvingGroundView } from './render/proving-ground-view';
-import { VehicleView } from './render/vehicle-view';
+import { SessionBest } from './game/session-best';
+import { type Command, connectedPad, DriverInput, listenToKeyboard } from './input/driver-input';
 import { View } from './render/view';
-import { HALF_SIZE, PLACES, type Place, PRISMS, surfaceAt } from './terrain/proving-ground';
-import { DrivePanel } from './ui/drive-panel';
+import { buildCourse, type Course, Stage } from './track/stage';
+import { type Direction, parseTrack } from './track/track';
+import { element } from './ui/dom';
+import { controlsHelp } from './ui/help';
+import { Menu } from './ui/menu';
+import { resultContent } from './ui/result';
 import { selectText } from './ui/text';
-import { createTuningPanel } from './ui/tuning-panel';
-import { WheelPanel } from './ui/wheel-panel';
-import { interpolate } from './vehicle/interpolate';
 import { parseVehicleSpec } from './vehicle/spec';
-import { Vehicle, WHEEL_COUNT } from './vehicle/vehicle';
-
-/** Screens narrower than this start without the calibration panels. */
-const WIDE_SCREEN = 1100;
-
-/** The panels change text a few times per second; faster would be unreadable and costly. */
-const PANEL_SECONDS = 0.1;
 
 function find<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -31,99 +27,183 @@ function find<T extends HTMLElement>(id: string): T {
 
 const { locale, text } = selectText(navigator.language);
 document.documentElement.lang = locale;
-const drivePanel = new DrivePanel(find('drive'), text, locale, __APP_VERSION__);
+const menu = new Menu(find('menu'));
 
-async function start(): Promise<void> {
-  const world = await createPhysicsWorld(HALF_SIZE, PRISMS);
-  const vehicle = new Vehicle(world, parseVehicleSpec(tiziu), surfaceAt);
+function showError(error: unknown): void {
+  console.error(error);
+  const message = element('p', text.startError);
+  message.setAttribute('role', 'alert');
+  menu.show('Chão Batido', [message]);
+}
+
+function start(): void {
   const camera = new CarCamera();
   const view = new View(find<HTMLCanvasElement>('scene'), camera.camera);
-  const vehicleView = new VehicleView(vehicle.spec, WHEEL_COUNT);
-  view.scene.add(createProvingGroundView(text.surfaces), vehicleView.group);
+  const best = new SessionBest();
+  const roots = { drive: find('drive'), wheels: find('wheels'), tuning: find('tuning') };
+  const hud = find('hud');
 
-  const wheelRoot = find('wheels');
-  const tuningRoot = find('tuning');
-  const wheelPanel = new WheelPanel(wheelRoot, text);
-  createTuningPanel(tuningRoot, text, locale, vehicle.spec, vehicle.assists);
-  let panelsVisible = false;
-  const showPanels = (visible: boolean) => {
-    panelsVisible = visible;
-    wheelRoot.hidden = tuningRoot.hidden = !visible;
-  };
+  let course: Course | null = null;
+  let activity: Activity | null = null;
+  let clock = createClock();
+  /** The result closes only through its options; the pause also through the pause command. */
+  let resultOpen = false;
 
-  let previous = vehicle.state();
-  let current = previous;
-
-  function moveTo(place: Pick<Place, 'x' | 'z' | 'heading'>): void {
-    vehicle.place(place.x, groundHeight(world, place.x, place.z), place.z, place.heading);
-    previous = current = vehicle.state();
-    camera.cut();
+  function createClock(): FixedStepClock {
+    return new FixedStepClock(() => activity?.step(input.step()));
   }
 
-  /** Turns the car upright where it is, keeping its heading. */
-  function resetCar(): void {
-    const { position, rotation: q } = vehicle.state();
-    const heading = Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y));
-    moveTo({ x: position.x, z: position.z, heading });
+  /** Replaces the activity while a loading message is on the screen. */
+  async function open(create: () => Promise<Activity>): Promise<void> {
+    closeActivity();
+    menu.show('Chão Batido', [element('p', text.loading)]);
+    // Two frames guarantee that the message is drawn before the work blocks the page.
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    try {
+      activity = await create();
+      view.show(activity.scenery);
+      clock = createClock();
+      play();
+    } catch (error) {
+      showError(error);
+    }
   }
 
-  const input = new DriverInput((command) => {
-    if (command === 'camera') camera.next();
-    else if (command === 'reset') resetCar();
-    else showPanels(!panelsVisible);
-  });
+  function closeActivity(): void {
+    view.show(null);
+    activity?.dispose();
+    activity = null;
+  }
+
+  /** Closes the menu. The simulation only runs while the menu is closed. */
+  function play(): void {
+    input.release();
+    menu.hide();
+    activity?.setVisible(true);
+  }
+
+  function race(direction: Direction): void {
+    const finish = (result: RaceResult) => showResult(direction, result);
+    open(() => {
+      course ??= buildCourse(parseTrack(olaria));
+      return StageRace.create(
+        new Stage(course, direction),
+        parseVehicleSpec(tiziu),
+        camera,
+        hud,
+        best,
+        text,
+        locale,
+        finish,
+      );
+    });
+  }
+
+  function restart(): void {
+    activity?.command('restart');
+    play();
+  }
+
+  function showStart(): void {
+    closeActivity();
+    menu.show(
+      'Chão Batido',
+      [element('p', text.menu.subtitle), element('p', text.menu.choose), controlsHelp(text)],
+      [
+        { label: text.menu.olariaForward, action: () => race('forward') },
+        { label: text.menu.olariaReverse, action: () => race('reverse') },
+        {
+          label: text.menu.provingGround,
+          action: () =>
+            open(() => ProvingGround.create(parseVehicleSpec(tiziu), camera, roots, text, locale)),
+        },
+      ],
+    );
+  }
+
+  function showPause(): void {
+    menu.show(
+      text.menu.pause,
+      [controlsHelp(text)],
+      [
+        { label: text.menu.resume, action: play },
+        { label: text.menu.restart, action: restart },
+        { label: text.menu.leave, action: showStart },
+      ],
+    );
+  }
+
+  function showResult(direction: Direction, result: RaceResult): void {
+    const { attempt, penalties, outcome, best: previous } = result;
+    menu.show(
+      text.race.result,
+      resultContent(text, locale, attempt, penalties, outcome, previous),
+      [
+        { label: text.menu.restart, action: restart },
+        {
+          label: text.menu.otherWay,
+          action: () => race(direction === 'forward' ? 'reverse' : 'forward'),
+        },
+        { label: text.menu.leave, action: showStart },
+      ],
+    );
+    resultOpen = true;
+  }
+
+  function handle(command: Command): void {
+    if (!activity) return;
+    if (menu.open) {
+      if (command === 'pause' && !resultOpen) play();
+      else if (command === 'restart') restart();
+    } else if (command === 'pause') {
+      resultOpen = false;
+      showPause();
+    } else activity.command(command);
+  }
+
+  const input = new DriverInput(handle);
   listenToKeyboard(input);
-
-  const clock = new FixedStepClock(() => {
-    previous = current;
-    vehicle.step(input.step());
-    world.step();
-    current = vehicle.state();
+  // Leaving the page must not cost the player a race.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && activity && !menu.open) handle('pause');
   });
+
   const meter = new FrameRateMeter();
   let last = performance.now();
   let slowed = false;
-  let sincePanels = 0;
 
   function frame(): void {
+    requestAnimationFrame(frame);
     const now = performance.now();
     const elapsed = (now - last) / 1000;
     last = now;
 
-    input.updatePad(connectedPad());
-    const { alpha, slowed: dropped } = clock.advance(elapsed);
+    const pad = connectedPad();
+    menu.updatePad(pad);
+    input.updatePad(pad);
+    if (!activity) return;
+
+    const running = !menu.open;
+    const { alpha, slowed: dropped } = running
+      ? clock.advance(elapsed)
+      : { alpha: 1, slowed: false };
     slowed ||= dropped;
+    view.render(activity.frame(alpha, running ? elapsed : 0));
 
-    const shown = interpolate(previous, current, alpha);
-    vehicleView.update(shown);
-    camera.update(shown, elapsed);
-    view.render(shown.position);
-
-    sincePanels += elapsed;
-    if (sincePanels >= PANEL_SECONDS) {
-      sincePanels = 0;
-      drivePanel.updateGauges(shown);
-      if (!wheelRoot.hidden) wheelPanel.update(shown);
-    }
     const framesPerSecond = meter.sample(elapsed);
     if (framesPerSecond !== null) {
-      drivePanel.updateStatus({
-        framesPerSecond,
-        simulatedSeconds: clock.simulatedSeconds,
-        slowed,
-      });
+      const { simulatedSeconds } = clock;
+      activity.updateStatus({ framesPerSecond, slowed, simulatedSeconds });
       slowed = false;
     }
-    requestAnimationFrame(frame);
   }
 
-  if (PLACES[0]) moveTo(PLACES[0]);
-  drivePanel.showReady(PLACES, moveTo);
-  showPanels(window.innerWidth >= WIDE_SCREEN);
+  showStart();
   requestAnimationFrame(frame);
 }
 
-start().catch((error: unknown) => {
-  console.error(error);
-  drivePanel.showStartError();
-});
+try {
+  start();
+} catch (error) {
+  showError(error);
+}

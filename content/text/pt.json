@@ -1,5 +1,4 @@
 {
-  "stage": "Campo de provas: carro e cenário provisórios, para avaliar a dirigibilidade.",
   "loading": "Carregando...",
   "frameRate": "Quadros por segundo",
   "simulationTime": "Tempo simulado",
@@ -15,9 +14,11 @@
     "handbrake": "Freio de mão: Espaço",
     "shift": "Marchas no modo manual: E sobe, Q desce",
     "camera": "Trocar câmera: C",
-    "reset": "Desvirar o carro no lugar: R",
-    "panel": "Mostrar ou ocultar os painéis: T",
-    "gamepad": "Gamepad: gatilhos, analógico esquerdo, A freio de mão, RB e LB marchas, Y câmera, B desvirar"
+    "reset": "Desvirar ou reposicionar o carro: R",
+    "panel": "Mostrar ou ocultar os painéis do campo de provas: T",
+    "gamepad": "Gamepad: gatilhos, analógico esquerdo, A freio de mão, RB e LB marchas, Y câmera, B (segurar) reposicionar, View repetir, Menu pausar",
+    "restart": "Repetir a corrida: Backspace",
+    "pause": "Pausar: Esc"
   },
   "place": "Ir para",
   "places": {
@@ -37,7 +38,8 @@
     "wetDirt": "Terra molhada",
     "sand": "Areia",
     "snow": "Neve compactada",
-    "ice": "Gelo"
+    "ice": "Gelo",
+    "grass": "Capim"
   },
   "wheels": {
     "title": "Rodas",
@@ -67,5 +69,39 @@
     "copy": "Copiar ajuste",
     "copied": "Ajuste copiado",
     "copyFailed": "Não foi possível copiar"
-  }
+  },
+  "provingGround": "Campo de provas: carro e cenário provisórios, para avaliar a dirigibilidade.",
+  "menu": {
+    "subtitle": "Rali contra o relógio. Versão em desenvolvimento, com carro e cenário provisórios.",
+    "choose": "Escolha onde dirigir",
+    "olariaForward": "Olaria, sentido direto",
+    "olariaReverse": "Olaria, sentido inverso",
+    "provingGround": "Campo de provas",
+    "pause": "Pausa",
+    "resume": "Continuar",
+    "restart": "Repetir",
+    "leave": "Sair para o menu",
+    "otherWay": "Correr no outro sentido"
+  },
+  "race": {
+    "go": "Vai!",
+    "split": "Parcial",
+    "penalty": "Penalidade",
+    "reposition": "Reposicionamento",
+    "cut": "Corte de caminho",
+    "offRoad": "Fora da pista",
+    "stuck": "R ou B: voltar à pista (+5 s)",
+    "start": "Largada",
+    "finish": "Chegada",
+    "result": "Resultado",
+    "sector": "Setor",
+    "time": "Tempo",
+    "difference": "Diferença",
+    "total": "Total",
+    "best": "Melhor tempo desta sessão",
+    "first": "Primeiro tempo sem penalidade desta sessão",
+    "notClean": "Tentativas com penalidade não contam como melhor tempo.",
+    "progress": "Progresso no percurso"
+  },
+  "gear": "Marcha"
 }

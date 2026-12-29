@@ -42,6 +42,80 @@ export async function createPhysicsWorld(
   return world;
 }
 
+/** Regular grid of heights. See track/terrain.ts. */
+interface HeightGrid {
+  originX: number;
+  originZ: number;
+  /** Side of the cells, in metres. */
+  cellSize: number;
+  columns: number;
+  rows: number;
+  heights: Float32Array;
+  heightAt: (x: number, z: number) => number;
+}
+
+interface BoxShape {
+  x: number;
+  z: number;
+  /** Degrees around the vertical axis. */
+  heading: number;
+  width: number;
+  length: number;
+  height: number;
+}
+
+const TRUNK_RADIUS = 0.2;
+const TRUNK_HALF_HEIGHT = 2;
+
+/** Loads Rapier and creates a world with hills, tree trunks and buildings. */
+export async function createTerrainWorld(
+  grid: HeightGrid,
+  trees: readonly { x: number; y: number; z: number; scale: number }[],
+  buildings: readonly BoxShape[],
+): Promise<RAPIER.World> {
+  await RAPIER.init();
+  const world = new RAPIER.World({ x: 0, y: -GRAVITY, z: 0 });
+  world.timestep = STEP_SECONDS;
+
+  // Rapier stores the heights column by column, with rows along Z, centred on the collider.
+  const { originX, originZ, cellSize, columns, rows, heights } = grid;
+  const byColumn = new Float32Array(heights.length);
+  for (let row = 0; row < rows; row += 1) {
+    for (let column = 0; column < columns; column += 1) {
+      byColumn[column * rows + row] = heights[row * columns + column] ?? 0;
+    }
+  }
+  const width = (columns - 1) * cellSize;
+  const length = (rows - 1) * cellSize;
+  world.createCollider(
+    RAPIER.ColliderDesc.heightfield(rows - 1, columns - 1, byColumn, {
+      x: width,
+      y: 1,
+      z: length,
+    }).setTranslation(originX + width / 2, 0, originZ + length / 2),
+  );
+
+  for (const { x, y, z, scale } of trees) {
+    world.createCollider(
+      RAPIER.ColliderDesc.cylinder(TRUNK_HALF_HEIGHT, TRUNK_RADIUS * scale).setTranslation(
+        x,
+        y + TRUNK_HALF_HEIGHT - 0.5,
+        z,
+      ),
+    );
+  }
+  for (const box of buildings) {
+    const half = (box.heading * Math.PI) / 360;
+    world.createCollider(
+      RAPIER.ColliderDesc.cuboid(box.width / 2, box.height / 2 + 1, box.length / 2)
+        .setTranslation(box.x, grid.heightAt(box.x, box.z) + box.height / 2 - 1, box.z)
+        .setRotation({ x: 0, y: Math.sin(half), z: 0, w: Math.cos(half) }),
+    );
+  }
+  world.step();
+  return world;
+}
+
 /** Height of the highest static solid at a point. */
 export function groundHeight(world: RAPIER.World, x: number, z: number): number {
   const top = 100;

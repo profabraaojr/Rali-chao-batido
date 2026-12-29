@@ -1,3 +1,4 @@
+import { compareWithExample } from '../core/validate';
 import { clamp } from '../core/vec';
 
 export interface AxleSuspension {
@@ -69,31 +70,10 @@ const FREE_NUMBERS = new Set([
   'transmission.differentialLock',
 ]);
 
-/** Compares the data with a complete example, so that missing or misspelt fields are reported. */
-function compare(data: unknown, example: unknown, path: string, problems: string[]): void {
-  if (Array.isArray(example)) {
-    if (!Array.isArray(data) || data.length === 0) problems.push(`${path}: expected a list`);
-  } else if (typeof example === 'object' && example !== null) {
-    if (typeof data !== 'object' || data === null) {
-      problems.push(`${path}: expected an object`);
-      return;
-    }
-    const prefix = path ? `${path}.` : '';
-    for (const [key, value] of Object.entries(example)) {
-      compare((data as Record<string, unknown>)[key], value, prefix + key, problems);
-    }
-  } else if (typeof data !== typeof example) {
-    problems.push(`${path}: expected a ${typeof example}`);
-  } else if (typeof data === 'number') {
-    if (!Number.isFinite(data)) problems.push(`${path}: expected a finite number`);
-    else if (data <= 0 && !FREE_NUMBERS.has(path)) problems.push(`${path}: expected more than 0`);
-  }
-}
-
 /** Checks external vehicle data and returns an independent copy. Throws listing every problem. */
 export function parseVehicleSpec(data: unknown): VehicleSpec {
   const problems: string[] = [];
-  compare(data, EXAMPLE, '', problems);
+  compareWithExample(data, EXAMPLE, FREE_NUMBERS, problems);
   if (problems.length === 0) {
     const spec = data as VehicleSpec;
     const { gears } = spec.transmission;

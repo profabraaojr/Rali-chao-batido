@@ -17,6 +17,8 @@ export const SURFACES = {
   wetDirt: { grip: 0.5, peakSlip: 0.22, slideRatio: 0.92, rollingResistance: 0.05 },
   sand: { grip: 0.5, peakSlip: 0.3, slideRatio: 0.97, rollingResistance: 0.12 },
   snow: { grip: 0.35, peakSlip: 0.25, slideRatio: 0.95, rollingResistance: 0.05 },
+  /** Ground beside the road: pasture over loose earth. */
+  grass: { grip: 0.5, peakSlip: 0.25, slideRatio: 0.93, rollingResistance: 0.09 },
   ice: { grip: 0.15, peakSlip: 0.08, slideRatio: 0.8, rollingResistance: 0.013 },
 } as const satisfies Record<string, Surface>;
 

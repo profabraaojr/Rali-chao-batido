@@ -6,12 +6,13 @@ export type CameraMode = 'chase' | 'hood';
 const DISTANCE = 5.6;
 const HEIGHT = 2;
 const LOOK_HEIGHT = 0.9;
+const MIN_CLEARANCE = 0.8;
 /** Speed, in m/s, above which the camera follows the direction of travel. */
 const TRAVEL_SPEED = 4;
 
 /** Close chase camera (default) and hood camera. */
 export class CarCamera {
-  readonly camera = new THREE.PerspectiveCamera(60, 1, 0.1, 1200);
+  readonly camera = new THREE.PerspectiveCamera(60, 1, 0.1, 1500);
   mode: CameraMode = 'chase';
   #heading: number | null = null;
   #height = 0;
@@ -27,7 +28,12 @@ export class CarCamera {
     this.#heading = null;
   }
 
-  update(state: VehicleState, elapsedSeconds: number): void {
+  /** @param groundAt height of the ground, which the camera never goes below */
+  update(
+    state: VehicleState,
+    elapsedSeconds: number,
+    groundAt: (x: number, z: number) => number = () => 0,
+  ): void {
     const { position, rotation, velocity, forwardSpeed } = state;
     this.#rotation.set(rotation.x, rotation.y, rotation.z, rotation.w);
     this.#forward.set(0, 0, 1).applyQuaternion(this.#rotation);
@@ -37,6 +43,9 @@ export class CarCamera {
       this.camera.quaternion.copy(this.#rotation).multiply(HALF_TURN);
     } else {
       this.#chase(position, velocity, forwardSpeed, elapsedSeconds);
+      const eye = this.camera.position;
+      eye.y = Math.max(eye.y, groundAt(eye.x, eye.z) + MIN_CLEARANCE);
+      this.camera.lookAt(position.x, this.#height + LOOK_HEIGHT, position.z);
     }
 
     // A wider view at speed makes it easier to feel how fast the car is.
@@ -72,7 +81,6 @@ export class CarCamera {
       this.#height + HEIGHT,
       position.z - Math.cos(this.#heading) * DISTANCE,
     );
-    this.camera.lookAt(position.x, this.#height + LOOK_HEIGHT, position.z);
   }
 }
 
