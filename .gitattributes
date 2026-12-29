@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.glb binary
+*.blend binary
+*.png binary
+*.ogg binary
+# Third-party copies must stay byte-identical (docs/third-party/skills.sha256)
+.claude/skills/** -text
