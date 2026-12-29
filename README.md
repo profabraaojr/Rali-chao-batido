@@ -5,7 +5,7 @@
 Jogo de rali em 3D para navegador, gratuito e de código aberto, com estradas de terra inspiradas no interior do Brasil.
 O adversário é o cronômetro.
 
-**Situação: etapa 0, fundação (versão 0.1).** O projeto abre uma cena vazia com a base da simulação. Ainda não há carro,
+**Situação: fundação concluída (versão 0.1).** O projeto abre uma cena vazia com a base da simulação. Ainda não há carro,
 pista nem jogo. O caminho até a versão 1.0 está em [ROADMAP](docs/ROADMAP.md).
 
 ## Executar no computador

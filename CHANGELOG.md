@@ -4,6 +4,8 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as
 
 ## [Não lançado]
 
+## [0.1.0] - 2026-12-29
+
 ### Adicionado
 - Base do projeto em TypeScript, com Three.js e Rapier em versões fixas.
 - Ciclo de simulação em passo fixo de 120 Hz, independente da taxa de quadros.
