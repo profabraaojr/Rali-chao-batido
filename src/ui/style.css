@@ -1,0 +1,55 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #2a1a12;
+}
+
+#scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#panel {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  box-sizing: border-box;
+  max-width: min(22rem, calc(100vw - 2rem));
+  padding: 1rem 1.25rem;
+  border-radius: 0.5rem;
+  background: rgb(28 16 10 / 88%);
+  color: #f6ece2;
+  font:
+    1rem / 1.45 system-ui,
+    sans-serif;
+}
+
+#panel h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+}
+
+#panel p {
+  margin: 0;
+}
+
+#panel dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.25rem 1rem;
+  margin: 0.75rem 0 0;
+}
+
+#panel dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#panel .warning {
+  margin-top: 0.75rem;
+  color: #ffc98a;
+}

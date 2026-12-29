@@ -1,0 +1,9 @@
+{
+  "stage": "Fundação do projeto: ainda não há carro nem pista.",
+  "loading": "Carregando...",
+  "frameRate": "Quadros por segundo",
+  "simulationTime": "Tempo simulado",
+  "version": "Versão",
+  "slowed": "Este computador não acompanhou a simulação, e o jogo desacelerou.",
+  "startError": "Não foi possível iniciar o jogo. Verifique se o navegador está atualizado e se a aceleração gráfica (WebGL 2) está ativa."
+}

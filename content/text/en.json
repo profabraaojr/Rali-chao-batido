@@ -1,0 +1,9 @@
+{
+  "stage": "Project foundation: there is no car or track yet.",
+  "loading": "Loading...",
+  "frameRate": "Frames per second",
+  "simulationTime": "Simulated time",
+  "version": "Version",
+  "slowed": "This computer could not keep up with the simulation, so the game slowed down.",
+  "startError": "The game could not start. Check that your browser is up to date and that hardware acceleration (WebGL 2) is enabled."
+}
