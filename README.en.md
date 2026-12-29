@@ -5,8 +5,8 @@
 A free, open source 3D rally game for the browser, on dirt roads inspired by the Brazilian countryside. "Chão batido" means
 packed earth. Your opponent is the clock.
 
-**Status: foundation complete (version 0.1).** The project opens an empty scene running the simulation base. There is no car,
-track or game yet. See the [roadmap](docs/ROADMAP.md) (in Portuguese) for the path to version 1.0.
+**Status: stage 1, physics, under evaluation.** You can drive a provisional car on a proving ground. There is no track, final
+model or game yet. See the [roadmap](docs/ROADMAP.md) (in Portuguese) for the path to version 1.0.
 
 ## Run it locally
 
@@ -20,6 +20,18 @@ npm run dev
 ```
 
 Open the address shown in the terminal, usually `http://localhost:5173`.
+
+## Controls
+
+| Action | Keyboard | Gamepad |
+|---|---|---|
+| Accelerate, brake and reverse | W and S, or arrows | Triggers |
+| Steer | A and D, or arrows | Left stick |
+| Handbrake | Space | A or Cross |
+| Gear up and down (manual) | E and Q | RB and LB |
+| Change camera | C | Y or Triangle |
+| Turn the car upright | R | B or Circle |
+| Show or hide the panels | T | |
 
 ## Check it
 

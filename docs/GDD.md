@@ -454,7 +454,7 @@ O Safari fica fora da garantia inicial.
 - **Versões:** semânticas. Cada etapa aprovada gera uma versão 0.x; a 1.0 corresponde ao jogo completo **[P]**.
 - **Contribuições:** ramificação própria, verificação automática aprovada e revisão do mantenedor. Autores de arte declaram origem e licença.
 - **Segurança:** relatos de falha em canal privado do GitHub, sem abertura de tópico público.
-- **Publicação:** página do jogo no GitHub Pages a partir da etapa 2 **[P]**.
+- **Publicação:** página do jogo no GitHub Pages a partir da etapa 1 (antecipada pela decisão 48).
 
 ## 16. Roadmap
 

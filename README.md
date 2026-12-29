@@ -5,8 +5,8 @@
 Jogo de rali em 3D para navegador, gratuito e de código aberto, com estradas de terra inspiradas no interior do Brasil.
 O adversário é o cronômetro.
 
-**Situação: fundação concluída (versão 0.1).** O projeto abre uma cena vazia com a base da simulação. Ainda não há carro,
-pista nem jogo. O caminho até a versão 1.0 está em [ROADMAP](docs/ROADMAP.md).
+**Situação: etapa 1, física, em avaliação.** Já é possível dirigir um carro provisório em um campo de provas. Ainda não há
+pista, modelo definitivo nem jogo. O caminho até a versão 1.0 está em [ROADMAP](docs/ROADMAP.md).
 
 ## Executar no computador
 
@@ -20,6 +20,18 @@ npm run dev
 ```
 
 Abra o endereço mostrado no terminal, normalmente `http://localhost:5173`.
+
+## Comandos
+
+| Ação | Teclado | Gamepad |
+|---|---|---|
+| Acelerar, frear e ré | W e S, ou setas | Gatilhos |
+| Esterçar | A e D, ou setas | Analógico esquerdo |
+| Freio de mão | Espaço | A ou Cruz |
+| Subir e descer marcha (manual) | E e Q | RB e LB |
+| Trocar câmera | C | Y ou Triângulo |
+| Desvirar o carro | R | B ou Círculo |
+| Mostrar ou ocultar painéis | T | |
 
 ## Verificar
 

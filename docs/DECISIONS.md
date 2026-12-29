@@ -85,3 +85,6 @@ Mudanças futuras devem citar o número da decisão, o motivo e as consequência
 45. Repositório público `Rali-chao-batido`. O nome do jogo continua Chão Batido (4).
 46. Autoria pública como `profabraaojr`, com o endereço anônimo do GitHub.
 47. Etapa 0 concluída e aprovada em 29/12/2026, versão 0.1.0.
+
+## M. Etapa 1 (29/12/2026)
+48. Etapa 1 aprovada como proposta, com a publicação no GitHub Pages antecipada da etapa 2 para a 1.
