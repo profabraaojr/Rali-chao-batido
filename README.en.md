@@ -2,6 +2,10 @@
 
 [Português](README.md)
 
+## [Play the test version in your browser](https://profabraaojr.github.io/Rali-chao-batido/)
+
+Runs on a computer, with nothing to install. You need a keyboard or gamepad; see the [controls](#controls) below.
+
 A free, open source 3D rally game for the browser, on dirt roads inspired by the Brazilian countryside. "Chão batido" means
 packed earth. Your opponent is the clock.
 

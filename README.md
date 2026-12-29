@@ -2,6 +2,10 @@
 
 [English](README.en.md)
 
+## [Testar o jogo no navegador](https://profabraaojr.github.io/Rali-chao-batido/)
+
+Abre no computador, sem instalar nada. É preciso teclado ou gamepad; os [comandos](#comandos) estão abaixo.
+
 Jogo de rali em 3D para navegador, gratuito e de código aberto, com estradas de terra inspiradas no interior do Brasil.
 O adversário é o cronômetro.
 
