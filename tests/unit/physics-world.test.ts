@@ -5,7 +5,7 @@ import { createPhysicsWorld } from '../../src/physics/world';
 
 /** Drops a tilted 1 m box for five seconds and returns its final position and rotation. */
 async function dropBox(fps: number) {
-  const world = await createPhysicsWorld();
+  const world = await createPhysicsWorld(200);
   const body = world.createRigidBody(
     RAPIER.RigidBodyDesc.dynamic()
       .setTranslation(0, 4, 0)

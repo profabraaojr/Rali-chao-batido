@@ -1,0 +1,46 @@
+{
+  "name": "Tiziu",
+  "mass": 980,
+  "centerOfMass": { "height": 0.5, "z": 0.2 },
+  "inertia": { "pitch": 1250, "yaw": 1400, "roll": 380 },
+  "chassis": { "halfWidth": 0.8, "halfHeight": 0.38, "halfLength": 1.85, "clearance": 0.22 },
+  "wheelbase": 2.44,
+  "trackWidth": 1.44,
+  "wheel": { "radius": 0.305, "width": 0.18, "inertia": 1.1 },
+  "tire": { "grip": 1, "loadSensitivity": 0.12, "relaxationLength": 0.3 },
+  "suspension": {
+    "travel": 0.22,
+    "staticCompression": 0.1,
+    "front": { "compressionDamping": 2200, "reboundDamping": 3200, "antiRollBar": 9000 },
+    "rear": { "compressionDamping": 1700, "reboundDamping": 2500, "antiRollBar": 14000 }
+  },
+  "engine": {
+    "torqueCurve": [
+      [0, 60],
+      [1000, 95],
+      [2000, 126],
+      [3000, 144],
+      [4000, 150],
+      [5000, 149],
+      [6000, 140],
+      [6800, 118]
+    ],
+    "idleRpm": 900,
+    "limiterRpm": 6800,
+    "frictionTorque": 32,
+    "inertia": 0.14
+  },
+  "transmission": {
+    "gears": [3.4, 2.1, 1.5, 1.14, 0.9],
+    "reverse": 3.4,
+    "final": 4.4,
+    "efficiency": 0.9,
+    "clutchTorque": 260,
+    "shiftSeconds": 0.22,
+    "differentialPreload": 40,
+    "differentialLock": 0.25
+  },
+  "brakes": { "torque": 3000, "frontShare": 0.66, "handbrakeTorque": 1700 },
+  "steering": { "lockDegrees": 36, "highSpeedDegrees": 13 },
+  "aerodynamics": { "dragArea": 0.78 }
+}
