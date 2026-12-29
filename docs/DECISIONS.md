@@ -80,3 +80,7 @@ Mudanças futuras devem citar o número da decisão, o motivo e as consequência
 42. Reposicionamento soma 5 segundos; recordes apenas para tentativas limpas.
 43. Dirigibilidade aprovada antes da arte definitiva.
 44. Instalação autorizada das bibliotecas listadas em `TOOLING.md`, seção 5. Blender e ferramentas de voz exigem nova aprovação.
+
+## L. Etapa 0 (29/12/2026)
+45. Repositório público `Rali-chao-batido`. O nome do jogo continua Chão Batido (4).
+46. Autoria pública como `profabraaojr`, com o endereço anônimo do GitHub.

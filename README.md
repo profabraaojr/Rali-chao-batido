@@ -13,8 +13,8 @@ pista nem jogo. O caminho até a versão 1.0 está em [ROADMAP](docs/ROADMAP.md)
 É necessário ter o [Node.js](https://nodejs.org) 22.12 ou mais novo e um navegador atual com WebGL 2.
 
 ```bash
-git clone https://github.com/profabraaojr/chao-batido.git
-cd chao-batido
+git clone https://github.com/profabraaojr/Rali-chao-batido.git
+cd Rali-chao-batido
 npm ci
 npm run dev
 ```

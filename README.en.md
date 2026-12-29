@@ -13,8 +13,8 @@ track or game yet. See the [roadmap](docs/ROADMAP.md) (in Portuguese) for the pa
 You need [Node.js](https://nodejs.org) 22.12 or newer and a current browser with WebGL 2.
 
 ```bash
-git clone https://github.com/profabraaojr/chao-batido.git
-cd chao-batido
+git clone https://github.com/profabraaojr/Rali-chao-batido.git
+cd Rali-chao-batido
 npm ci
 npm run dev
 ```
