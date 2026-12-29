@@ -1,7 +1,11 @@
 import { expect, type Page, test } from '@playwright/test';
 
 /** Small windows keep the page fast without a graphics card. */
-test.use({ viewport: { width: 640, height: 400 } });
+test.use({ viewport: { width: 480, height: 300 } });
+test.setTimeout(240_000);
+
+/** Below 15 FPS the simulation slows down, so the countdown can take much longer than 5 s. */
+const SLOW = { timeout: 80_000 };
 
 const time = (page: Page) => page.getByTestId('race-time').textContent();
 const message = (page: Page) => page.getByTestId('race-message');
@@ -15,14 +19,14 @@ function collectProblems(page: Page): string[] {
   return problems;
 }
 
-test('starts Olaria in both directions, pauses and restarts', async ({ page }) => {
+test('starts Olaria, pauses and restarts', async ({ page }) => {
   const problems = collectProblems(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Olaria, sentido direto' }).click();
   await expect(message(page)).toHaveText(/^[1-5]$/);
   expect(await time(page)).toBe('0:00,000');
   await page.screenshot({ path: test.info().outputPath('countdown.png') });
-  await expect(message(page)).toHaveText('Vai!');
+  await expect(message(page)).toHaveText('Vai!', SLOW);
 
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'Pausa' })).toBeVisible();
@@ -36,7 +40,14 @@ test('starts Olaria in both directions, pauses and restarts', async ({ page }) =
   await page.keyboard.press('Backspace');
   await expect(message(page)).toHaveText(/^[1-5]$/);
   expect(await time(page)).toBe('0:00,000');
+  expect(problems).toEqual([]);
+});
 
+test('leaves a race and starts Olaria in the other direction', async ({ page }) => {
+  const problems = collectProblems(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Olaria, sentido direto' }).click();
+  await expect(message(page)).toHaveText(/^[1-5]$/);
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Sair para o menu' }).click();
   await page.getByRole('button', { name: 'Olaria, sentido inverso' }).click();
@@ -70,7 +81,7 @@ test('finishes a short stage, shows sectors and compares the next attempt', asyn
   await expect(message(page)).toHaveText(/^[1-5]$/);
   await page.keyboard.down('KeyW');
   const result = page.getByRole('dialog', { name: 'Resultado' });
-  await expect(result).toBeVisible({ timeout: 60_000 });
+  await expect(result).toBeVisible(SLOW);
   await page.keyboard.up('KeyW');
   await expect(result.getByRole('row')).toHaveCount(6);
   await expect(result).toContainText('Primeiro tempo sem penalidade');
@@ -79,10 +90,10 @@ test('finishes a short stage, shows sectors and compares the next attempt', asyn
   await result.getByRole('button', { name: 'Repetir' }).click();
   await expect(message(page)).toHaveText(/^[1-5]$/);
   await page.keyboard.down('KeyW');
-  await expect(message(page)).toHaveText('Vai!');
+  await expect(message(page)).toHaveText('Vai!', SLOW);
   await page.keyboard.press('KeyR');
   await expect(page.locator('.notice')).toContainText('Reposicionamento');
-  await expect(result).toBeVisible({ timeout: 60_000 });
+  await expect(result).toBeVisible(SLOW);
   await expect(result.locator('.total .slower')).toHaveText(/^\+/);
   await expect(result).toContainText('Reposicionamento: +5,000 s');
   await expect(result).toContainText('não contam como melhor tempo');
