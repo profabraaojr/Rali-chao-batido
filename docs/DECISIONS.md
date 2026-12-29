@@ -96,3 +96,4 @@ Mudanças futuras devem citar o número da decisão, o motivo e as consequência
 52. Cenário definitivo do interior adiado para a etapa 4. Até lá, árvores, cercas e construções são formas provisórias.
 53. Campo de provas mantido como opção da tela inicial.
 54. Pista Olaria aprovada em 29/12/2026, com o traçado de `content/tracks/olaria.json`. Mudança no traçado exige nova aprovação.
+55. Editor de pistas aprovado em 29/12/2026, publicado em `/editor/`, com a escala de notas por raio descrita em `ARCHITECTURE.md`. Etapa 2 concluída, versão 0.3.0.

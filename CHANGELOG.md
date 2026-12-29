@@ -4,6 +4,8 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as
 
 ## [Não lançado]
 
+## [0.3.0] - 2026-12-29
+
 ### Adicionado
 - Pista Olaria, em terra batida, nos dois sentidos, com relevo, acostamento e valetas.
 - Corrida contra o relógio: contagem de cinco segundos, três parciais, chegada e resultado por setor.

@@ -9,7 +9,7 @@ Abre no computador, sem instalar nada. É preciso teclado ou gamepad; os [comand
 Jogo de rali em 3D para navegador, gratuito e de código aberto, com estradas de terra inspiradas no interior do Brasil.
 O adversário é o cronômetro.
 
-**Situação: etapa 2, primeira pista, em andamento (versão 0.3).** Já é possível correr contra o relógio na pista Olaria, nos dois
+**Situação: etapa 2, primeira pista, concluída (versão 0.3).** Já é possível correr contra o relógio na pista Olaria, nos dois
 sentidos, com carro e cenário provisórios. O caminho até a versão 1.0 está em [ROADMAP](docs/ROADMAP.md).
 
 ## Executar no computador
