@@ -1,9 +1,71 @@
 {
-  "stage": "Fundação do projeto: ainda não há carro nem pista.",
+  "stage": "Campo de provas: carro e cenário provisórios, para avaliar a dirigibilidade.",
   "loading": "Carregando...",
   "frameRate": "Quadros por segundo",
   "simulationTime": "Tempo simulado",
   "version": "Versão",
   "slowed": "Este computador não acompanhou a simulação, e o jogo desacelerou.",
-  "startError": "Não foi possível iniciar o jogo. Verifique se o navegador está atualizado e se a aceleração gráfica (WebGL 2) está ativa."
+  "startError": "Não foi possível iniciar o jogo. Verifique se o navegador está atualizado e se a aceleração gráfica (WebGL 2) está ativa.",
+  "speed": "km/h",
+  "rpm": "rpm",
+  "controls": {
+    "title": "Comandos",
+    "drive": "Acelerar e frear: W e S, ou setas. Parado, o freio engata a ré.",
+    "steer": "Esterçar: A e D, ou setas",
+    "handbrake": "Freio de mão: Espaço",
+    "shift": "Marchas no modo manual: E sobe, Q desce",
+    "camera": "Trocar câmera: C",
+    "reset": "Desvirar o carro no lugar: R",
+    "panel": "Mostrar ou ocultar os painéis: T",
+    "gamepad": "Gamepad: gatilhos, analógico esquerdo, A freio de mão, RB e LB marchas, Y câmera, B desvirar"
+  },
+  "place": "Ir para",
+  "places": {
+    "start": "Largada",
+    "strips": "Faixas de superfície",
+    "circle": "Círculo",
+    "slalom": "Slalom",
+    "hills": "Rampas",
+    "bumps": "Lombadas",
+    "jump": "Salto",
+    "wall": "Muro"
+  },
+  "surfaces": {
+    "asphalt": "Asfalto seco",
+    "packedDirt": "Terra batida seca",
+    "gravel": "Cascalho solto",
+    "wetDirt": "Terra molhada",
+    "sand": "Areia",
+    "snow": "Neve compactada",
+    "ice": "Gelo"
+  },
+  "wheels": {
+    "title": "Rodas",
+    "names": ["Diant. esq.", "Diant. dir.", "Tras. esq.", "Tras. dir."],
+    "load": "Carga (N)",
+    "slip": "Escorreg. (%)",
+    "angle": "Ângulo (°)",
+    "surface": "Superfície",
+    "air": "No ar"
+  },
+  "tuning": {
+    "title": "Ajuste",
+    "automatic": "Câmbio automático",
+    "antiLock": "Antitravamento dos freios",
+    "tractionControl": "Controle de tração",
+    "grip": "Aderência dos pneus",
+    "frontBar": "Barra estabilizadora dianteira",
+    "rearBar": "Barra estabilizadora traseira",
+    "brakeTorque": "Força dos freios",
+    "frontShare": "Freio na dianteira",
+    "handbrake": "Força do freio de mão",
+    "steerLock": "Esterço máximo",
+    "steerHighSpeed": "Esterço em alta velocidade",
+    "diffLock": "Bloqueio do diferencial",
+    "power": "Potência",
+    "reset": "Restaurar",
+    "copy": "Copiar ajuste",
+    "copied": "Ajuste copiado",
+    "copyFailed": "Não foi possível copiar"
+  }
 }

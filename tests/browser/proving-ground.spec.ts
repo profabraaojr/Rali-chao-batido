@@ -1,0 +1,91 @@
+import { expect, type Page, test } from '@playwright/test';
+
+const READY = 'Campo de provas';
+const speed = async (page: Page) => Number(await page.getByTestId('speed').textContent());
+
+/** Opens the page and collects anything that a player should never cause. */
+async function open(page: Page): Promise<string[]> {
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') problems.push(message.text());
+  });
+  page.on('requestfailed', (request) => problems.push(request.url()));
+  await page.goto('/');
+  await expect(page.getByRole('status')).toContainText(READY);
+  return problems;
+}
+
+test('drives and brakes without errors', async ({ page }) => {
+  const problems = await open(page);
+  await expect(page.getByTestId('frame-rate')).toHaveText(/^[1-9]\d*$/);
+
+  await page.keyboard.down('KeyW');
+  await expect.poll(() => speed(page)).toBeGreaterThan(15);
+  await page.screenshot({ path: test.info().outputPath('driving.png') });
+  await page.keyboard.up('KeyW');
+  await page.keyboard.down('Space');
+  await expect.poll(() => speed(page)).toBeLessThan(3);
+  await page.keyboard.up('Space');
+  expect(problems).toEqual([]);
+});
+
+test('visits every place and changes the camera without errors', async ({ page }) => {
+  const problems = await open(page);
+  const places = page.getByRole('group', { name: 'Ir para' }).getByRole('button');
+  await expect(places).toHaveCount(8);
+  for (const place of await places.all()) {
+    await place.click();
+    await expect.poll(() => speed(page)).toBeLessThan(2);
+    await page.screenshot({
+      path: test.info().outputPath(`${(await place.textContent())?.toLowerCase()}.png`),
+    });
+  }
+
+  await page.keyboard.press('KeyC');
+  await page.screenshot({ path: test.info().outputPath('hood.png') });
+  await page.keyboard.press('KeyR');
+  expect(problems).toEqual([]);
+});
+
+test('changes and restores the tuning, and hides the panels', async ({ page }) => {
+  await open(page);
+  const grip = page.getByRole('slider', { name: 'Aderência dos pneus' });
+  await grip.fill('1.2');
+  await expect(grip).toHaveValue('1.2');
+  await page.getByRole('checkbox', { name: 'Câmbio automático' }).uncheck();
+  await page.keyboard.press('KeyE');
+  await expect(page.getByTestId('gear')).toHaveText('2');
+
+  await page.getByRole('button', { name: 'Restaurar' }).click();
+  await expect(grip).toHaveValue('1');
+  await expect(page.getByRole('checkbox', { name: 'Câmbio automático' })).toBeChecked();
+
+  await page.keyboard.press('KeyT');
+  await expect(grip).toBeHidden();
+  await expect(page.getByRole('table')).toBeHidden();
+});
+
+test('follows the window size', async ({ page }) => {
+  await open(page);
+  await page.setViewportSize({ width: 700, height: 900 });
+  await expect(page.locator('#scene')).toHaveAttribute('width', '700');
+  await expect(page.locator('#scene')).toHaveAttribute('height', '900');
+});
+
+test('explains the problem when WebGL 2 is missing', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto('/');
+  await expect(page.getByRole('alert')).toContainText('WebGL 2');
+});
+
+test.describe('in another language', () => {
+  test.use({ locale: 'en-US' });
+  test('shows the English text', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('status')).toContainText('Proving ground');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  });
+});

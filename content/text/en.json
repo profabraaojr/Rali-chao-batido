@@ -1,9 +1,71 @@
 {
-  "stage": "Project foundation: there is no car or track yet.",
+  "stage": "Proving ground: provisional car and scenery, to evaluate the handling.",
   "loading": "Loading...",
   "frameRate": "Frames per second",
   "simulationTime": "Simulated time",
   "version": "Version",
   "slowed": "This computer could not keep up with the simulation, so the game slowed down.",
-  "startError": "The game could not start. Check that your browser is up to date and that hardware acceleration (WebGL 2) is enabled."
+  "startError": "The game could not start. Check that your browser is up to date and that hardware acceleration (WebGL 2) is enabled.",
+  "speed": "km/h",
+  "rpm": "rpm",
+  "controls": {
+    "title": "Controls",
+    "drive": "Accelerate and brake: W and S, or arrows. When stopped, the brake selects reverse.",
+    "steer": "Steer: A and D, or arrows",
+    "handbrake": "Handbrake: Space",
+    "shift": "Gears in manual mode: E up, Q down",
+    "camera": "Change camera: C",
+    "reset": "Turn the car upright: R",
+    "panel": "Show or hide the panels: T",
+    "gamepad": "Gamepad: triggers, left stick, A handbrake, RB and LB gears, Y camera, B upright"
+  },
+  "place": "Go to",
+  "places": {
+    "start": "Start",
+    "strips": "Surface strips",
+    "circle": "Circle",
+    "slalom": "Slalom",
+    "hills": "Hills",
+    "bumps": "Bumps",
+    "jump": "Jump",
+    "wall": "Wall"
+  },
+  "surfaces": {
+    "asphalt": "Dry asphalt",
+    "packedDirt": "Dry packed dirt",
+    "gravel": "Loose gravel",
+    "wetDirt": "Wet dirt",
+    "sand": "Sand",
+    "snow": "Packed snow",
+    "ice": "Ice"
+  },
+  "wheels": {
+    "title": "Wheels",
+    "names": ["Front left", "Front right", "Rear left", "Rear right"],
+    "load": "Load (N)",
+    "slip": "Slip (%)",
+    "angle": "Angle (°)",
+    "surface": "Surface",
+    "air": "In the air"
+  },
+  "tuning": {
+    "title": "Tuning",
+    "automatic": "Automatic gearbox",
+    "antiLock": "Antilock brakes",
+    "tractionControl": "Traction control",
+    "grip": "Tyre grip",
+    "frontBar": "Front anti-roll bar",
+    "rearBar": "Rear anti-roll bar",
+    "brakeTorque": "Brake force",
+    "frontShare": "Front brake share",
+    "handbrake": "Handbrake force",
+    "steerLock": "Maximum steering angle",
+    "steerHighSpeed": "Steering angle at high speed",
+    "diffLock": "Differential lock",
+    "power": "Power",
+    "reset": "Restore",
+    "copy": "Copy tuning",
+    "copied": "Tuning copied",
+    "copyFailed": "Could not copy"
+  }
 }

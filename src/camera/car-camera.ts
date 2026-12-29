@@ -1,0 +1,83 @@
+import * as THREE from 'three';
+import type { VehicleState } from '../vehicle/vehicle';
+
+export type CameraMode = 'chase' | 'hood';
+
+const DISTANCE = 5.6;
+const HEIGHT = 2;
+const LOOK_HEIGHT = 0.9;
+/** Speed, in m/s, above which the camera follows the direction of travel. */
+const TRAVEL_SPEED = 4;
+
+/** Close chase camera (default) and hood camera. */
+export class CarCamera {
+  readonly camera = new THREE.PerspectiveCamera(60, 1, 0.1, 1200);
+  mode: CameraMode = 'chase';
+  #heading: number | null = null;
+  #height = 0;
+  readonly #rotation = new THREE.Quaternion();
+  readonly #forward = new THREE.Vector3();
+
+  next(): void {
+    this.mode = this.mode === 'chase' ? 'hood' : 'chase';
+  }
+
+  /** Forgets the previous position, for when the car is moved. */
+  cut(): void {
+    this.#heading = null;
+  }
+
+  update(state: VehicleState, elapsedSeconds: number): void {
+    const { position, rotation, velocity, forwardSpeed } = state;
+    this.#rotation.set(rotation.x, rotation.y, rotation.z, rotation.w);
+    this.#forward.set(0, 0, 1).applyQuaternion(this.#rotation);
+
+    if (this.mode === 'hood') {
+      this.camera.position.set(0, 1.22, 0.55).applyQuaternion(this.#rotation).add(position);
+      this.camera.quaternion.copy(this.#rotation).multiply(HALF_TURN);
+    } else {
+      this.#chase(position, velocity, forwardSpeed, elapsedSeconds);
+    }
+
+    // A wider view at speed makes it easier to feel how fast the car is.
+    const fov = 60 + 14 * THREE.MathUtils.smoothstep(Math.abs(forwardSpeed), 10, 50);
+    if (Math.abs(fov - this.camera.fov) > 0.01) {
+      this.camera.fov = fov;
+      this.camera.updateProjectionMatrix();
+    }
+  }
+
+  #chase(
+    position: VehicleState['position'],
+    velocity: VehicleState['velocity'],
+    forwardSpeed: number,
+    elapsedSeconds: number,
+  ): void {
+    const carHeading = Math.atan2(this.#forward.x, this.#forward.z);
+    // In a slide the camera looks between the nose and the direction of travel.
+    const travel = Math.atan2(velocity.x, velocity.z);
+    const share = 0.5 * THREE.MathUtils.smoothstep(forwardSpeed, TRAVEL_SPEED, TRAVEL_SPEED * 2);
+    const target = carHeading + wrap(travel - carHeading) * share;
+
+    if (this.#heading === null) {
+      this.#heading = target;
+      this.#height = position.y;
+    }
+    // Exponential smoothing gives the same motion at any frame rate.
+    this.#heading += wrap(target - this.#heading) * (1 - Math.exp(-6 * elapsedSeconds));
+    this.#height += (position.y - this.#height) * (1 - Math.exp(-10 * elapsedSeconds));
+
+    this.camera.position.set(
+      position.x - Math.sin(this.#heading) * DISTANCE,
+      this.#height + HEIGHT,
+      position.z - Math.cos(this.#heading) * DISTANCE,
+    );
+    this.camera.lookAt(position.x, this.#height + LOOK_HEIGHT, position.z);
+  }
+}
+
+/** Three.js cameras look along -Z and the car faces +Z. */
+const HALF_TURN = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
+
+/** Angle in the range from -π to π. */
+const wrap = (angle: number): number => Math.atan2(Math.sin(angle), Math.cos(angle));

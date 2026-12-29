@@ -3,45 +3,53 @@ import * as THREE from 'three';
 /** Above this pixel ratio the cost grows much faster than the visible gain. */
 const MAX_PIXEL_RATIO = 1.5;
 
-export interface View {
-  render(): void;
-}
+/** Half side of the area with shadows, which follows the car. */
+const SHADOW_RANGE = 25;
+const SUN_DIRECTION = new THREE.Vector3(40, 60, 20).normalize();
 
-/** Creates the renderer and the empty foundation scene: sky colour, light and flat ground. */
-export function createView(canvas: HTMLCanvasElement, groundHalfSize: number): View {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.toneMapping = THREE.AgXToneMapping;
+/** Renderer, sky colour, fog and light. The content of the scene is added by the caller. */
+export class View {
+  readonly scene = new THREE.Scene();
+  readonly #renderer: THREE.WebGLRenderer;
+  readonly #sun = new THREE.DirectionalLight(0xfff0d8, 3);
 
-  const skyColor = new THREE.Color(0xa9c4d6);
-  const scene = new THREE.Scene();
-  scene.background = skyColor;
-  scene.fog = new THREE.Fog(skyColor, 60, groundHalfSize);
+  constructor(
+    canvas: HTMLCanvasElement,
+    private readonly camera: THREE.PerspectiveCamera,
+  ) {
+    this.#renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    this.#renderer.toneMapping = THREE.AgXToneMapping;
+    this.#renderer.shadowMap.enabled = true;
 
-  scene.add(new THREE.HemisphereLight(0xcfe3f2, 0x7a3b20, 1.5));
-  const sun = new THREE.DirectionalLight(0xfff0d8, 3);
-  sun.position.set(40, 60, 20);
-  scene.add(sun);
+    const skyColor = new THREE.Color(0xa9c4d6);
+    this.scene.background = skyColor;
+    this.scene.fog = new THREE.Fog(skyColor, 120, 700);
+    this.scene.add(new THREE.HemisphereLight(0xcfe3f2, 0x7a3b20, 1.5));
 
-  const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(groundHalfSize * 2, groundHalfSize * 2),
-    new THREE.MeshStandardMaterial({ color: 0x9a4a26, roughness: 0.95 }),
-  );
-  ground.rotation.x = -Math.PI / 2;
-  scene.add(ground);
+    this.#sun.castShadow = true;
+    this.#sun.shadow.mapSize.set(1024, 1024);
+    this.#sun.shadow.normalBias = 0.03;
+    const { camera: shadow } = this.#sun.shadow;
+    shadow.left = shadow.bottom = -SHADOW_RANGE;
+    shadow.right = shadow.top = SHADOW_RANGE;
+    shadow.far = 200;
+    this.scene.add(this.#sun, this.#sun.target);
 
-  const camera = new THREE.PerspectiveCamera(60, 1, 0.1, groundHalfSize * 2);
-  camera.position.set(0, 2.2, 8);
-  camera.lookAt(0, 1.2, 0);
-
-  function resize(): void {
-    const { innerWidth: width, innerHeight: height } = window;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
-    renderer.setSize(width, height, false);
-    camera.aspect = width / Math.max(height, 1);
-    camera.updateProjectionMatrix();
+    window.addEventListener('resize', () => this.#resize());
+    this.#resize();
   }
-  window.addEventListener('resize', resize);
-  resize();
 
-  return { render: () => renderer.render(scene, camera) };
+  render(focus: { x: number; y: number; z: number }): void {
+    this.#sun.target.position.copy(focus);
+    this.#sun.position.copy(focus).addScaledVector(SUN_DIRECTION, 100);
+    this.#renderer.render(this.scene, this.camera);
+  }
+
+  #resize(): void {
+    const { innerWidth: width, innerHeight: height } = window;
+    this.#renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
+    this.#renderer.setSize(width, height, false);
+    this.camera.aspect = width / Math.max(height, 1);
+    this.camera.updateProjectionMatrix();
+  }
 }

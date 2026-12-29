@@ -4,6 +4,11 @@ const executablePath = process.env.CHROMIUM_PATH;
 
 export default defineConfig({
   testDir: 'tests/browser',
+  // Without a graphics card the page runs slowly, so waits are longer than usual.
+  timeout: 90_000,
+  expect: { timeout: 20_000 },
+  fullyParallel: true,
+  workers: 2,
   forbidOnly: !!process.env.CI,
   use: {
     baseURL: 'http://127.0.0.1:4173',
