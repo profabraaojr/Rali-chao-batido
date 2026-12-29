@@ -9,7 +9,7 @@ Runs on a computer, with nothing to install. You need a keyboard or gamepad; see
 A free, open source 3D rally game for the browser, on dirt roads inspired by the Brazilian countryside. "Chão batido" means
 packed earth. Your opponent is the clock.
 
-**Status: stage 1, physics, under evaluation.** You can drive a provisional car on a proving ground. There is no track, final
+**Status: stage 1, physics, complete (version 0.2).** You can drive a provisional car on a proving ground. There is no track, final
 model or game yet. See the [roadmap](docs/ROADMAP.md) (in Portuguese) for the path to version 1.0.
 
 ## Run it locally

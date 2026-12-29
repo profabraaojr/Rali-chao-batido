@@ -9,7 +9,7 @@ Abre no computador, sem instalar nada. É preciso teclado ou gamepad; os [comand
 Jogo de rali em 3D para navegador, gratuito e de código aberto, com estradas de terra inspiradas no interior do Brasil.
 O adversário é o cronômetro.
 
-**Situação: etapa 1, física, em avaliação.** Já é possível dirigir um carro provisório em um campo de provas. Ainda não há
+**Situação: etapa 1, física, concluída (versão 0.2).** Já é possível dirigir um carro provisório em um campo de provas. Ainda não há
 pista, modelo definitivo nem jogo. O caminho até a versão 1.0 está em [ROADMAP](docs/ROADMAP.md).
 
 ## Executar no computador

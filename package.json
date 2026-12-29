@@ -1,6 +1,6 @@
 {
   "name": "chao-batido",
-  "version": "0.2.0-dev",
+  "version": "0.2.0",
   "private": true,
   "description": "Open source 3D rally game for the browser",
   "license": "MIT",

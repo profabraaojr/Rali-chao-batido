@@ -4,6 +4,8 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as
 
 ## [Não lançado]
 
+## [0.2.0] - 2026-12-29
+
 ### Adicionado
 - Física do Tiziu: suspensão, pneus, motor, câmbio, diferencial, direção, freios e freio de mão.
 - Sete superfícies, percebidas por cada roda separadamente.
