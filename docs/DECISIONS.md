@@ -88,4 +88,4 @@ Mudanças futuras devem citar o número da decisão, o motivo e as consequência
 
 ## M. Etapa 1 (29/12/2026)
 48. Etapa 1 aprovada como proposta, com a publicação no GitHub Pages antecipada da etapa 2 para a 1.
-49. Publicação pelo ramo `gh-pages`, atualizado automaticamente depois das verificações. O ramo guarda só a página compilada.
+49. Publicação pelo GitHub Actions, depois das verificações. O ramo `gh-pages` foi criado como alternativa enquanto o Pages não ativava; não é usado.

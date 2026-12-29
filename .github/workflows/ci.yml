@@ -25,11 +25,10 @@ jobs:
       - run: sha256sum --check --quiet docs/third-party/skills.sha256
       - run: npx playwright install --with-deps chromium
       - run: npm run verify
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main'
         with:
-          name: page
-          path: dist/
+          path: dist
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -37,32 +36,22 @@ jobs:
           path: test-results/
           if-no-files-found: ignore
 
-  # GitHub Pages serves the gh-pages branch, which holds only the built page of the last version.
   deploy:
     needs: [verify, secrets]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
-      actions: read
-      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
     concurrency:
       group: pages
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Publish the tested page
-        run: |
-          gh run download "${GITHUB_RUN_ID}" --repo "${GITHUB_REPOSITORY}" --name page --dir page
-          cd page
-          touch .nojekyll
-          git init --quiet --initial-branch gh-pages
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add --all
-          git commit --quiet --message "deploy: ${GITHUB_SHA}"
-          gh auth setup-git
-          git push --force "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git" gh-pages
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   secrets:
     runs-on: ubuntu-latest
