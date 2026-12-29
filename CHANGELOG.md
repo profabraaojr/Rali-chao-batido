@@ -9,6 +9,8 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as
 - Corrida contra o relógio: contagem de cinco segundos, três parciais, chegada e resultado por setor.
 - Penalidades por corte de caminho e por reposicionamento.
 - Repetição com um botão, pausa e comparação com o melhor tempo desde a abertura da página.
+- Editor de pistas em página própria: eixo, largura, superfícies, relevo, cercas, construções, parciais, notas, conferência, teste e exportação.
+- Notas do copiloto no formato da pista, com gerador de rascunho. O jogo ainda não as fala.
 - Tela inicial com escolha de sentido e do campo de provas, por teclado, mouse ou gamepad.
 
 ### Alterado

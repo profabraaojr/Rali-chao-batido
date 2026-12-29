@@ -275,6 +275,108 @@
     "forward": [800, 1600, 2400],
     "reverse": [800, 1600, 2400]
   },
+  "notes": {
+    "forward": [
+      {
+        "at": 300,
+        "turn": "left",
+        "grade": 5,
+        "details": ["tightens"]
+      },
+      {
+        "at": 770,
+        "turn": "right",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 1146,
+        "turn": "left",
+        "grade": 4,
+        "details": ["tightens"]
+      },
+      {
+        "at": 1656,
+        "turn": "right",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 1906,
+        "turn": "left",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 2184,
+        "turn": "right",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 2792,
+        "turn": "left",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 2984,
+        "turn": "right",
+        "grade": 5,
+        "details": []
+      }
+    ],
+    "reverse": [
+      {
+        "at": 16,
+        "turn": "left",
+        "grade": 5,
+        "details": ["tightens"]
+      },
+      {
+        "at": 296,
+        "turn": "right",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 480,
+        "turn": "left",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 1096,
+        "turn": "right",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 1372,
+        "turn": "left",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 1610,
+        "turn": "right",
+        "grade": 4,
+        "details": []
+      },
+      {
+        "at": 2152,
+        "turn": "left",
+        "grade": 5,
+        "details": ["tightens"]
+      },
+      {
+        "at": 2500,
+        "turn": "right",
+        "grade": 5,
+        "details": []
+      }
+    ]
+  },
   "terrain": {
     "seed": 11,
     "hillHeight": 28,

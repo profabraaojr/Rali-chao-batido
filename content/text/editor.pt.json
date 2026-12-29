@@ -1,0 +1,135 @@
+{
+  "title": "Editor de pistas",
+  "subtitle": "Página para desenvolvedores. O rascunho fica salvo neste navegador.",
+  "file": {
+    "title": "Arquivo",
+    "new": "Nova pista",
+    "olaria": "Abrir Olaria",
+    "open": "Abrir arquivo",
+    "save": "Exportar",
+    "undo": "Desfazer",
+    "redo": "Refazer",
+    "fit": "Ver tudo",
+    "confirm": "Isso substitui o rascunho atual. Você pode desfazer. Continuar?",
+    "newName": "Nova pista",
+    "notSaved": "O navegador não permitiu salvar o rascunho. Exporte o arquivo para não perder o trabalho.",
+    "unreadable": "Não foi possível abrir o arquivo."
+  },
+  "tools": {
+    "title": "Ferramenta",
+    "move": "Selecionar e mover",
+    "point": "Acrescentar ponto",
+    "building": "Acrescentar construção"
+  },
+  "map": "Mapa da pista. Setas movem o item selecionado; Delete o remove.",
+  "help": "Arraste o fundo para deslocar e use a roda do mouse para aproximar. Setas movem o item selecionado em 1 m, ou 10 m com Shift. Delete remove. Ctrl+Z desfaz.",
+  "cursor": "Eixo: {axis} m. Direto: {forward} m. Inverso: {reverse} m.",
+  "track": {
+    "title": "Pista",
+    "name": "Nome",
+    "surface": "Superfície",
+    "runOff": "Folga antes da largada (m)"
+  },
+  "point": {
+    "title": "Ponto {n}",
+    "none": "Clique em um ponto ou em uma construção no mapa para editar.",
+    "x": "Posição X (m)",
+    "z": "Posição Z (m)",
+    "width": "Largura (m)",
+    "lift": "Elevação extra (m)",
+    "bank": "Inclinação lateral (°)",
+    "remove": "Remover ponto"
+  },
+  "building": {
+    "title": "Construção {n}",
+    "x": "Posição X (m)",
+    "z": "Posição Z (m)",
+    "heading": "Rotação (°)",
+    "width": "Largura (m)",
+    "length": "Comprimento (m)",
+    "height": "Altura (m)",
+    "remove": "Remover construção"
+  },
+  "sections": {
+    "title": "Trechos de superfície",
+    "hint": "Distâncias no eixo, a partir do primeiro ponto.",
+    "to": "até",
+    "add": "Acrescentar trecho"
+  },
+  "fences": {
+    "title": "Cercas",
+    "hint": "Distâncias no eixo, dos dois lados da estrada.",
+    "add": "Acrescentar cerca"
+  },
+  "splits": {
+    "title": "Parciais",
+    "hint": "Metros depois da largada do sentido mostrado.",
+    "spread": "Distribuir por igual"
+  },
+  "direction": {
+    "title": "Sentido mostrado",
+    "forward": "Direto",
+    "reverse": "Inverso"
+  },
+  "notes": {
+    "title": "Notas do copiloto",
+    "hint": "Metros depois da largada. Grau de 1 (muito fechada) a 6 (quase reta).",
+    "draft": "Gerar rascunho",
+    "add": "Acrescentar nota",
+    "at": "Distância",
+    "turn": "Curva",
+    "grade": "Grau",
+    "left": "Esquerda",
+    "right": "Direita",
+    "none": "Sem curva",
+    "tightens": "Fecha",
+    "jump": "Salto",
+    "dontCut": "Não corta",
+    "short": {
+      "left": "E",
+      "right": "D"
+    },
+    "replace": "O rascunho substitui as notas deste sentido. Você pode desfazer. Continuar?"
+  },
+  "terrain": {
+    "title": "Relevo e vegetação",
+    "seed": "Semente do relevo",
+    "hillHeight": "Altura das colinas (m)",
+    "hillSize": "Tamanho das colinas (m)",
+    "plantSeed": "Semente das plantas",
+    "trees": "Árvores por hectare",
+    "bushes": "Arbustos por hectare"
+  },
+  "row": {
+    "at": "{list}, item {n}: {field}",
+    "start": "início",
+    "end": "fim",
+    "surface": "superfície",
+    "remove": "Remover"
+  },
+  "checks": {
+    "title": "Conferência",
+    "ok": "Nenhum problema encontrado.",
+    "invalid": "A pista não pode ser montada:",
+    "summary": "{length} km. Raio mínimo: {radius} m. Subida máxima: {slope}%.",
+    "tight": "Curva muito fechada em {at} m: raio de {value} m.",
+    "steep": "Subida ou descida forte em {at} m: {value}%.",
+    "close": "Trechos da estrada a {value} m um do outro, perto de {at} m. O terreno pode ficar com degraus.",
+    "building": "Construção {value} muito perto da estrada, em {at} m.",
+    "notesMissing": "Sem notas do copiloto no sentido {direction}.",
+    "notesOutside": "Há notas fora do percurso no sentido {direction}.",
+    "notesOrder": "Há notas fora de ordem no sentido {direction}.",
+    "forward": "direto",
+    "reverse": "inverso"
+  },
+  "test": {
+    "title": "Testar",
+    "driveForward": "Dirigir, sentido direto",
+    "driveReverse": "Dirigir, sentido inverso",
+    "auto": "Percorrer com piloto de teste",
+    "running": "Percorrendo no sentido {direction}: {share}%",
+    "finished": "Sentido {direction}: completou em {time}, com {penalties} penalidade(s).",
+    "stuck": "Sentido {direction}: o carro parou em {at} m.",
+    "changed": "A pista mudou, e o teste foi interrompido."
+  }
+}

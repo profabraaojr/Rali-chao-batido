@@ -39,6 +39,11 @@ Abra o endereço mostrado no terminal, normalmente `http://localhost:5173`.
 | Pausar | Esc | Menu |
 | Painéis do campo de provas | T | |
 
+## Editor de pistas
+
+O [editor](https://profabraaojr.github.io/Rali-chao-batido/editor/) desenha uma pista, confere, abre no jogo e exporta o arquivo. No
+projeto local, fica em `/editor/`.
+
 ## Verificar
 
 ```bash

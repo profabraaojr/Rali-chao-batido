@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+import { autopilot } from '../../editor/test-driver';
 import { FixedStepClock } from '../../src/core/fixed-step';
-import { autopilot } from '../support/autopilot';
 import { createRun } from '../support/course';
 
 // Each test simulates minutes of driving.

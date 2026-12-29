@@ -1,0 +1,135 @@
+{
+  "title": "Track editor",
+  "subtitle": "Page for developers. The draft is saved in this browser.",
+  "file": {
+    "title": "File",
+    "new": "New track",
+    "olaria": "Open Olaria",
+    "open": "Open file",
+    "save": "Export",
+    "undo": "Undo",
+    "redo": "Redo",
+    "fit": "Show all",
+    "confirm": "This replaces the current draft. You can undo it. Continue?",
+    "newName": "New track",
+    "notSaved": "The browser did not allow the draft to be saved. Export the file to keep your work.",
+    "unreadable": "The file could not be opened."
+  },
+  "tools": {
+    "title": "Tool",
+    "move": "Select and move",
+    "point": "Add point",
+    "building": "Add building"
+  },
+  "map": "Map of the track. Arrows move the selected item; Delete removes it.",
+  "help": "Drag the background to move the map and use the mouse wheel to zoom. Arrows move the selected item by 1 m, or 10 m with Shift. Delete removes it. Ctrl+Z undoes.",
+  "cursor": "Axis: {axis} m. Forward: {forward} m. Reverse: {reverse} m.",
+  "track": {
+    "title": "Track",
+    "name": "Name",
+    "surface": "Surface",
+    "runOff": "Space before the start (m)"
+  },
+  "point": {
+    "title": "Point {n}",
+    "none": "Click a point or a building on the map to edit it.",
+    "x": "Position X (m)",
+    "z": "Position Z (m)",
+    "width": "Width (m)",
+    "lift": "Extra height (m)",
+    "bank": "Sideways slope (°)",
+    "remove": "Remove point"
+  },
+  "building": {
+    "title": "Building {n}",
+    "x": "Position X (m)",
+    "z": "Position Z (m)",
+    "heading": "Rotation (°)",
+    "width": "Width (m)",
+    "length": "Length (m)",
+    "height": "Height (m)",
+    "remove": "Remove building"
+  },
+  "sections": {
+    "title": "Surface sections",
+    "hint": "Distances along the axis, from the first point.",
+    "to": "to",
+    "add": "Add section"
+  },
+  "fences": {
+    "title": "Fences",
+    "hint": "Distances along the axis, on both sides of the road.",
+    "add": "Add fence"
+  },
+  "splits": {
+    "title": "Splits",
+    "hint": "Metres after the start of the direction shown.",
+    "spread": "Spread evenly"
+  },
+  "direction": {
+    "title": "Direction shown",
+    "forward": "Forward",
+    "reverse": "Reverse"
+  },
+  "notes": {
+    "title": "Pace notes",
+    "hint": "Metres after the start. Grade from 1 (very tight) to 6 (almost straight).",
+    "draft": "Generate draft",
+    "add": "Add note",
+    "at": "Distance",
+    "turn": "Turn",
+    "grade": "Grade",
+    "left": "Left",
+    "right": "Right",
+    "none": "No turn",
+    "tightens": "Tightens",
+    "jump": "Jump",
+    "dontCut": "Don't cut",
+    "short": {
+      "left": "L",
+      "right": "R"
+    },
+    "replace": "The draft replaces the notes of this direction. You can undo it. Continue?"
+  },
+  "terrain": {
+    "title": "Terrain and vegetation",
+    "seed": "Terrain seed",
+    "hillHeight": "Hill height (m)",
+    "hillSize": "Hill size (m)",
+    "plantSeed": "Plant seed",
+    "trees": "Trees per hectare",
+    "bushes": "Bushes per hectare"
+  },
+  "row": {
+    "at": "{list}, item {n}: {field}",
+    "start": "start",
+    "end": "end",
+    "surface": "surface",
+    "remove": "Remove"
+  },
+  "checks": {
+    "title": "Checks",
+    "ok": "No problems found.",
+    "invalid": "The track cannot be built:",
+    "summary": "{length} km. Smallest radius: {radius} m. Steepest slope: {slope}%.",
+    "tight": "Very tight curve at {at} m: radius of {value} m.",
+    "steep": "Steep slope at {at} m: {value}%.",
+    "close": "Parts of the road {value} m from each other, near {at} m. The terrain may have steps.",
+    "building": "Building {value} too close to the road, at {at} m.",
+    "notesMissing": "No pace notes in the {direction} direction.",
+    "notesOutside": "Some notes are outside the stage in the {direction} direction.",
+    "notesOrder": "Some notes are out of order in the {direction} direction.",
+    "forward": "forward",
+    "reverse": "reverse"
+  },
+  "test": {
+    "title": "Test",
+    "driveForward": "Drive forward",
+    "driveReverse": "Drive in reverse direction",
+    "auto": "Run the test driver",
+    "running": "Running in the {direction} direction: {share}%",
+    "finished": "{direction} direction: finished in {time}, with {penalties} penalties.",
+    "stuck": "{direction} direction: the car stopped at {at} m.",
+    "changed": "The track changed, and the test was interrupted."
+  }
+}

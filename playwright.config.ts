@@ -13,6 +13,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4173',
     locale: 'pt-BR',
+    actionTimeout: 30_000,
     launchOptions: executablePath ? { executablePath } : {},
   },
   webServer: [

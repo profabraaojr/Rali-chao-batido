@@ -65,6 +65,7 @@ test('finishes a short stage, shows sectors and compares the next attempt', asyn
     surface: 'packedDirt',
     sections: [],
     splits: { forward: [25, 50, 75], reverse: [25, 50, 75] },
+    notes: { forward: [], reverse: [] },
     terrain: { seed: 1, hillHeight: 0, hillSize: 200 },
     vegetation: { seed: 1, trees: 1, bushes: 1 },
     fences: [],
@@ -77,7 +78,7 @@ test('finishes a short stage, shows sectors and compares the next attempt', asyn
     }),
   );
   await page.goto('http://127.0.0.1:4174/');
-  await page.getByRole('button', { name: 'Olaria, sentido direto' }).click();
+  await page.getByRole('button', { name: 'Test, sentido direto' }).click();
   await expect(message(page)).toHaveText(/^[1-5]$/);
   await page.keyboard.down('KeyW');
   const result = page.getByRole('dialog', { name: 'Resultado' });

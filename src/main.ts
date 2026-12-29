@@ -2,6 +2,7 @@ import './ui/style.css';
 import olaria from '../content/tracks/olaria.json';
 import tiziu from '../content/vehicles/tiziu.json';
 import type { Activity } from './app/activity';
+import { loadDraft } from './app/draft';
 import { ProvingGround } from './app/proving-ground';
 import { type RaceResult, StageRace } from './app/stage-race';
 import { CarCamera } from './camera/car-camera';
@@ -11,7 +12,7 @@ import { SessionBest } from './game/session-best';
 import { type Command, connectedPad, DriverInput, listenToKeyboard } from './input/driver-input';
 import { View } from './render/view';
 import { buildCourse, type Course, Stage } from './track/stage';
-import { type Direction, parseTrack } from './track/track';
+import { type Direction, parseTrack, type Track } from './track/track';
 import { element } from './ui/dom';
 import { controlsHelp } from './ui/help';
 import { Menu } from './ui/menu';
@@ -29,14 +30,20 @@ const { locale, text } = selectText(navigator.language);
 document.documentElement.lang = locale;
 const menu = new Menu(find('menu'));
 
-function showError(error: unknown): void {
+function showError(error: unknown, explanation = text.startError): void {
   console.error(error);
-  const message = element('p', text.startError);
+  const message = element('p', explanation);
   message.setAttribute('role', 'alert');
   menu.show('Chão Batido', [message]);
 }
 
-function start(): void {
+/** Olaria, or the track of the editor when the address asks for it: ?track=draft&direction=forward */
+function chooseTrack(address: URLSearchParams): Track {
+  const draft = address.get('track') === 'draft' ? loadDraft() : null;
+  return draft ?? parseTrack(olaria);
+}
+
+function start(track: Track, direction: string | null): void {
   const camera = new CarCamera();
   const view = new View(find<HTMLCanvasElement>('scene'), camera.camera);
   const best = new SessionBest();
@@ -85,7 +92,7 @@ function start(): void {
   function race(direction: Direction): void {
     const finish = (result: RaceResult) => showResult(direction, result);
     open(() => {
-      course ??= buildCourse(parseTrack(olaria));
+      course ??= buildCourse(track);
       return StageRace.create(
         new Stage(course, direction),
         parseVehicleSpec(tiziu),
@@ -110,8 +117,8 @@ function start(): void {
       'Chão Batido',
       [element('p', text.menu.subtitle), element('p', text.menu.choose), controlsHelp(text)],
       [
-        { label: text.menu.olariaForward, action: () => race('forward') },
-        { label: text.menu.olariaReverse, action: () => race('reverse') },
+        { label: `${track.name}, ${text.menu.forward}`, action: () => race('forward') },
+        { label: `${track.name}, ${text.menu.reverse}`, action: () => race('reverse') },
         {
           label: text.menu.provingGround,
           action: () =>
@@ -198,12 +205,20 @@ function start(): void {
     }
   }
 
-  showStart();
+  if (direction === 'forward' || direction === 'reverse') race(direction);
+  else showStart();
   requestAnimationFrame(frame);
 }
 
 try {
-  start();
+  const address = new URLSearchParams(location.search);
+  let track: Track | null = null;
+  try {
+    track = chooseTrack(address);
+  } catch (error) {
+    showError(error, text.trackError);
+  }
+  if (track) start(track, address.get('direction'));
 } catch (error) {
   showError(error);
 }

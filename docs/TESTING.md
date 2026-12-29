@@ -37,7 +37,7 @@ Velocidade máxima em terra batida seca: 183 km/h. As faixas aprovadas estão em
 
 O piloto de teste é cauteloso e serve só para conferir a pista. Não é o piloto virtual da etapa 5 nem referência de tempo.
 
-## Cobertura atual (etapa 2, parte A)
+## Cobertura atual (etapa 2)
 - Carga em repouso com erro de até 2%; carro parado não treme nem escorrega, inclusive no gelo.
 - Freio segura o carro em rampa de 20 graus.
 - Transferência de peso na frenagem e na curva; simetria entre esquerda e direita.
@@ -55,6 +55,8 @@ O piloto de teste é cauteloso e serve só para conferir a pista. Não é o pilo
 - Tempo de parcial idêntico a 30, 60 e 144 quadros por segundo.
 - Contagem, parciais, chegada, corte, reposicionamento e melhor tempo da sessão.
 - No navegador: contagem, pausa sem alterar o tempo, repetição, resultado por setor e comparação entre tentativas.
+- Notas: grau por raio, uma nota por curva, espelhamento entre sentidos, salto, e correspondência com as curvas da Olaria.
+- Editor: desenhar, mover, desfazer, exportar, recuperar o rascunho, recusar arquivo inválido, percorrer com o piloto de teste e abrir no jogo.
 - Textos com as mesmas chaves nos dois idiomas.
 - Página acompanha o tamanho da janela e explica a falta de WebGL 2.
 

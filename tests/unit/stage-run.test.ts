@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { autopilot } from '../../editor/test-driver';
 import type { StageRun } from '../../src/game/stage-run';
 import type { Controls } from '../../src/vehicle/vehicle';
-import { autopilot } from '../support/autopilot';
 import { createRun } from '../support/course';
 
 const IDLE: Controls = { throttle: 0, brake: 0, steer: 0, handbrake: 0, shift: 0 };

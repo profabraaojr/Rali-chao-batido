@@ -74,14 +74,14 @@
   "menu": {
     "subtitle": "Rally against the clock. Version in development, with provisional car and scenery.",
     "choose": "Choose where to drive",
-    "olariaForward": "Olaria, forward",
-    "olariaReverse": "Olaria, reverse",
     "provingGround": "Proving ground",
     "pause": "Paused",
     "resume": "Resume",
     "restart": "Restart",
     "leave": "Leave to the menu",
-    "otherWay": "Race the other way"
+    "otherWay": "Race the other way",
+    "forward": "forward",
+    "reverse": "reverse"
   },
   "race": {
     "go": "Go!",
@@ -103,5 +103,6 @@
     "notClean": "Attempts with penalties do not count as the best time.",
     "progress": "Progress along the stage"
   },
-  "gear": "Gear"
+  "gear": "Gear",
+  "trackError": "The draft of the editor cannot be opened. Go back to the editor and check the track."
 }

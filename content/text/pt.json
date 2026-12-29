@@ -74,14 +74,14 @@
   "menu": {
     "subtitle": "Rali contra o relógio. Versão em desenvolvimento, com carro e cenário provisórios.",
     "choose": "Escolha onde dirigir",
-    "olariaForward": "Olaria, sentido direto",
-    "olariaReverse": "Olaria, sentido inverso",
     "provingGround": "Campo de provas",
     "pause": "Pausa",
     "resume": "Continuar",
     "restart": "Repetir",
     "leave": "Sair para o menu",
-    "otherWay": "Correr no outro sentido"
+    "otherWay": "Correr no outro sentido",
+    "forward": "sentido direto",
+    "reverse": "sentido inverso"
   },
   "race": {
     "go": "Vai!",
@@ -103,5 +103,6 @@
     "notClean": "Tentativas com penalidade não contam como melhor tempo.",
     "progress": "Progresso no percurso"
   },
-  "gear": "Marcha"
+  "gear": "Marcha",
+  "trackError": "O rascunho do editor não pode ser aberto. Volte ao editor e confira a pista."
 }

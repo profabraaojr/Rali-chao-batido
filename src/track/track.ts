@@ -29,6 +29,19 @@ export interface Building {
   height: number;
 }
 
+export const NOTE_TURNS = ['left', 'right', 'none'] as const;
+export const NOTE_DETAILS = ['tightens', 'jump', 'dontCut'] as const;
+
+/** Warning of the co-driver. `none` is for a detail outside a curve, such as a jump. */
+export interface PaceNote {
+  /** Distance after the start line of its direction at which the curve begins, in metres. */
+  at: number;
+  turn: (typeof NOTE_TURNS)[number];
+  /** From 1, very tight, to 6, almost straight. Ignored when there is no curve. */
+  grade: number;
+  details: (typeof NOTE_DETAILS)[number][];
+}
+
 /** Track data, loaded from content/tracks. One layout is raced in both directions. */
 export interface Track {
   name: string;
@@ -40,6 +53,8 @@ export interface Track {
   sections: TrackSection[];
   /** Distance of the three partial times from the start line of each direction. */
   splits: { forward: number[]; reverse: number[] };
+  /** Warnings of the co-driver for each direction, in order. */
+  notes: { forward: PaceNote[]; reverse: PaceNote[] };
   terrain: { seed: number; hillHeight: number; hillSize: number };
   /** Objects per hectare, away from the road. */
   vegetation: { seed: number; trees: number; bushes: number };
@@ -52,6 +67,12 @@ export type Direction = 'forward' | 'reverse';
 
 export const SPLIT_COUNT = 3;
 
+/** Largest side of the area covered by the points, in metres. Protects against typing mistakes. */
+const MAX_EXTENT = 5000;
+const MAX_WIDTH = 30;
+/** Most plants of each kind per hectare. */
+const MAX_DENSITY = 200;
+
 const FREE_NUMBERS = new Set([
   'points[].x',
   'points[].z',
@@ -59,6 +80,8 @@ const FREE_NUMBERS = new Set([
   'points[].bank',
   'sections[].from',
   'fences[].from',
+  'notes.forward[].at',
+  'notes.reverse[].at',
   'terrain.hillHeight',
   'vegetation.trees',
   'vegetation.bushes',
@@ -74,6 +97,10 @@ const EXAMPLE: Track = {
   surface: 'packedDirt',
   sections: [{ from: 0, to: 1, surface: 'packedDirt' }],
   splits: { forward: [1], reverse: [1] },
+  notes: {
+    forward: [{ at: 0, turn: 'left', grade: 1, details: ['tightens'] }],
+    reverse: [{ at: 0, turn: 'left', grade: 1, details: ['tightens'] }],
+  },
   terrain: { seed: 1, hillHeight: 1, hillSize: 1 },
   vegetation: { seed: 1, trees: 1, bushes: 1 },
   fences: [{ from: 0, to: 1 }],
@@ -87,6 +114,21 @@ export function parseTrack(data: unknown): Track {
   if (problems.length === 0) {
     const track = data as Track;
     if (track.points.length < 4) problems.push('points: expected at least 4');
+    for (const axis of ['x', 'z'] as const) {
+      const values = track.points.map((point) => point[axis]);
+      if (Math.max(...values) - Math.min(...values) > MAX_EXTENT) {
+        problems.push(`points: expected at most ${MAX_EXTENT} m between them along ${axis}`);
+      }
+    }
+    if (track.points.some(({ width }) => width > MAX_WIDTH)) {
+      problems.push(`points: expected at most ${MAX_WIDTH} m of width`);
+    }
+    for (const kind of ['trees', 'bushes'] as const) {
+      const density = track.vegetation[kind];
+      if (density < 0 || density > MAX_DENSITY) {
+        problems.push(`vegetation.${kind}: expected 0 to ${MAX_DENSITY}`);
+      }
+    }
     for (const [i, { surface }] of [track, ...track.sections].entries()) {
       const where = i === 0 ? 'surface' : `sections[${i - 1}].surface`;
       if (!Object.hasOwn(SURFACES, surface)) problems.push(`${where}: unknown "${surface}"`);
@@ -97,6 +139,14 @@ export function parseTrack(data: unknown): Track {
       });
     }
     for (const direction of ['forward', 'reverse'] as const) {
+      track.notes[direction].forEach(({ turn, grade, details }, i) => {
+        const valid =
+          NOTE_TURNS.includes(turn) &&
+          Number.isInteger(grade) &&
+          grade <= 6 &&
+          details.every((detail) => NOTE_DETAILS.includes(detail));
+        if (!valid) problems.push(`notes.${direction}[${i}]: unknown turn, grade or detail`);
+      });
       const splits = track.splits[direction];
       if (splits.length !== SPLIT_COUNT || !splits.every((s, i) => s > (splits[i - 1] ?? 0))) {
         problems.push(`splits.${direction}: expected ${SPLIT_COUNT} increasing distances`);

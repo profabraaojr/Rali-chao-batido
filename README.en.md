@@ -39,6 +39,11 @@ Open the address shown in the terminal, usually `http://localhost:5173`.
 | Pause | Esc | Menu |
 | Proving ground panels | T | |
 
+## Track editor
+
+The [editor](https://profabraaojr.github.io/Rali-chao-batido/editor/) draws a track, checks it, opens it in the game and exports the
+file. In a local copy it is at `/editor/`.
+
 ## Check it
 
 ```bash

@@ -8,7 +8,7 @@ gerar tempos do piloto virtual sem abrir o jogo.
 comandos → simulação (120 Hz) → estado → imagem, som e interface (a cada quadro)
 ```
 
-## O que existe hoje (etapa 2, parte A)
+## O que existe hoje (etapa 2)
 
 | Arquivo | Função |
 |---|---|
@@ -26,6 +26,7 @@ comandos → simulação (120 Hz) → estado → imagem, som e interface (a cada
 | `src/track/terrain.ts` | Relevo, corte da estrada, acostamento e valetas |
 | `src/track/scenery.ts` | Posição de árvores, arbustos e cercas |
 | `src/track/stage.ts` | Pista em um dos sentidos |
+| `src/track/notes.ts` | Rascunho das notas do copiloto a partir da geometria |
 | `src/game/race.ts` | Contagem, parciais, penalidades e chegada |
 | `src/game/stage-run.ts` | Corrida completa sem imagem: mundo, carro e regras |
 | `src/game/session-best.ts` | Melhor tempo enquanto a página está aberta |
@@ -38,6 +39,8 @@ comandos → simulação (120 Hz) → estado → imagem, som e interface (a cada
 | `src/camera/car-camera.ts` | Câmeras |
 | `src/render/` | Renderizador, pista, campo de provas e carro provisórios |
 | `src/ui/` | Menus, painel da corrida, resultado, medição, textos e estilo |
+| `src/app/draft.ts` | Passagem do rascunho do editor para o jogo |
+| `editor/` | Editor de pistas: página própria, que o jogo não carrega |
 | `content/vehicles/` | Dados dos veículos |
 | `content/tracks/` | Dados das pistas |
 | `content/text/` | Textos em português e inglês |
@@ -48,8 +51,6 @@ Cada pasta é criada quando recebe código. Não há módulos vazios no reposit�
 
 | Pasta | Responsabilidade | Etapa |
 |---|---|---|
-| Notas do copiloto, em `track/` | Avisos de curva | 2 (parte B) e 6 |
-| `editor/` (na raiz) | Editor de pistas, fora do pacote do jogo | 2 |
 | `assets/`, `audio/` | Carregamento de arquivos e som | 3 |
 | `render/` | Luz, materiais, partículas e os 12 recursos gráficos | 4 |
 | `ai/` | Piloto virtual | 5 |
@@ -71,6 +72,7 @@ O multiplayer em tempo real está fora do projeto (decisão 10).
 | `render`, `audio`, `camera`, `ui` | Leem o estado; nunca o alteram |
 | `app` | Todos, menos `main.ts` |
 | `main.ts` | Todos |
+| `editor/` | Módulos de `src`; nenhum módulo de `src` importa o editor |
 
 O campo de provas é descrito uma vez, em `terrain/proving-ground.ts`; colisão e imagem usam os mesmos dados.
 
@@ -86,6 +88,21 @@ longe, a imagem usa uma versão simplificada.
 
 A malha é deslocada alguns centímetros de propósito. O Rapier pode não acertar o chão quando um raio cai exatamente sobre a
 linha entre duas células, e coordenadas redondas são comuns nos dados.
+
+### Notas do copiloto
+Cada sentido tem sua lista. Uma nota guarda a distância após a largada, o lado, o grau e os complementos `tightens` (fecha), `jump`
+(salto) e `dontCut` (não corta). O gerador usa o menor raio da curva:
+
+| Grau | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Raio até | 15 m | 25 m | 40 m | 65 m | 100 m | 180 m |
+
+O gerador marca "fecha" quando o fim da curva é bem mais fechado que o começo, e "salto" quando a crista tiraria o carro do chão a
+100 km/h. "Não corta" depende de quem revisa. O jogo só fala as notas a partir da etapa 6.
+
+### Editor
+O documento guarda a pista e o histórico; mapa e formulários só leem e pedem mudanças. O terreno é refeito 250 ms depois da
+última mudança, e o rascunho válido fica no `localStorage`. O jogo o abre em `?track=draft&direction=forward` (ou `reverse`).
 
 ## Corrida
 - O tempo conta passos da simulação, e o instante exato da linha é interpolado dentro do passo.
