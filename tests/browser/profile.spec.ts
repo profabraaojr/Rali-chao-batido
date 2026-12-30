@@ -57,19 +57,6 @@ test('keeps the name of the driver, and shows it at the start', async ({ page })
   await expect(page.getByRole('dialog')).toContainText('Piloto: Rita Celestino');
 });
 
-test('offers the colours of a car in the garage, above its sheet', async ({ page }) => {
-  test.setTimeout(240_000);
-  await page.setViewportSize({ width: 844, height: 390 });
-  await page.goto('/');
-  await page.getByRole('button', { name: /^Garagem/ }).click();
-  const paint = page.getByRole('button', { name: 'Pintura' });
-  await expect(paint).toBeVisible({ timeout: 120_000 });
-  const button = await paint.boundingBox();
-  const sheet = await page.getByRole('heading', { name: 'Tiziu' }).boundingBox();
-  if (!button || !sheet) throw new Error('Not on the screen');
-  expect(button.y).toBeLessThan(sheet.y);
-});
-
 test('opens with the backup when the profile is damaged', async ({ page }) => {
   await page.goto('/');
   await page.evaluate((backup) => {

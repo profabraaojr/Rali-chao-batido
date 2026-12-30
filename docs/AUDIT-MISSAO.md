@@ -133,3 +133,10 @@ Aplicado o conceito enviado pelo responsável, com a paisagem do Cerrado ao pôr
 botões com desenho e seta, brilho na opção escolhida, moldura metálica e frase de rodapé. O carro da
 arte continua não sendo um dos carros do jogo.
 
+
+## Garagem em tela cheia (30/12/2026)
+
+A pedido do responsável: a janela lateral saiu, porque cortava o carro. O carro ocupa a tela, a
+ficha fica ao lado (acima, em tela em pé) e carros, categorias, peças e cores correm em faixas que
+rolam para os lados. O facho do farol não é desenhado na garagem. Testado em 844x390, 1280x720 e
+390x844; não testado em iPhone.

@@ -15,7 +15,6 @@ const DISTANCE = 6.4;
 const DRAG = 0.008;
 const IDLE_TURN = 0.25;
 /** Screens wider than this have the panel beside the car. The style sheet uses the same number. */
-const WIDE_SCREEN = 800;
 const NEAREST = 0.55;
 const FARTHEST = 1.6;
 
@@ -61,7 +60,8 @@ export class Garage implements Activity {
       new THREE.MeshStandardMaterial({ color: 0x57504a, roughness: 0.75 }),
     );
     floor.receiveShadow = true;
-    this.#car = new VehicleView(assets.model, restState(spec), spec, this.livery);
+    // No beam of light: on the floor of the workshop it would only hide the car.
+    this.#car = new VehicleView(assets.model, restState(spec), spec, this.livery, false);
     this.scenery.add(floor, ...workshop(), this.#car.group);
     this.#buildToolbar(text);
 
@@ -110,7 +110,7 @@ export class Garage implements Activity {
     this.livery = livery;
     this.scenery.remove(this.#car.group);
     disposeTree(this.#car.group);
-    this.#car = new VehicleView(this.assets.model, restState(spec), spec, livery);
+    this.#car = new VehicleView(this.assets.model, restState(spec), spec, livery, false);
     this.scenery.add(this.#car.group);
     this.#car.setInside(this.#view === 'cockpit');
     if (this.#view !== 'cockpit') return;
@@ -194,12 +194,18 @@ export class Garage implements Activity {
     this.#last = now;
 
     const { innerWidth: width, innerHeight: height } = window;
-    const wide = width >= WIDE_SCREEN;
-    // Narrow views need more distance to hold the whole car.
-    const free = wide ? (width - 400) / height : width / (height * 0.45);
+    // The row of cars and of choices takes the bottom; the profile of the car, the right side.
+    const row = document.querySelector('#menu.beside .body > .row');
+    const below = row ? Math.max(0, height - row.getBoundingClientRect().top) : height * 0.35;
+    const stats = document.querySelector('#menu.beside .stats');
+    // On an upright screen the profile is above the car, not beside it.
+    const aside = stats && width > height ? stats.getBoundingClientRect().width : 0;
+    const free = (width - aside) / Math.max(1, height - below);
     const ready = VIEWS[this.#view];
     const target = ready?.target ?? TARGET;
-    const fit = Math.max(1, 1.35 / free) * (wide ? 1 : 1.7);
+    // The car must fit both the width and the height that are left.
+    const fit =
+      Math.max(1, 1.5 / free) * Math.max(1, (0.72 * height) / Math.max(1, height - below));
     const distance = (ready?.distance ?? DISTANCE) * fit * this.#zoom;
     const flat = Math.cos(this.#height) * distance;
     if (this.#view === 'cockpit') {
@@ -217,15 +223,8 @@ export class Garage implements Activity {
       this.camera.lookAt(target);
       this.camera.fov = 40;
     }
-    // Centres the car in the area that the panel leaves free.
-    this.camera.setViewOffset(
-      width,
-      height,
-      wide ? 200 : 0,
-      wide ? 0 : height * 0.27,
-      width,
-      height,
-    );
+    // Centres the car in the area that is left free.
+    this.camera.setViewOffset(width, height, aside / 2, below / 2, width, height);
     return TARGET;
   }
 

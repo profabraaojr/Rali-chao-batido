@@ -64,7 +64,10 @@ export class Menu {
     const arriving = this.root.hidden || this.#box.getAttribute('aria-label') !== title;
     this.#box.setAttribute('aria-label', title);
     const head = element('header', '', brandImage(brand), element('h1', title));
-    const body = element('div', '', ...content, list);
+    // Beside the scene what there is to see slides in a row of its own, above the choices.
+    const row = element('div', '', ...content);
+    row.className = 'row';
+    const body = element('div', '', ...(beside ? [row] : content), list);
     body.className = 'body';
     this.#box.replaceChildren(head, body);
     this.#box.dataset.brand = brand;

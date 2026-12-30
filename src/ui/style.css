@@ -1553,3 +1553,251 @@ body[data-touch="true"] .track-map .drawing {
     font-size: 0.8125rem;
   }
 }
+
+/*
+ * Garage without a side window: the car takes the screen, what there is to choose slides sideways
+ * along the bottom, and the profile of the car stands beside it.
+ */
+#menu.beside {
+  display: block;
+  padding: 0;
+  pointer-events: none;
+}
+
+#menu.beside .menu {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.375rem;
+  width: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0 0 max(0.375rem, env(safe-area-inset-bottom));
+  overflow: hidden;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+#menu.beside .menu::before,
+#menu.beside .menu::after {
+  display: none;
+}
+
+/* The title says which part of the garage this is. */
+#menu.beside header {
+  position: absolute;
+  top: max(0.5rem, env(safe-area-inset-top));
+  right: 0;
+  left: 0;
+}
+
+#menu.beside h1 {
+  margin: 0;
+  font-size: 1.125rem;
+  text-shadow: 0 1px 4px var(--black);
+  white-space: nowrap;
+}
+
+#menu.beside .body,
+#menu.beside .body:has(> .cars) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+#menu.beside .row,
+#menu.beside .options {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.125rem max(0.75rem, env(safe-area-inset-right)) 0.125rem
+    max(0.75rem, env(safe-area-inset-left));
+  overflow: auto hidden;
+  overscroll-behavior: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  pointer-events: auto;
+}
+
+#menu.beside .row::-webkit-scrollbar,
+#menu.beside .options::-webkit-scrollbar {
+  display: none;
+}
+
+/* A row shorter than the screen stays in the middle. */
+#menu.beside .row > :first-child,
+#menu.beside .options > :first-child {
+  margin-left: auto;
+}
+
+#menu.beside .row > :last-child,
+#menu.beside .options > :last-child {
+  margin-right: auto;
+}
+
+#menu.beside .options button {
+  flex: none;
+  width: auto;
+  padding: 0.5rem 0.875rem;
+  background-color: rgb(13 10 8 / 80%);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  scroll-snap-align: center;
+}
+
+#menu.beside .row > * {
+  flex: none;
+  order: 0;
+  scroll-snap-align: center;
+}
+
+#menu.beside .cars {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+  margin: 0 auto;
+}
+
+#menu.beside .cars button {
+  flex: none;
+  width: 9.5rem;
+  padding: 0.25rem;
+  background: rgb(13 10 8 / 75%);
+  font-size: 0.8125rem;
+  scroll-snap-align: center;
+}
+
+#menu.beside .cars button[aria-pressed="true"] {
+  border-color: var(--yellow);
+  background: #4a3608;
+}
+
+#menu.beside .stats {
+  position: fixed;
+  top: max(0.5rem, env(safe-area-inset-top));
+  right: max(0.5rem, env(safe-area-inset-right));
+  box-sizing: border-box;
+  width: 13rem;
+  margin: 0;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--metal-dark);
+  border-radius: 0.625rem;
+  background: rgb(13 10 8 / 72%);
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+#menu.beside .stats h2 {
+  margin: 0 0 0.125rem;
+  font-size: 0.875rem;
+}
+
+#menu.beside .stats dl {
+  gap: 0 0.5rem;
+  margin: 0;
+}
+
+#menu.beside .stats .bars label {
+  grid-template-columns: 5.5rem 1fr;
+  margin: 0;
+}
+
+/* Parts, colours and tables side by side. */
+#menu.beside .row > .card {
+  width: 17rem;
+  max-height: 44vh;
+  margin: 0;
+  overflow-y: auto;
+  background: rgb(13 10 8 / 85%);
+}
+
+#menu.beside .row > p {
+  max-width: 14rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.375rem;
+  background: rgb(13 10 8 / 72%);
+  font-size: 0.8125rem;
+}
+
+#menu.beside .row > table {
+  width: auto;
+  max-height: 48vh;
+  padding: 0.25rem;
+  border-radius: 0.375rem;
+  background: rgb(13 10 8 / 85%);
+  font-size: 0.8125rem;
+}
+
+.views {
+  top: calc(max(0.5rem, env(safe-area-inset-top)) + 1.75rem);
+  bottom: auto;
+  left: 50%;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100vw - 26rem);
+  transform: translateX(-50%);
+}
+
+#menu.beside .brand-mark {
+  width: min(8rem, 22vw);
+}
+
+@media (max-width: 799px) {
+  .views {
+    top: auto;
+    bottom: 12rem;
+    max-width: calc(100vw - 1rem);
+  }
+
+  #menu.beside header {
+    top: 4.5rem;
+    right: auto;
+    left: max(0.75rem, env(safe-area-inset-left));
+  }
+
+  #menu.beside .stats {
+    width: 11rem;
+  }
+
+  #menu.beside .stats .wordy {
+    display: none;
+  }
+}
+
+@media (max-height: 480px) {
+  #menu.beside .stats {
+    width: 12rem;
+  }
+
+  #menu.beside .stats .wordy {
+    display: none;
+  }
+
+  #menu.beside .cars button {
+    width: 7rem;
+    font-size: 0.75rem;
+  }
+
+  #menu.beside .row > .card {
+    max-height: 48vh;
+  }
+
+  #menu.beside .options button {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .views button {
+    min-width: 2rem;
+    min-height: 2rem;
+  }
+}

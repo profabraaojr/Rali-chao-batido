@@ -54,10 +54,15 @@ export function garagePanel(
       [words.zeroToHundred, number(sheet.zeroToHundred, 's', 1)],
     );
   }
+  // The rows of words come first; a small screen keeps only the numbers.
   const data = element(
     'dl',
     '',
-    ...rows.flatMap(([name, value]) => [element('dt', name), element('dd', value)]),
+    ...rows.flatMap(([name, value], i) => {
+      const pair = [element('dt', name), element('dd', value)];
+      if (i < 3 && name !== words.power) for (const node of pair) node.className = 'wordy';
+      return pair;
+    }),
   );
 
   const bars = element('div');
@@ -68,5 +73,14 @@ export function garagePanel(
     bar.value = values[name];
     bars.append(element('label', '', element('span', words.ratings[name]), bar));
   }
-  return [list, element('h2', spec.name), data, bars, element('p', words.turn)];
+  // Beside the car, the profile of the one on show; below it, the cars to slide through.
+  const stats = element('aside', '', element('h2', spec.name), data, bars);
+  stats.className = 'stats';
+  // Brings the car on show to the middle of the row, once the row is on the screen.
+  requestAnimationFrame(() =>
+    list
+      .querySelector('[aria-pressed="true"]')
+      ?.scrollIntoView({ inline: 'center', block: 'nearest' }),
+  );
+  return [stats, list];
 }
