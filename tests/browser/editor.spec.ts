@@ -119,8 +119,10 @@ test('opens the edited track in the game', async ({ page, context }) => {
   await game.setViewportSize({ width: 480, height: 300 });
   await expect(game.getByTestId('race-message')).toHaveText(/^[1-5]$/, { timeout: 60_000 });
   await game.keyboard.press('Escape');
-  await game.getByRole('button', { name: 'Sair para o menu' }).click();
-  await expect(game.getByRole('button', { name: 'Minha pista, sentido direto' })).toBeVisible();
+  await game.getByRole('button', { name: 'Abandonar prova' }).click();
+  await expect(
+    game.getByRole('button', { name: 'Correr: Minha pista, sentido inverso' }),
+  ).toBeVisible();
 
   await game.evaluate(() => localStorage.setItem('chao-batido.editor.track', '{}'));
   await game.reload();

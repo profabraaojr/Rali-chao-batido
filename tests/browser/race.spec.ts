@@ -49,8 +49,10 @@ test('leaves a race and starts Olaria in the other direction', async ({ page }) 
   await page.getByRole('button', { name: 'Olaria, sentido direto' }).click();
   await expect(message(page)).toHaveText(/^[1-5]$/);
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Sair para o menu' }).click();
-  await page.getByRole('button', { name: 'Olaria, sentido inverso' }).click();
+  await page.getByRole('button', { name: 'Abandonar prova' }).click();
+  await page.getByRole('button', { name: 'Escolher corrida' }).click();
+  await page.getByRole('button', { name: 'Sentido: direto' }).click();
+  await page.getByRole('button', { name: 'Largar' }).click();
   await expect(message(page)).toHaveText(/^[1-5]$/);
   await page.screenshot({ path: test.info().outputPath('reverse.png') });
   expect(problems).toEqual([]);

@@ -25,11 +25,15 @@ export function profileContent(
   if (stages.length === 0) return [...content, element('p', words.empty)];
 
   const head = [words.stage, words.races, words.best].map((name) => element('th', name));
-  const rows = stages.map(({ track, direction, car, finished, best }) =>
+  const rows = stages.map(({ track, direction, car, weather, finished, best }) =>
     element(
       'tr',
       '',
-      element('th', `${track}, ${text.menu[direction]}`, element('small', carName(car))),
+      element(
+        'th',
+        `${track}, ${text.menu[direction]}${weather ? ` (${words.rain})` : ''}`,
+        element('small', carName(car)),
+      ),
       element('td', finished.toLocaleString(locale)),
       element('td', best ? formatTime(best.time, locale) : '–'),
     ),

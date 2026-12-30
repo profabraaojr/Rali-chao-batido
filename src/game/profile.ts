@@ -12,6 +12,8 @@ export interface StageKey {
   car: string;
   /** Cars with parts or adjustments will have times of their own. */
   preparation: 'original';
+  /** Times on a wet road are apart. Missing on a dry one. */
+  weather?: 'rain';
 }
 
 export interface StageRecord extends StageKey {
@@ -41,7 +43,8 @@ export const sameStage = (a: StageKey, b: StageKey): boolean =>
   a.track === b.track &&
   a.direction === b.direction &&
   a.car === b.car &&
-  a.preparation === b.preparation;
+  a.preparation === b.preparation &&
+  a.weather === b.weather;
 
 /** Checks a stored or imported profile. Throws when it is damaged or from a newer game. */
 export function parseProfile(data: unknown): Profile {
@@ -60,12 +63,13 @@ export function parseProfile(data: unknown): Profile {
 
 function parseRecord(data: unknown, index: number): StageRecord {
   const place = `profile.stages[${index}]`;
-  const { track, direction, car, preparation, finished, best } = object(data, place);
+  const { track, direction, car, preparation, weather, finished, best } = object(data, place);
   if (
     typeof track !== 'string' ||
     typeof car !== 'string' ||
     (direction !== 'forward' && direction !== 'reverse') ||
     preparation !== 'original' ||
+    (weather !== undefined && weather !== 'rain') ||
     typeof finished !== 'number' ||
     !Number.isSafeInteger(finished) ||
     finished < 1
@@ -77,6 +81,7 @@ function parseRecord(data: unknown, index: number): StageRecord {
     direction,
     car,
     preparation,
+    ...(weather === 'rain' ? { weather } : {}),
     finished,
     best: best === null ? null : parseAttempt(best, `${place}.best`),
   };

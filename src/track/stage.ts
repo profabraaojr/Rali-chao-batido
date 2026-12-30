@@ -66,7 +66,10 @@ export class Stage {
 
   surfaceAt(x: number, z: number): SurfaceName {
     const { distance, lateral, halfWidth } = this.course.path.locate(x, z);
-    return Math.abs(lateral) <= halfWidth ? roadSurface(this.course.track, distance) : 'grass';
+    if (Math.abs(lateral) > halfWidth) return 'grass';
+    const surface = roadSurface(this.course.track, distance);
+    // Rain turns the packed earth into mud. Gravel drains and keeps its grip.
+    return this.course.track.weather === 'rain' && surface === 'packedDirt' ? 'wetDirt' : surface;
   }
 
   #mirror(distance: number): number {

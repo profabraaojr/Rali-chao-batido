@@ -9,7 +9,9 @@ import { StageRun } from '../game/stage-run';
 import type { Command } from '../input/driver-input';
 import { type Atmosphere, atmosphereOf } from '../render/atmosphere';
 import { createTrackView } from '../render/track-view';
+import { ASSISTS, type Settings } from '../storage/settings';
 import type { Stage } from '../track/stage';
+import { Lens } from '../ui/lens';
 import { RaceHud } from '../ui/race-hud';
 import type { Text } from '../ui/text';
 import type { VehicleSpec } from '../vehicle/spec';
@@ -34,6 +36,7 @@ export class StageRace implements Activity {
   readonly atmosphere: Atmosphere;
   readonly #display: CarDisplay;
   readonly #hud: RaceHud;
+  readonly #lens: Lens;
   #moves: number;
   #sinceFinish = 0;
 
@@ -58,6 +61,9 @@ export class StageRace implements Activity {
       createTrackView(run.stage, text.race, this.atmosphere.sky),
       this.#display.scenery,
     );
+    // Below the numbers, so that nothing covers them.
+    this.#lens = new Lens(weather === 'rain');
+    hudRoot.append(this.#lens.canvas);
     this.#hud = new RaceHud(hudRoot, text, locale);
     this.setVisible(true);
   }
@@ -92,7 +98,9 @@ export class StageRace implements Activity {
   frame(alpha: number, elapsedSeconds: number): Vec3 {
     const shown = this.#display.frame(alpha, elapsedSeconds);
     const { race, stage, stuck } = this.run;
+    this.#lens.update(shown, elapsedSeconds);
     this.#hud.update({
+      length: stage.length,
       race,
       car: shown,
       stuck,
@@ -101,6 +109,13 @@ export class StageRace implements Activity {
       elapsedSeconds,
     });
     return shown.position;
+  }
+
+  apply({ assist, hud, lens }: Settings): void {
+    Object.assign(this.run.vehicle.assists, ASSISTS[assist]);
+    this.hudRoot.dataset.level = hud;
+    this.#lens.enabled = lens;
+    if (!lens) this.#lens.clear();
   }
 
   updateStatus(status: FrameStatus): void {
@@ -119,6 +134,7 @@ export class StageRace implements Activity {
     this.run.restart();
     this.#sinceFinish = 0;
     this.#hud.clear();
+    this.#lens.clear();
     this.#followMoves();
   }
 

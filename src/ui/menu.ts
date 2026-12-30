@@ -44,6 +44,7 @@ export class Menu {
     options: readonly MenuOption[] = [],
     beside = false,
     brand: 'full' | 'mark' = 'mark',
+    focused = 0,
   ): void {
     const choices = options.map(({ label, action }) => {
       const button = element('button', label);
@@ -53,21 +54,25 @@ export class Menu {
     });
     const list = element('div', '', ...choices);
     list.className = 'options';
+    // A window that only redraws its choices stays still.
+    const arriving = this.root.hidden || this.#box.getAttribute('aria-label') !== title;
     this.#box.setAttribute('aria-label', title);
     const head = element('header', '', brandImage(brand), element('h1', title));
     const body = element('div', '', ...content, list);
     body.className = 'body';
     this.#box.replaceChildren(head, body);
     this.#box.dataset.brand = brand;
-    // Runs the entrance again, because the window itself stays on the page.
-    this.#box.style.animation = 'none';
-    void this.#box.offsetWidth;
-    this.#box.style.animation = '';
+    if (arriving) {
+      // Runs the entrance again, because the window itself stays on the page.
+      this.#box.style.animation = 'none';
+      void this.#box.offsetWidth;
+      this.#box.style.animation = '';
+    }
     // The arrow keys and the gamepad also reach the buttons of the content.
     this.#buttons = [...this.#box.querySelectorAll('button')];
     this.root.classList.toggle('beside', beside);
     this.root.hidden = false;
-    choices[0]?.focus();
+    choices[focused]?.focus();
   }
 
   hide(): void {

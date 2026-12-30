@@ -9,6 +9,7 @@ import type { Text } from './text';
 /** Time that a partial time or a penalty stays on the screen, in seconds. */
 const NOTICE_SECONDS = 4;
 const GO_SECONDS = 1;
+const HOT_ENGINE = 105;
 
 export interface HudFrame {
   race: Race;
@@ -16,6 +17,8 @@ export interface HudFrame {
   stuck: boolean;
   /** Part of the stage already covered, from 0 to 1. */
   share: number;
+  /** Metres from the start line to the finish. */
+  length: number;
   best: Attempt | undefined;
   elapsedSeconds: number;
 }
@@ -30,6 +33,9 @@ export class RaceHud {
   readonly #rpm = element('div');
   readonly #progress = element('progress');
   readonly #frameRate = element('div');
+  readonly #dial = element('div');
+  readonly #remaining = element('div');
+  readonly #engine = element('div');
   #splits = 0;
   #penalties = 0;
   #noticeSeconds = 0;
@@ -54,17 +60,25 @@ export class RaceHud {
     this.#frameRate.dataset.testid = 'frame-rate';
     const clock = element('div', '', this.#time, this.#notice);
     clock.className = 'clock';
-    const gauges = element(
-      'div',
-      '',
-      this.#rpm,
-      element('span', text.gear),
-      this.#gear,
-      this.#speed,
-      element('span', text.speed),
-    );
+    this.#remaining.className = 'remaining';
+    this.#remaining.dataset.testid = 'remaining';
+    this.#engine.className = 'engine-warning';
+    this.#engine.setAttribute('role', 'alert');
+    const gear = element('div', '', element('span', text.gear), this.#gear);
+    gear.className = 'gear';
+    this.#dial.className = 'dial';
+    this.#dial.append(this.#rpm, this.#speed, element('span', text.speed), gear);
+    const gauges = element('div', '', this.#engine, this.#dial);
     gauges.className = 'race-gauges';
-    root.append(clock, this.#message, gauges, this.#progress, this.#frameRate, brandImage('mark'));
+    root.append(
+      clock,
+      this.#message,
+      gauges,
+      this.#progress,
+      this.#remaining,
+      this.#frameRate,
+      brandImage('mark'),
+    );
   }
 
   /** Forgets the notices of the previous attempt. */
@@ -75,11 +89,22 @@ export class RaceHud {
     this.#notice.replaceChildren();
   }
 
-  update({ race, car, stuck, share, best, elapsedSeconds }: HudFrame): void {
+  update({ race, car, stuck, share, length, best, elapsedSeconds }: HudFrame): void {
     setText(this.#time, formatTime(race.time, this.locale));
     setText(this.#speed, Math.abs(car.forwardSpeed * 3.6).toFixed(0));
     setText(this.#gear, car.gear < 0 ? 'R' : String(car.gear));
-    this.#rpm.style.setProperty('--share', Math.min(1, car.rpm / 7000).toFixed(2));
+    this.#dial.style.setProperty('--share', Math.min(1, car.rpm / 7200).toFixed(2));
+    setText(this.#rpm, `${Math.round(car.rpm / 100) * 100} rpm`);
+    const km = (Math.max(0, length * (1 - share)) / 1000).toLocaleString(this.locale, {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    });
+    setText(this.#remaining, `${this.text.race.remaining} ${km} km`);
+    const hot = car.engineTemperature > HOT_ENGINE;
+    setText(
+      this.#engine,
+      hot ? `${this.text.engineTemperature} ${car.engineTemperature.toFixed(0)} °C` : '',
+    );
     this.#progress.value = Math.min(1, Math.max(0, share));
     setText(this.#message, this.#currentMessage(race, stuck));
 

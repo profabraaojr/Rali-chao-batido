@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { SurfaceName } from '../terrain/surfaces';
 import type { VehicleState } from '../vehicle/vehicle';
 
 /** In the order in which the camera button shows them. */
@@ -15,6 +16,20 @@ export type CameraMounts = Record<'hood' | 'bumper' | 'cockpit', [number, number
 /** The driver looks slightly down, so that the dials are in sight. */
 const COCKPIT_PITCH = -0.09;
 const LOOK_HEIGHT = 0.9;
+/** How much each surface shakes the car, from 0 to 1. */
+const ROUGHNESS: Record<SurfaceName, number> = {
+  asphalt: 0.15,
+  packedDirt: 0.5,
+  gravel: 1,
+  wetDirt: 0.7,
+  sand: 0.8,
+  grass: 1,
+  snow: 0.5,
+  ice: 0.1,
+};
+/** Largest shake, in metres, and largest tilt in a curve, in radians. Small: the road comes first. */
+const SHAKE = 0.035;
+const TILT = 0.035;
 const MIN_CLEARANCE = 0.8;
 /** Speed, in m/s, above which the camera follows the direction of travel. */
 const TRAVEL_SPEED = 4;
@@ -23,6 +38,13 @@ const TRAVEL_SPEED = 4;
 export class CarCamera {
   readonly camera = new THREE.PerspectiveCamera(60, 1, 0.08, 1500);
   mode: CameraMode = 'chase';
+  /** Shake over rough ground and after jumps, and tilt in curves. */
+  shake = true;
+  #clock = 0;
+  #jolt = 0;
+  #load = 0;
+  #travel: number | null = null;
+  #roll = 0;
   /** Of the car on the screen. */
   mounts: CameraMounts = { hood: [0, 1.2, 0.5], bumper: [0, 0.6, 2], cockpit: [0.36, 1.1, -0.2] };
   #heading: number | null = null;
@@ -38,6 +60,8 @@ export class CarCamera {
   /** Forgets the previous position, for when the car is moved. */
   cut(): void {
     this.#heading = null;
+    this.#travel = null;
+    this.#jolt = this.#roll = this.#load = 0;
   }
 
   /** @param groundAt height of the ground, which the camera never goes below */
@@ -64,12 +88,45 @@ export class CarCamera {
       this.camera.lookAt(position.x, this.#height + LOOK_HEIGHT, position.z);
     }
 
+    if (this.shake) this.#move(state, elapsedSeconds);
+
     // A wider view at speed makes it easier to feel how fast the car is.
     const fov = 60 + 14 * THREE.MathUtils.smoothstep(Math.abs(forwardSpeed), 10, 50);
     if (Math.abs(fov - this.camera.fov) > 0.01) {
       this.camera.fov = fov;
       this.camera.updateProjectionMatrix();
     }
+  }
+
+  #move({ wheels, velocity, forwardSpeed }: VehicleState, elapsedSeconds: number): void {
+    const speed = Math.abs(forwardSpeed);
+    const load = wheels.reduce((sum, wheel) => sum + wheel.load, 0);
+    const rough =
+      wheels.reduce((sum, wheel) => sum + (wheel.surface ? ROUGHNESS[wheel.surface] : 0), 0) / 4;
+    if (elapsedSeconds > 0) {
+      this.#clock += elapsedSeconds;
+      // A landing is a load much higher than the usual one.
+      // The first frame only learns the load of the car at rest.
+      if (this.#load === 0) this.#load = load;
+      else this.#jolt = Math.max(this.#jolt, Math.min(1, load / this.#load - 1.4));
+      this.#load += (load - this.#load) * (1 - Math.exp(-1.5 * elapsedSeconds));
+      this.#jolt *= Math.exp(-7 * elapsedSeconds);
+      const travel = Math.atan2(velocity.x, velocity.z);
+      const turning =
+        this.#travel === null || speed < TRAVEL_SPEED
+          ? 0
+          : (wrap(travel - this.#travel) / elapsedSeconds) * speed;
+      this.#travel = travel;
+      const lean = THREE.MathUtils.clamp((turning / 9.81) * TILT, -TILT, TILT);
+      this.#roll += (lean - this.#roll) * (1 - Math.exp(-5 * elapsedSeconds));
+    }
+    const t = this.#clock;
+    const amount = rough * THREE.MathUtils.smoothstep(speed, 3, 35) + 1.5 * Math.max(0, this.#jolt);
+    // The fixed cameras move less, because they are close to what they see.
+    const scale = this.mode === 'chase' || this.mode === 'far' ? 1 : 0.4;
+    this.camera.position.y +=
+      SHAKE * scale * amount * (Math.sin(t * 47) * 0.6 + Math.sin(t * 29) * 0.4);
+    this.camera.rotateZ(this.#roll + 0.004 * scale * amount * Math.sin(t * 37));
   }
 
   #follow(

@@ -77,14 +77,22 @@
     "choose": "Escolha onde dirigir",
     "provingGround": "Campo de provas",
     "pause": "Pausa",
-    "resume": "Continuar",
+    "resume": "Retomar corrida",
     "restart": "Repetir",
     "leave": "Sair para o menu",
     "otherWay": "Correr no outro sentido",
     "forward": "sentido direto",
     "reverse": "sentido inverso",
     "garage": "Garagem",
-    "profile": "Perfil"
+    "profile": "Perfil",
+    "race": "Correr",
+    "setup": "Escolher corrida",
+    "settings": "Configurações",
+    "controls": "Controles",
+    "restartRace": "Reiniciar prova",
+    "abandon": "Abandonar prova",
+    "back": "Voltar",
+    "start": "Largar"
   },
   "race": {
     "go": "Vai!",
@@ -104,7 +112,8 @@
     "best": "Novo melhor tempo",
     "first": "Primeiro tempo sem penalidade",
     "notClean": "Tentativas com penalidade não contam como melhor tempo.",
-    "progress": "Progresso no percurso"
+    "progress": "Progresso no percurso",
+    "remaining": "Faltam"
   },
   "gear": "Marcha",
   "trackError": "O rascunho do editor não pode ser aberto. Volte ao editor e confira a pista.",
@@ -165,7 +174,8 @@
     "badFile": "O arquivo não é um perfil deste jogo. Nada mudou.",
     "recovered": "O perfil salvo estava danificado. A cópia anterior foi recuperada, e a última mudança pode ter se perdido.",
     "lost": "O perfil salvo não pôde ser lido, e um novo foi criado.",
-    "unsaved": "Este navegador não permite salvar. O progresso dura até a página ser fechada; exporte para um arquivo."
+    "unsaved": "Este navegador não permite salvar. O progresso dura até a página ser fechada; exporte para um arquivo.",
+    "rain": "chuva"
   },
   "preparation": {
     "title": "Preparação",
@@ -231,5 +241,41 @@
   },
   "engineTemperature": "Motor",
   "brakeTemperatures": "Freios (diant. / tras.)",
-  "boost": "Pressão do turbo"
+  "boost": "Pressão do turbo",
+  "settings": {
+    "direction": "Sentido",
+    "time": "Horário",
+    "weather": "Clima",
+    "camera": "Câmera",
+    "assist": "Assistência",
+    "hud": "Painel",
+    "shake": "Movimento de câmera",
+    "lens": "Barro e água na lente",
+    "on": "ligado",
+    "off": "desligado",
+    "forward": "direto",
+    "reverse": "inverso",
+    "morning": "manhã",
+    "day": "dia",
+    "evening": "entardecer",
+    "dry": "seco",
+    "rain": "chuva",
+    "chase": "próxima",
+    "far": "distante",
+    "hood": "capô",
+    "bumper": "para-choque",
+    "cockpit": "cockpit",
+    "beginner": "iniciante",
+    "intermediate": "intermediário",
+    "pro": "profissional",
+    "full": "completo",
+    "essential": "essencial"
+  },
+  "notes": {
+    "beginner": "Câmbio automático, antitravamento e controle de tração.",
+    "intermediate": "Câmbio automático e antitravamento, sem controle de tração.",
+    "pro": "Câmbio manual (E sobe, Q desce), sem antitravamento nem controle de tração.",
+    "rain": "Com chuva, a terra batida vira lama: menos aderência e freada mais longa.",
+    "dry": "Pista seca."
+  }
 }

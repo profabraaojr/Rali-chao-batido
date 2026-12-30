@@ -15,12 +15,13 @@ import { StageLog } from './game/stage-log';
 import { type Command, connectedPad, DriverInput, listenToKeyboard } from './input/driver-input';
 import { View } from './render/view';
 import { browserStorage, ProfileStore } from './storage/profile-store';
+import { CHOICES, nextChoice, type Settings, SettingsStore } from './storage/settings';
 import { buildCourse, type Course, Stage } from './track/stage';
 import { type Direction, parseTrack, type Track } from './track/track';
 import { element } from './ui/dom';
 import { garagePanel } from './ui/garage-panel';
 import { controlsHelp } from './ui/help';
-import { Menu } from './ui/menu';
+import { Menu, type MenuOption } from './ui/menu';
 import { profileContent, profileWarning } from './ui/profile-panel';
 import { resultContent } from './ui/result';
 import { selectText } from './ui/text';
@@ -55,6 +56,12 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   const profile = new ProfileStore(browserStorage());
   // A track under construction must not leave times in the profile.
   const results = draft ? new ProfileStore(null) : profile;
+  const settings = new SettingsStore(
+    browserStorage(),
+    matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  camera.mode = settings.current.camera;
+  camera.shake = settings.current.shake;
   const roots = { drive: find('drive'), wheels: find('wheels'), tuning: find('tuning') };
   const hud = find('hud');
 
@@ -63,8 +70,8 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   const loadedCars = new Map<string, CarAssets>();
   let activity: Activity | null = null;
   let clock = createClock();
-  /** Only the pause closes by its own command; the other menus wait for a choice. */
-  let pauseOpen = false;
+  /** What Esc does in the menu on the screen; the menus that wait for a choice have nothing. */
+  let back: (() => void) | null = null;
 
   function createClock(): FixedStepClock {
     return new FixedStepClock(() => activity?.step(input.step()));
@@ -89,6 +96,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
     try {
       activity = await create(await load(car));
       view.show(activity.scenery, activity.atmosphere);
+      activity.apply?.(settings.current);
       clock = createClock();
       ready();
     } catch (error) {
@@ -104,7 +112,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
 
   /** Closes the menu. The simulation only runs while the menu is closed. */
   function play(): void {
-    pauseOpen = false;
+    back = null;
     input.release();
     menu.hide();
     activity?.setVisible(true);
@@ -112,10 +120,16 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
 
   function race(direction: Direction): void {
     const finish = (result: RaceResult) => showResult(direction, result);
+    settings.update(({ race }) => {
+      race.direction = direction;
+    });
+    const { time: timeOfDay, weather } = settings.current.race;
     open((car) => {
       course ??= buildCourse(track);
+      // A draft of the editor keeps its own light and weather.
+      const ready = draft ? course : { ...course, track: { ...track, timeOfDay, weather } };
       return StageRace.create(
-        new Stage(course, direction),
+        new Stage(ready, direction),
         structuredClone(chosen.spec),
         car,
         camera,
@@ -125,6 +139,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
           direction,
           car: chosen.id,
           preparation: 'original',
+          ...(ready.track.weather === 'rain' ? { weather: 'rain' as const } : {}),
         }),
         text,
         locale,
@@ -140,18 +155,24 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
 
   function showStart(): void {
     closeActivity();
+    back = null;
+    const { direction, time, weather } = settings.current.race;
+    const words = text.settings;
     menu.show(
       'Chão Batido',
       [
         ...profileWarning(profile.status, text),
         element('p', text.menu.subtitle),
-        element('p', text.menu.choose),
-        controlsHelp(text),
+        element('p', `${words.time}: ${words[time]}. ${words.weather}: ${words[weather]}.`),
       ],
       [
-        { label: `${track.name}, ${text.menu.forward}`, action: () => race('forward') },
-        { label: `${track.name}, ${text.menu.reverse}`, action: () => race('reverse') },
+        {
+          label: `${text.menu.race}: ${track.name}, ${text.menu[direction]}`,
+          action: () => race(direction),
+        },
+        { label: text.menu.setup, action: () => showSetup() },
         { label: `${text.menu.garage}: ${chosen.spec.name}`, action: () => showGarage(chosen) },
+        { label: text.menu.settings, action: () => showSettings(showStart) },
         { label: text.menu.profile, action: () => showProfile() },
         {
           label: text.menu.provingGround,
@@ -164,6 +185,134 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
     );
   }
 
+  /** A button that shows a preference and changes it to the next value. */
+  function choice(
+    label: string,
+    value: string,
+    change: (data: Settings) => void,
+    redraw: () => void,
+  ): MenuOption {
+    return {
+      label: `${label}: ${value}`,
+      action: () => {
+        settings.update(change);
+        camera.mode = settings.current.camera;
+        camera.shake = settings.current.shake;
+        camera.cut();
+        activity?.apply?.(settings.current);
+        redraw();
+      },
+    };
+  }
+
+  /** Where and in what conditions to race. */
+  function showSetup(focused = 0): void {
+    back = showStart;
+    const words = text.settings;
+    const { direction, time, weather } = settings.current.race;
+    const again = (index: number) => () => showSetup(index);
+    menu.show(
+      text.menu.setup,
+      [element('p', `${track.name}. ${text.notes[weather]}`)],
+      [
+        choice(
+          words.direction,
+          words[direction],
+          (s) => {
+            s.race.direction = nextChoice(CHOICES.direction, direction);
+          },
+          again(0),
+        ),
+        choice(
+          words.time,
+          words[time],
+          (s) => {
+            s.race.time = nextChoice(CHOICES.time, time);
+          },
+          again(1),
+        ),
+        choice(
+          words.weather,
+          words[weather],
+          (s) => {
+            s.race.weather = nextChoice(CHOICES.weather, weather);
+          },
+          again(2),
+        ),
+        { label: text.menu.start, action: () => race(settings.current.race.direction) },
+        { label: text.menu.back, action: showStart },
+      ],
+      false,
+      'mark',
+      focused,
+    );
+  }
+
+  function showSettings(parent: () => void, focused = 0): void {
+    back = parent;
+    const words = text.settings;
+    const { camera: mode, assist, hud: level, shake, lens } = settings.current;
+    const again = (index: number) => () => showSettings(parent, index);
+    const onOff = (on: boolean) => (on ? words.on : words.off);
+    menu.show(
+      text.menu.settings,
+      [element('p', text.notes[assist])],
+      [
+        choice(
+          words.camera,
+          words[mode],
+          (s) => {
+            s.camera = nextChoice(CHOICES.camera, mode);
+          },
+          again(0),
+        ),
+        choice(
+          words.assist,
+          words[assist],
+          (s) => {
+            s.assist = nextChoice(CHOICES.assist, assist);
+          },
+          again(1),
+        ),
+        choice(
+          words.hud,
+          words[level],
+          (s) => {
+            s.hud = nextChoice(CHOICES.hud, level);
+          },
+          again(2),
+        ),
+        choice(
+          words.shake,
+          onOff(shake),
+          (s) => {
+            s.shake = !shake;
+          },
+          again(3),
+        ),
+        choice(
+          words.lens,
+          onOff(lens),
+          (s) => {
+            s.lens = !lens;
+          },
+          again(4),
+        ),
+        { label: text.menu.back, action: parent },
+      ],
+      false,
+      'mark',
+      focused,
+    );
+  }
+
+  function showControls(): void {
+    back = showPause;
+    const help = controlsHelp(text) as HTMLDetailsElement;
+    help.open = true;
+    menu.show(text.menu.controls, [help], [{ label: text.menu.back, action: showPause }]);
+  }
+
   const listResults = (data = profile.current) =>
     profileContent(
       data,
@@ -174,6 +323,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
     );
 
   function showProfile(note?: string): void {
+    back = showStart;
     const words = text.profile;
     menu.show(
       words.title,
@@ -226,6 +376,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
 
   /** One car on show at a time. Looking at a car does not choose it. */
   function showGarage(shown: CatalogCar): void {
+    back = showStart;
     const confirm = () => {
       chosen = shown;
       profile.update((data) => {
@@ -247,20 +398,23 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   }
 
   function showPause(): void {
-    pauseOpen = true;
+    back = play;
     menu.show(
       text.menu.pause,
-      [controlsHelp(text)],
+      [],
       [
         { label: text.menu.resume, action: play },
-        { label: text.menu.restart, action: restart },
-        { label: text.menu.leave, action: showStart },
+        { label: text.menu.restartRace, action: restart },
+        { label: text.menu.settings, action: () => showSettings(showPause) },
+        { label: text.menu.controls, action: showControls },
+        { label: text.menu.abandon, action: showStart },
       ],
     );
   }
 
   function showResult(direction: Direction, result: RaceResult): void {
     const { attempt, penalties, outcome, best: previous } = result;
+    back = null;
     menu.show(
       text.race.result,
       resultContent(text, locale, attempt, penalties, outcome, previous),
@@ -276,12 +430,20 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   }
 
   function handle(command: Command): void {
-    if (!activity) return;
-    if (menu.open) {
-      if (command === 'pause' && pauseOpen) play();
-      else if (command === 'restart' && !(activity instanceof Garage)) restart();
+    if (menu.open && command === 'pause') back?.();
+    else if (!activity) return;
+    else if (menu.open) {
+      if (command === 'restart' && !(activity instanceof Garage)) restart();
     } else if (command === 'pause') showPause();
-    else activity.command(command);
+    else {
+      activity.command(command);
+      // The camera chosen with its key is remembered too.
+      if (command === 'camera') {
+        settings.update((data) => {
+          data.camera = camera.mode;
+        });
+      }
+    }
   }
 
   const input = new DriverInput(handle);

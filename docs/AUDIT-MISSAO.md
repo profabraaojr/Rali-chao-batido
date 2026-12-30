@@ -54,3 +54,21 @@ de navegador. O pacote cresceu cerca de 410 KB.
 pistas não mudou. Não houve teste em celular real.
 
 **Aprovada** em 30/12/2026, com licença própria para a logo (`content/brand/LICENSE.md`).
+
+## Fase 3, menus e painel (30/12/2026)
+
+**Feito:** início por categorias (correr, escolher corrida, garagem, configurações, perfil, campo de
+provas); escolha de sentido, horário e clima; pausa com retomar, reiniciar, configurações, controles e
+abandonar; preferências salvas; conta-giros circular, distância restante, aviso de motor quente e
+painel essencial.
+
+**Adiantado, por pedido do responsável:** trepidação e inclinação da câmera, barro, poeira e gotas na
+lente (o centro fica limpo), e lama na física quando chove, com melhores tempos separados. Três níveis
+de assistência (câmbio, antitravamento e controle de tração).
+
+**Testado:** 254 testes de lógica e 23 de navegador. Sem queda de desempenho perceptível neste ambiente
+sem placa de vídeo. Sem teste em celular nem com gamepad físico.
+
+**Pendente:** poças ainda não mudam a aderência no ponto em que aparecem; campeonatos,
+personalização, melhorias na garagem, áudio e toque pertencem às próximas fases. Os tempos não são
+separados por nível de assistência.

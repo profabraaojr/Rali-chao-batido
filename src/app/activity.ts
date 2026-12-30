@@ -2,6 +2,7 @@ import type { Object3D } from 'three';
 import type { Vec3 } from '../core/vec';
 import type { Command } from '../input/driver-input';
 import type { Atmosphere } from '../render/atmosphere';
+import type { Settings } from '../storage/settings';
 import type { Controls } from '../vehicle/vehicle';
 
 /** Something the player does with the car. The main loop runs one at a time. */
@@ -15,6 +16,8 @@ export interface Activity {
   frame(alpha: number, elapsedSeconds: number): Vec3;
   updateStatus(status: FrameStatus): void;
   command(command: Command): void;
+  /** Takes the preferences of the player, also while it runs. */
+  apply?(settings: Settings): void;
   /** Shows or hides the panels that belong to this activity. */
   setVisible(visible: boolean): void;
   dispose(): void;

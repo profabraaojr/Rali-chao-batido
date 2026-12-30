@@ -57,10 +57,7 @@ export interface Track {
   notes: { forward: PaceNote[]; reverse: PaceNote[] };
   /** Light and fog. Day when it is missing. See render/atmosphere.ts. */
   timeOfDay?: TimeOfDay;
-  /**
-   * Only the image. The grip comes from the surfaces, and a muddy road needs `wetDirt`.
-   * Dry when it is missing.
-   */
+  /** In the rain the packed earth is mud, with less grip. Dry when it is missing. */
   weather?: Weather;
   terrain: { seed: number; hillHeight: number; hillSize: number };
   /** Objects per hectare, away from the road. */

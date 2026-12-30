@@ -7,6 +7,7 @@ import type { Command } from '../input/driver-input';
 import { createPhysicsWorld, groundHeight } from '../physics/world';
 import { createProvingGroundView } from '../render/proving-ground-view';
 import { disposeTree } from '../render/view';
+import { ASSISTS, type Settings } from '../storage/settings';
 import { HALF_SIZE, PLACES, type Place, PRISMS, surfaceAt } from '../terrain/proving-ground';
 import { element } from '../ui/dom';
 import { DrivePanel } from '../ui/drive-panel';
@@ -42,6 +43,7 @@ export class ProvingGround implements Activity {
   readonly #wheelPanel: WheelPanel;
   #panels = window.innerWidth >= WIDE_SCREEN;
   #visible = true;
+  #assist = '';
   #sincePanels = 0;
 
   private constructor(
@@ -79,6 +81,14 @@ export class ProvingGround implements Activity {
   ): Promise<ProvingGround> {
     const world = await createPhysicsWorld(HALF_SIZE, PRISMS);
     return new ProvingGround(world, chosen, car, camera, roots, text, locale);
+  }
+
+  apply({ assist }: Settings): void {
+    // The level only sets the start; the boxes of the panel change it afterwards.
+    if (this.#assist === assist) return;
+    this.#assist = assist;
+    Object.assign(this.#vehicle.assists, ASSISTS[assist]);
+    this.#createTuning();
   }
 
   step(controls: Controls): void {

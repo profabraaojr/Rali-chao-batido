@@ -77,14 +77,22 @@
     "choose": "Choose where to drive",
     "provingGround": "Proving ground",
     "pause": "Paused",
-    "resume": "Resume",
+    "resume": "Resume race",
     "restart": "Restart",
     "leave": "Leave to the menu",
     "otherWay": "Race the other way",
     "forward": "forward",
     "reverse": "reverse",
     "garage": "Garage",
-    "profile": "Profile"
+    "profile": "Profile",
+    "race": "Race",
+    "setup": "Choose race",
+    "settings": "Settings",
+    "controls": "Controls",
+    "restartRace": "Restart stage",
+    "abandon": "Abandon stage",
+    "back": "Back",
+    "start": "Start"
   },
   "race": {
     "go": "Go!",
@@ -104,7 +112,8 @@
     "best": "New best time",
     "first": "First time without penalties",
     "notClean": "Attempts with penalties do not count as the best time.",
-    "progress": "Progress along the stage"
+    "progress": "Progress along the stage",
+    "remaining": "To go"
   },
   "gear": "Gear",
   "trackError": "The draft of the editor cannot be opened. Go back to the editor and check the track.",
@@ -165,7 +174,8 @@
     "badFile": "The file is not a profile of this game. Nothing changed.",
     "recovered": "The saved profile was damaged. The previous copy was recovered, and the last change may be lost.",
     "lost": "The saved profile could not be read, and a new one was created.",
-    "unsaved": "This browser does not allow saving. Progress lasts until the page is closed; export it to a file."
+    "unsaved": "This browser does not allow saving. Progress lasts until the page is closed; export it to a file.",
+    "rain": "rain"
   },
   "preparation": {
     "title": "Preparation",
@@ -231,5 +241,41 @@
   },
   "engineTemperature": "Engine",
   "brakeTemperatures": "Brakes (front / rear)",
-  "boost": "Turbo pressure"
+  "boost": "Turbo pressure",
+  "settings": {
+    "direction": "Direction",
+    "time": "Time of day",
+    "weather": "Weather",
+    "camera": "Camera",
+    "assist": "Assistance",
+    "hud": "Race screen",
+    "shake": "Camera motion",
+    "lens": "Mud and water on the lens",
+    "on": "on",
+    "off": "off",
+    "forward": "forward",
+    "reverse": "reverse",
+    "morning": "morning",
+    "day": "day",
+    "evening": "evening",
+    "dry": "dry",
+    "rain": "rain",
+    "chase": "close",
+    "far": "far",
+    "hood": "bonnet",
+    "bumper": "bumper",
+    "cockpit": "cockpit",
+    "beginner": "beginner",
+    "intermediate": "intermediate",
+    "pro": "professional",
+    "full": "full",
+    "essential": "essential"
+  },
+  "notes": {
+    "beginner": "Automatic gearbox, antilock and traction control.",
+    "intermediate": "Automatic gearbox and antilock, without traction control.",
+    "pro": "Manual gearbox (E up, Q down), without antilock or traction control.",
+    "rain": "In the rain the packed earth turns to mud: less grip and longer braking.",
+    "dry": "Dry road."
+  }
 }
