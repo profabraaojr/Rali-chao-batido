@@ -45,7 +45,8 @@ test('imports, exports and erases the profile', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Garagem: Chão Batido RX-01' })).toBeVisible();
   await page.getByRole('button', { name: 'Perfil' }).click();
   await expect(window.getByRole('row', { name: 'Olaria, sentido inverso' })).toContainText('7');
-  // Nothing is cut at the side of the window.
+  // Nothing is cut at the side of the window, even with a wide font.
+  await page.addStyleTag({ content: '* { letter-spacing: 0.12em !important }' });
   expect(await window.evaluate((box) => box.scrollWidth - box.clientWidth)).toBe(0);
   await page.screenshot({ path: test.info().outputPath('profile.png') });
 

@@ -300,6 +300,10 @@ input {
   font-weight: 700;
 }
 
+.menu th {
+  white-space: normal;
+}
+
 .menu th small {
   display: block;
   color: #d9b99a;
