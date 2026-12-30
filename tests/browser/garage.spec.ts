@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test.use({ viewport: { width: 960, height: 540 } });
+test.use({ viewport: { width: 820, height: 460 } });
 test.setTimeout(240_000);
 
 /** Below 15 FPS the simulation slows down. */
@@ -24,13 +24,13 @@ test('chooses the RX-01, remembers it and races with it', async ({ page }) => {
   }
 
   // Dragging turns the car.
-  const scene = { x: 0, y: 0, width: 520, height: 540 };
+  const scene = { x: 0, y: 0, width: 420, height: 460 };
   await page.mouse.move(150, 300);
   await page.mouse.down();
   await page.mouse.move(160, 300);
   await page.waitForTimeout(1000);
   const before = await page.screenshot({ clip: scene });
-  await page.mouse.move(360, 300, { steps: 4 });
+  await page.mouse.move(340, 300, { steps: 4 });
   await page.waitForTimeout(1000);
   await page.mouse.up();
   const after = await page.screenshot({ clip: scene, path: test.info().outputPath('turned.png') });

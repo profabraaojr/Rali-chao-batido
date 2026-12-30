@@ -1,5 +1,12 @@
 import { expect, type Page, test } from '@playwright/test';
 
+/** Small windows keep the page fast without a graphics card. */
+test.use({ viewport: { width: 640, height: 400 } });
+test.setTimeout(240_000);
+
+/** Below 15 FPS the simulation slows down. */
+const SLOW = { timeout: 80_000 };
+
 const speed = async (page: Page) => Number(await page.getByTestId('speed').textContent());
 
 /** Opens the page and collects anything that a player should never cause. */
@@ -21,11 +28,11 @@ test('drives and brakes without errors', async ({ page }) => {
   await expect(page.getByTestId('frame-rate')).toHaveText(/^[1-9]\d*$/);
 
   await page.keyboard.down('KeyW');
-  await expect.poll(() => speed(page)).toBeGreaterThan(15);
+  await expect.poll(() => speed(page), SLOW).toBeGreaterThan(15);
   await page.screenshot({ path: test.info().outputPath('driving.png') });
   await page.keyboard.up('KeyW');
   await page.keyboard.down('Space');
-  await expect.poll(() => speed(page)).toBeLessThan(3);
+  await expect.poll(() => speed(page), SLOW).toBeLessThan(3);
   await page.keyboard.up('Space');
   expect(problems).toEqual([]);
 });
@@ -36,7 +43,7 @@ test('visits every place and changes the camera without errors', async ({ page }
   await expect(places).toHaveCount(8);
   for (const place of await places.all()) {
     await place.click();
-    await expect.poll(() => speed(page)).toBeLessThan(2);
+    await expect.poll(() => speed(page), SLOW).toBeLessThan(2);
     await page.screenshot({
       path: test.info().outputPath(`${(await place.textContent())?.toLowerCase()}.png`),
     });
