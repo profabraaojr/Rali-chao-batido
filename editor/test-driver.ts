@@ -1,4 +1,4 @@
-import { clamp } from '../src/core/vec';
+import { clamp, ramp } from '../src/core/vec';
 import type { StageRun } from '../src/game/stage-run';
 import type { Controls } from '../src/vehicle/vehicle';
 
@@ -21,8 +21,13 @@ export function autopilot(run: StageRun, topSpeed = 33): Controls {
     const corner = Math.sqrt(CORNERING / Math.max(Math.abs(curvature), 1e-4));
     limit = Math.min(limit, Math.sqrt(corner ** 2 + 2 * BRAKING * ahead));
   }
+  // The driver chooses an angle of the wheels; how much of the command it takes depends on the car.
+  const { lockDegrees, highSpeedDegrees } = run.vehicle.spec.steering;
+  const full =
+    ((lockDegrees + (highSpeedDegrees - lockDegrees) * ramp(speed, 5, 28)) * Math.PI) / 180;
+  const share = full / run.vehicle.steeringRange(speed);
   return {
-    steer: clamp(error * 2.4 - run.vehicle.body.angvel().y * 0.12, -1, 1),
+    steer: clamp((error * 2.4 - run.vehicle.body.angvel().y * 0.12) * share, -1, 1),
     throttle: clamp((limit - speed) * 0.5, 0, 1),
     brake: speed > limit + 0.5 ? clamp((speed - limit) * 0.3, 0, 1) : 0,
     handbrake: 0,

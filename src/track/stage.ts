@@ -1,5 +1,6 @@
 import type { SurfaceName } from '../terrain/surfaces';
-import { Path } from './path';
+import { SHOULDER } from './berm';
+import { Path, type PathLocation } from './path';
 import { buildScenery, type Scenery } from './scenery';
 import { buildTerrain, roadSurface, type Terrain } from './terrain';
 import type { Direction, Track } from './track';
@@ -47,7 +48,7 @@ export class Stage {
     const { distance, lateral, halfWidth } = this.course.path.locate(x, z);
     return {
       progress: this.#mirror(distance) - this.course.track.runOff,
-      beyondEdge: Math.abs(lateral) - halfWidth,
+      beyondEdge: this.#beyond({ distance, lateral, halfWidth }),
     };
   }
 
@@ -65,11 +66,19 @@ export class Stage {
   }
 
   surfaceAt(x: number, z: number): SurfaceName {
-    const { distance, lateral, halfWidth } = this.course.path.locate(x, z);
-    if (Math.abs(lateral) > halfWidth) return 'grass';
+    const place = this.course.path.locate(x, z);
+    if (this.#beyond(place) > 0) return 'grass';
+    const { distance } = place;
     const surface = roadSurface(this.course.track, distance);
     // Rain turns the packed earth into mud. Gravel drains and keeps its grip.
     return this.course.track.weather === 'rain' && surface === 'packedDirt' ? 'wetDirt' : surface;
+  }
+
+  /** Distance outside the road, counting the shoulder of the berms as part of it. */
+  #beyond({ distance, lateral, halfWidth }: PathLocation): number {
+    const berm = this.course.terrain.berm(distance);
+    const shoulder = lateral * berm > 0 ? Math.abs(berm) * SHOULDER : 0;
+    return Math.abs(lateral) - halfWidth - shoulder;
   }
 
   #mirror(distance: number): number {

@@ -70,7 +70,8 @@
     "reset": "Restaurar",
     "copy": "Copiar ajuste",
     "copied": "Ajuste copiado",
-    "copyFailed": "Não foi possível copiar"
+    "copyFailed": "Não foi possível copiar",
+    "stability": "Controle de estabilidade"
   },
   "provingGround": "Campo de provas: cenário provisório, para avaliar a dirigibilidade.",
   "menu": {
@@ -236,7 +237,8 @@
     "lost": "O perfil salvo não pôde ser lido, e um novo foi criado.",
     "unsaved": "Este navegador não permite salvar. O progresso dura até a página ser fechada; exporte para um arquivo.",
     "rain": "chuva",
-    "prepared": "preparado"
+    "prepared": "preparado",
+    "oldPhysics": "física anterior"
   },
   "preparation": {
     "title": "Preparação",
@@ -336,9 +338,9 @@
     "fps": "Mostrar FPS"
   },
   "notes": {
-    "beginner": "Câmbio automático, antitravamento e controle de tração.",
-    "intermediate": "Câmbio automático e antitravamento, sem controle de tração.",
-    "pro": "Câmbio manual (E sobe, Q desce), sem antitravamento nem controle de tração.",
+    "beginner": "Câmbio automático, antitravamento, controle de tração e de estabilidade.",
+    "intermediate": "Câmbio automático, antitravamento e estabilidade, sem controle de tração.",
+    "pro": "Câmbio manual (E sobe, Q desce), sem nenhuma assistência.",
     "rain": "Com chuva, a terra batida vira lama: menos aderência e freada mais longa.",
     "dry": "Pista seca."
   },

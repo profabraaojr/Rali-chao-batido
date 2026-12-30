@@ -23,9 +23,9 @@ export type AssistLevel = 'beginner' | 'intermediate' | 'pro';
 
 /** What each level turns on. The physics of the car is the same in all of them. */
 export const ASSISTS: Record<AssistLevel, Assists> = {
-  beginner: { automatic: true, antiLock: true, tractionControl: true },
-  intermediate: { automatic: true, antiLock: true, tractionControl: false },
-  pro: { automatic: false, antiLock: false, tractionControl: false },
+  beginner: { automatic: true, antiLock: true, tractionControl: true, stability: true },
+  intermediate: { automatic: true, antiLock: true, tractionControl: false, stability: true },
+  pro: { automatic: false, antiLock: false, tractionControl: false, stability: false },
 };
 
 export const CHOICES = {

@@ -16,6 +16,8 @@ export interface StageKey {
   preparation: 'original' | 'prepared';
   /** Times on a wet road are apart. Missing on a dry one. */
   weather?: 'rain';
+  /** Version of the physics of the cars. Missing for the first one; see PHYSICS. */
+  physics?: typeof PHYSICS;
 }
 
 export interface StageRecord extends StageKey {
@@ -38,6 +40,8 @@ export interface Profile {
 
 /** Goes up whenever the format changes. Older files are then converted in `parseProfile`. */
 export const PROFILE_VERSION = 1;
+/** Goes up when a change makes old times unfair to compare with new ones. */
+export const PHYSICS = 2;
 
 export const createProfile = (): Profile => ({
   version: PROFILE_VERSION,
@@ -50,7 +54,8 @@ export const sameStage = (a: StageKey, b: StageKey): boolean =>
   a.direction === b.direction &&
   a.car === b.car &&
   a.preparation === b.preparation &&
-  a.weather === b.weather;
+  a.weather === b.weather &&
+  a.physics === b.physics;
 
 /** Checks a stored or imported profile. Throws when it is damaged or from a newer game. */
 export function parseProfile(data: unknown): Profile {
@@ -97,13 +102,17 @@ function parsePreparations(data: unknown): Record<string, Preparation> | undefin
 
 function parseRecord(data: unknown, index: number): StageRecord {
   const place = `profile.stages[${index}]`;
-  const { track, direction, car, preparation, weather, finished, best } = object(data, place);
+  const { track, direction, car, preparation, weather, physics, finished, best } = object(
+    data,
+    place,
+  );
   if (
     typeof track !== 'string' ||
     typeof car !== 'string' ||
     (direction !== 'forward' && direction !== 'reverse') ||
     (preparation !== 'original' && preparation !== 'prepared') ||
     (weather !== undefined && weather !== 'rain') ||
+    (physics !== undefined && physics !== PHYSICS) ||
     typeof finished !== 'number' ||
     !Number.isSafeInteger(finished) ||
     finished < 1
@@ -116,6 +125,7 @@ function parseRecord(data: unknown, index: number): StageRecord {
     car,
     preparation,
     ...(weather === 'rain' ? { weather } : {}),
+    ...(physics === PHYSICS ? { physics } : {}),
     finished,
     best: best === null ? null : parseAttempt(best, `${place}.best`),
   };

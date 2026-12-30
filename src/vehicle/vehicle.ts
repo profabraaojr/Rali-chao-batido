@@ -38,6 +38,8 @@ export interface Assists {
   automatic: boolean;
   antiLock: boolean;
   tractionControl: boolean;
+  /** Holds the car when it turns more than the wheel asks. The handbrake releases it. */
+  stability: boolean;
 }
 
 /** Order: front left, front right, rear left, rear right. */
@@ -104,11 +106,22 @@ const BUMP_STOP_FACTOR = 6;
 const REVERSE_DELAY = 0.35;
 
 const AIR_DENSITY = 1.2;
+/** Part of the slip of the peak that the steering adds to the angle of the curve. */
+const SLIP_ALLOWANCE = 0.55;
+/** Rotation beyond the asked one, in rad/s, that the stability leaves to the driver. */
+const YAW_FREE = 0.08;
+/** How fast the stability brings the car back, per second. */
+const STABILITY_GAIN = 5;
 const UP: Vec3 = { x: 0, y: 1, z: 0 };
 const FORWARD: Vec3 = { x: 0, y: 0, z: 1 };
 
 export class Vehicle {
-  readonly assists: Assists = { automatic: true, antiLock: true, tractionControl: true };
+  readonly assists: Assists = {
+    automatic: true,
+    antiLock: true,
+    tractionControl: true,
+    stability: true,
+  };
   readonly drivetrain: Drivetrain;
   readonly body: RAPIER.RigidBody;
   readonly #wheels: Wheel[];
@@ -304,6 +317,8 @@ export class Vehicle {
       this.body.addForceAtPoint(force, contact.point, true);
     });
 
+    this.#stabilise(controls.handbrake, forwardSpeed, dot(angular, up));
+
     const airSpeed = Math.sqrt(dot(velocity, velocity));
     const drag = 0.5 * AIR_DENSITY * this.spec.aerodynamics.dragArea * airSpeed;
     this.body.addForce(scale(velocity, -drag), true);
@@ -372,20 +387,75 @@ export class Vehicle {
    * The range always includes the direction of travel, so countersteering is never limited.
    */
   #updateSteering(steer: number, localVelocity: Vec3, angular: Vec3, up: Vec3): void {
-    const { lockDegrees, highSpeedDegrees } = this.spec.steering;
-    const lock = (lockDegrees * Math.PI) / 180;
-    const highSpeed = (highSpeedDegrees * Math.PI) / 180;
-    const range = lock + (highSpeed - lock) * ramp(localVelocity.z, 5, 28);
+    const lock = (this.spec.steering.lockDegrees * Math.PI) / 180;
+    const range = this.steeringRange(localVelocity.z);
     let angle = steer * lock;
     if (localVelocity.z > 1) {
       const side = localVelocity.x + (dot(angular, up) * this.spec.wheelbase) / 2;
       const travel = Math.atan2(side, localVelocity.z);
       angle =
         steer >= 0
-          ? steer * Math.min(lock, Math.max(range, travel + highSpeed))
-          : steer * Math.min(lock, Math.max(range, -travel + highSpeed));
+          ? steer * Math.min(lock, Math.max(range, travel + range))
+          : steer * Math.min(lock, Math.max(range, -travel + range));
     }
     for (const wheel of this.#wheels) if (wheel.front) wheel.steer = angle;
+  }
+
+  /**
+   * Largest angle that still turns the car at a speed: the one of the tightest curve that the ground
+   * under the front wheels holds, plus a part of the slip with which the tyre gives its most. More
+   * than this would only drag the tyres.
+   */
+  #usefulAngle(speed: number): number {
+    if (speed < 3) return Math.PI;
+    const curve = Math.atan((this.spec.wheelbase * this.#holding()) / speed ** 2);
+    const slip = this.#wheels
+      .filter((wheel) => wheel.front)
+      .reduce((sum, wheel) => sum + this.#peakSlip(wheel.contact?.surface ?? 'packedDirt'), 0);
+    return curve + Math.atan(slip / 2) * SLIP_ALLOWANCE;
+  }
+
+  /** Sideways acceleration, in m/s², that the ground and the tyres hold now. */
+  #holding(): number {
+    const touching = this.#wheels.filter((wheel) => wheel.contact);
+    if (touching.length === 0) return GRAVITY * SURFACES.packedDirt.grip * this.spec.tire.grip;
+    const grip = touching.reduce((sum, wheel) => {
+      const surface = wheel.contact?.surface ?? 'packedDirt';
+      return sum + SURFACES[surface].grip * tireOn(this.spec, surface).grip;
+    }, 0);
+    return (GRAVITY * this.spec.tire.grip * grip) / touching.length;
+  }
+
+  /**
+   * Turning moment that brings back a car that rotates more than the steering asks. It never turns
+   * the car by itself, and it is limited by what the tyres on the ground could give.
+   */
+  #stabilise(handbrake: number, speed: number, yawRate: number): void {
+    if (!this.assists.stability || handbrake > 0.3 || speed < 6) return;
+    const grounded = this.#wheels.filter((wheel) => wheel.contact).length;
+    if (grounded < 2) return;
+    const angle = this.#wheels[0]?.steer ?? 0;
+    const most = this.#holding() / speed;
+    const asked = clamp((speed * Math.tan(angle)) / this.spec.wheelbase, -most, most);
+    // Turning less than asked is left to the tyres.
+    const excess = Math.abs(yawRate) > Math.abs(asked) || yawRate * asked < 0 ? yawRate - asked : 0;
+    if (Math.abs(excess) < YAW_FREE) return;
+    const limit = (this.spec.mass * this.#holding() * this.spec.wheelbase) / 2;
+    const moment = clamp(
+      -(excess - Math.sign(excess) * YAW_FREE) * this.spec.inertia.yaw * STABILITY_GAIN,
+      -limit,
+      limit,
+    );
+    const up = rotate(this.body.rotation(), UP);
+    this.body.addTorque(scale(up, (moment * grounded) / WHEEL_COUNT), true);
+  }
+
+  /** Angle, in radians, that the full command of the steering gives at a speed, without a slide. */
+  steeringRange(speed: number): number {
+    const { lockDegrees, highSpeedDegrees } = this.spec.steering;
+    const lock = (lockDegrees * Math.PI) / 180;
+    const highSpeed = (highSpeedDegrees * Math.PI) / 180;
+    return Math.min(lock + (highSpeed - lock) * ramp(speed, 5, 28), this.#usefulAngle(speed));
   }
 
   #updateSuspension(

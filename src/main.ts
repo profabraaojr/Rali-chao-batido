@@ -13,6 +13,7 @@ import { FixedStepClock } from './core/fixed-step';
 import { FrameRateMeter } from './core/frame-rate';
 import { measureCar } from './game/measure';
 import { factoryPaint, type PaintArea, type PaintJob } from './game/paint';
+import { PHYSICS } from './game/profile';
 import { StageLog } from './game/stage-log';
 import { type Command, connectedPad, DriverInput, listenToKeyboard } from './input/driver-input';
 import { View } from './render/view';
@@ -153,6 +154,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
           direction,
           car: chosen.id,
           preparation: isOriginal(preparationOf(chosen)) ? 'original' : 'prepared',
+          physics: PHYSICS,
           ...(ready.track.weather === 'rain' ? { weather: 'rain' as const } : {}),
         }),
         text,

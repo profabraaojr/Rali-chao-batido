@@ -1,6 +1,7 @@
 import { smoothNoise } from '../core/random';
 import { clamp, ramp } from '../core/vec';
 import type { SurfaceName } from '../terrain/surfaces';
+import { CROSS_SLOPE, crestShape, findBerms, SHOULDER } from './berm';
 import type { Path, PathSample } from './path';
 import type { Track } from './track';
 
@@ -38,6 +39,8 @@ export interface Terrain {
   /** Height of the hills, without the road. Also valid outside the grid. */
   naturalHeight: (x: number, z: number) => number;
   heightAt: (x: number, z: number) => number;
+  /** Strength and side of the berm at a distance along the road. See berm.ts. */
+  berm: (distance: number) => number;
 }
 
 /** Builds the terrain: gentle hills, with the road cut into them, a shoulder and ditches. */
@@ -88,6 +91,7 @@ export function buildTerrain(track: Track, path: Path): Terrain {
   });
 
   const road = roadHeights(path, naturalHeight);
+  const berm = findBerms(path);
   for (let row = 0; row < rows; row += 1) {
     for (let column = 0; column < columns; column += 1) {
       const i = row * columns + column;
@@ -101,11 +105,22 @@ export function buildTerrain(track: Track, path: Path): Terrain {
       const { bank, halfWidth } = path.at(along);
       const side = lateral[i] ?? 0;
       const slope = bank * clamp(side, -halfWidth - 2, halfWidth + 2);
+      // In a sharp curve the outer side rises, and the ditch there gives way to the berm.
+      const strength = berm(along);
+      const outer = Math.sign(strength);
+      const onOuter = side * outer > 0;
+      const size = Math.abs(strength);
+      const tilt = size * CROSS_SLOPE * clamp(side * outer, -halfWidth, halfWidth);
+      const crest = onOuter ? size * crestShape(beyond) : 0;
       const ditch =
-        beyond > 1 && beyond < 6 ? DITCH_DEPTH * Math.sin(((beyond - 1) / 5) * Math.PI) : 0;
+        beyond > 1 && beyond < 6
+          ? DITCH_DEPTH * Math.sin(((beyond - 1) / 5) * Math.PI) * (onOuter ? 1 - size : 1)
+          : 0;
+      // The shoulder of the berm is painted as road.
+      if (onOuter) edge[i] = beyond - size * SHOULDER;
       const t = ramp(beyond, 3, BLEND_END);
       const share = t * t * (3 - 2 * t);
-      heights[i] = (road(along) + slope - ditch) * (1 - share) + natural * share;
+      heights[i] = (road(along) + slope + tilt + crest - ditch) * (1 - share) + natural * share;
     }
   }
 
@@ -136,6 +151,7 @@ export function buildTerrain(track: Track, path: Path): Terrain {
     distance,
     naturalHeight,
     heightAt,
+    berm,
   };
 }
 

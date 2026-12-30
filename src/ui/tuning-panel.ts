@@ -154,7 +154,7 @@ export function createTuningPanel(
   const refreshers: (() => void)[] = [];
 
   root.append(element('h2', words.title));
-  for (const name of ['automatic', 'antiLock', 'tractionControl'] as const) {
+  for (const name of ['automatic', 'antiLock', 'tractionControl', 'stability'] as const) {
     const box = element('input');
     box.type = 'checkbox';
     box.addEventListener('change', () => {

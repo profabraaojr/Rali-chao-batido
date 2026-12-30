@@ -25,21 +25,22 @@ export function profileContent(
   if (stages.length === 0) return [...content, element('p', words.empty)];
 
   const head = [words.stage, words.races, words.best].map((name) => element('th', name));
-  const rows = stages.map(({ track, direction, car, preparation, weather, finished, best }) =>
-    element(
-      'tr',
-      '',
+  const rows = stages.map(
+    ({ track, direction, car, preparation, weather, physics, finished, best }) =>
       element(
-        'th',
-        `${track}, ${text.menu[direction]}${weather ? ` (${words.rain})` : ''}`,
+        'tr',
+        '',
         element(
-          'small',
-          `${carName(car)}${preparation === 'prepared' ? `, ${words.prepared}` : ''}`,
+          'th',
+          `${track}, ${text.menu[direction]}${weather ? ` (${words.rain})` : ''}`,
+          element(
+            'small',
+            `${carName(car)}${preparation === 'prepared' ? `, ${words.prepared}` : ''}${physics ? '' : `, ${words.oldPhysics}`}`,
+          ),
         ),
+        element('td', finished.toLocaleString(locale)),
+        element('td', best ? formatTime(best.time, locale) : '–'),
       ),
-      element('td', finished.toLocaleString(locale)),
-      element('td', best ? formatTime(best.time, locale) : '–'),
-    ),
   );
   content.push(
     element(

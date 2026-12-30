@@ -70,7 +70,8 @@
     "reset": "Restore",
     "copy": "Copy tuning",
     "copied": "Tuning copied",
-    "copyFailed": "Could not copy"
+    "copyFailed": "Could not copy",
+    "stability": "Stability control"
   },
   "provingGround": "Proving ground: provisional scenery, to evaluate the handling.",
   "menu": {
@@ -236,7 +237,8 @@
     "lost": "The saved profile could not be read, and a new one was created.",
     "unsaved": "This browser does not allow saving. Progress lasts until the page is closed; export it to a file.",
     "rain": "rain",
-    "prepared": "prepared"
+    "prepared": "prepared",
+    "oldPhysics": "earlier physics"
   },
   "preparation": {
     "title": "Preparation",
@@ -336,9 +338,9 @@
     "fps": "Show FPS"
   },
   "notes": {
-    "beginner": "Automatic gearbox, antilock and traction control.",
-    "intermediate": "Automatic gearbox and antilock, without traction control.",
-    "pro": "Manual gearbox (E up, Q down), without antilock or traction control.",
+    "beginner": "Automatic gearbox, antilock, traction and stability control.",
+    "intermediate": "Automatic gearbox, antilock and stability, without traction control.",
+    "pro": "Manual gearbox (E up, Q down), without any assistance.",
     "rain": "In the rain the packed earth turns to mud: less grip and longer braking.",
     "dry": "Dry road."
   },
