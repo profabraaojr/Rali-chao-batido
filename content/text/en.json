@@ -70,9 +70,9 @@
     "copied": "Tuning copied",
     "copyFailed": "Could not copy"
   },
-  "provingGround": "Proving ground: provisional car and scenery, to evaluate the handling.",
+  "provingGround": "Proving ground: provisional scenery, to evaluate the handling.",
   "menu": {
-    "subtitle": "Rally against the clock. Version in development, with provisional car and scenery.",
+    "subtitle": "Rally against the clock. Version in development, with provisional scenery.",
     "choose": "Choose where to drive",
     "provingGround": "Proving ground",
     "pause": "Paused",

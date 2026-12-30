@@ -1,5 +1,6 @@
 import type RAPIER from '@dimforge/rapier3d-compat';
 import * as THREE from 'three';
+import type { CarModel } from '../assets/car-model';
 import type { CarCamera } from '../camera/car-camera';
 import type { Vec3 } from '../core/vec';
 import type { Command } from '../input/driver-input';
@@ -40,13 +41,14 @@ export class ProvingGround implements Activity {
   private constructor(
     private readonly world: RAPIER.World,
     spec: VehicleSpec,
+    model: CarModel,
     private readonly camera: CarCamera,
     private readonly roots: PanelRoots,
     text: Text,
     locale: string,
   ) {
     this.#vehicle = new Vehicle(world, spec, surfaceAt);
-    this.#display = new CarDisplay(this.#vehicle, camera);
+    this.#display = new CarDisplay(this.#vehicle, model, camera);
     this.scenery.add(createProvingGroundView(text.surfaces), this.#display.view.group);
     this.#drivePanel = new DrivePanel(roots.drive, text, locale, __APP_VERSION__, PLACES, (place) =>
       this.#moveTo(place),
@@ -59,13 +61,14 @@ export class ProvingGround implements Activity {
 
   static async create(
     spec: VehicleSpec,
+    model: CarModel,
     camera: CarCamera,
     roots: PanelRoots,
     text: Text,
     locale: string,
   ): Promise<ProvingGround> {
     const world = await createPhysicsWorld(HALF_SIZE, PRISMS);
-    return new ProvingGround(world, spec, camera, roots, text, locale);
+    return new ProvingGround(world, spec, model, camera, roots, text, locale);
   }
 
   step(controls: Controls): void {

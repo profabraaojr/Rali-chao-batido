@@ -37,11 +37,12 @@ comandos → simulação (120 Hz) → estado → imagem, som e interface (a cada
 | `src/vehicle/interpolate.ts` | Estado entre dois passos, para a imagem |
 | `src/input/driver-input.ts` | Teclado e gamepad |
 | `src/camera/car-camera.ts` | Câmeras |
-| `src/render/` | Renderizador, pista, campo de provas e carro provisórios |
+| `src/assets/car-model.ts` | Leitura do modelo do carro |
+| `src/render/` | Renderizador, carro e, ainda provisórios, pista e campo de provas |
 | `src/ui/` | Menus, painel da corrida, resultado, medição, textos e estilo |
 | `src/app/draft.ts` | Passagem do rascunho do editor para o jogo |
 | `editor/` | Editor de pistas: página própria, que o jogo não carrega |
-| `content/vehicles/` | Dados dos veículos |
+| `content/vehicles/` | Dados e modelos dos veículos |
 | `content/tracks/` | Dados das pistas |
 | `content/text/` | Textos em português e inglês |
 | `tools/licenses.mjs` | Lista e controle de licenças |
@@ -51,7 +52,7 @@ Cada pasta é criada quando recebe código. Não há módulos vazios no reposit�
 
 | Pasta | Responsabilidade | Etapa |
 |---|---|---|
-| `assets/`, `audio/` | Carregamento de arquivos e som | 3 |
+| `audio/` | Som | 3 |
 | `render/` | Luz, materiais, partículas e os 12 recursos gráficos | 4 |
 | `ai/` | Piloto virtual | 5 |
 | `storage/`, `settings/` | Salvamento e opções | 6 |
@@ -69,7 +70,7 @@ O multiplayer em tempo real está fora do projeto (decisão 10).
 | `input` | `core` e o tipo dos comandos em `vehicle` |
 | `ai` | `vehicle`, `track` e os anteriores |
 | `game` | Módulos de simulação e `storage` |
-| `render`, `audio`, `camera`, `ui` | Leem o estado; nunca o alteram |
+| `assets`, `render`, `audio`, `camera`, `ui` | Leem o estado; nunca o alteram |
 | `app` | Todos, menos `main.ts` |
 | `main.ts` | Todos |
 | `editor/` | Módulos de `src`; nenhum módulo de `src` importa o editor |
@@ -146,4 +147,5 @@ O Rapier vem embutido no pacote principal, que tem cerca de 1,8 MB comprimidos. 
 
 `tools/blender/surface.py` descreve a carroceria como uma superfície contínua e recorta dela os painéis; as normais vêm da
 própria superfície. `tools/blender/tiziu.py` guarda a forma do Tiziu, e `preview.py` gera imagens de conferência:
-`python tools/blender/preview.py PASTA front34 side`. Exige Python 3.13 com `bpy` 5.3.1. Nada disso é carregado pelo jogo.
+`python tools/blender/preview.py PASTA front34 side`. `livery.py` desenha a pintura e `export.py` grava
+`content/vehicles/tiziu.glb`, que o jogo lê em `src/assets/car-model.ts` e movimenta em `src/render/vehicle-view.ts`. Exige Python 3.13 com `bpy` 5.3.1. Os scripts não vão para o jogo.

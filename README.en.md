@@ -10,7 +10,7 @@ A free, open source 3D rally game for the browser, on dirt roads inspired by the
 packed earth. Your opponent is the clock.
 
 **Status: stage 2, first track, complete (version 0.3).** You can race against the clock on the Olaria stage, in both directions,
-with provisional car and scenery. See the [roadmap](docs/ROADMAP.md) (in Portuguese) for the path to version 1.0.
+with provisional scenery. See the [roadmap](docs/ROADMAP.md) (in Portuguese) for the path to version 1.0.
 
 ## Run it locally
 

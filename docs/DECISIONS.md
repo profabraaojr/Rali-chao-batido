@@ -101,3 +101,4 @@ Mudanças futuras devem citar o número da decisão, o motivo e as consequência
 ## O. Etapa 3 (30/12/2026)
 56. Etapa 3 aprovada em três partes, cada uma com aprovação própria: exterior, interior e som. A forma do exterior é avaliada sem pintura, antes do acabamento.
 57. Instalação autorizada do Blender 5.3.1 (pacote `bpy`, GPL-3.0) no ambiente de desenvolvimento. Ele não entra no jogo; o repositório guarda os scripts e os modelos prontos.
+58. Forma externa do Tiziu aprovada. Hatch de duas portas, com quatro faróis redondos e para-lamas alargados.

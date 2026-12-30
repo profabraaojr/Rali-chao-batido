@@ -63,6 +63,8 @@ export interface VehicleState {
   forwardSpeed: number;
   rpm: number;
   gear: number;
+  /** The brake pedal is pressed. */
+  braking: boolean;
   wheels: WheelState[];
 }
 
@@ -105,6 +107,7 @@ export class Vehicle {
   readonly body: RAPIER.RigidBody;
   readonly #wheels: Wheel[];
   #stoppedSeconds = 0;
+  #braking = false;
 
   /** The chassis origin is at ground level, in the middle of the wheelbase, at ride height. */
   constructor(
@@ -166,6 +169,7 @@ export class Vehicle {
     this.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
     this.drivetrain.reset();
     this.#stoppedSeconds = 0;
+    this.#braking = false;
     for (const wheel of this.#wheels) {
       wheel.tire.reset();
       wheel.angularSpeed = 0;
@@ -186,6 +190,7 @@ export class Vehicle {
     const forwardSpeed = dot(velocity, forward);
 
     const pedals = this.#updateGearbox(controls, forwardSpeed);
+    this.#braking = pedals.brake > 0.05;
     this.#updateSteering(controls.steer, rotate(conjugate(rotation), velocity), angular, up);
     this.#updateSuspension(position, rotation, up, velocityAt);
 
@@ -284,6 +289,7 @@ export class Vehicle {
       forwardSpeed: dot(velocity, rotate(rotation, FORWARD)),
       rpm: this.drivetrain.rpm,
       gear: this.drivetrain.gear,
+      braking: this.#braking,
       wheels: this.#wheels.map((wheel) => ({
         position: {
           x: wheel.anchor.x,

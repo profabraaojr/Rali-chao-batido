@@ -1,90 +1,36 @@
 """Builds the Tiziu and renders preview images. Usage: preview.py OUTPUT_FOLDER [view ...]"""
 
-import math
 import sys
-import time
 from pathlib import Path
 
 import bpy
-import numpy as np
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
+import export  # noqa: E402
 import tiziu  # noqa: E402
 
-COLORS = {  # base colour, roughness, metallic
-    'paint': ((0.62, 0.62, 0.60), 0.38, 0), 'black': ((0.015, 0.015, 0.015), 0.7, 0),
-    'plastic': ((0.16, 0.16, 0.16), 0.55, 0), 'glass': ((0.02, 0.025, 0.03), 0.06, 0),
-    'lens': ((0.75, 0.75, 0.75), 0.15, 0), 'red': ((0.30, 0.30, 0.30), 0.3, 0),
-    'amber': ((0.42, 0.42, 0.42), 0.3, 0), 'metal': ((0.7, 0.7, 0.7), 0.25, 1),
-    'rubber': ((0.05, 0.05, 0.05), 0.8, 0), 'rim': ((0.72, 0.72, 0.70), 0.35, 0),
-}
-
-
-def material(name):
-    result = bpy.data.materials.new(name)
-    result.use_nodes = True
-    shader = result.node_tree.nodes['Principled BSDF']
-    color, roughness, metallic = COLORS[name]
-    shader.inputs['Base Color'].default_value = (*color, 1)
-    shader.inputs['Roughness'].default_value = roughness
-    shader.inputs['Metallic'].default_value = metallic
-    if name == 'lens':
-        shader.inputs['Transmission Weight'].default_value = 0.9
-        shader.inputs['IOR'].default_value = 1.05
-    return result
-
-
-def to_object(name, meshes, materials, mirrored=False):
-    points, normals, faces, slots, base = [], [], [], [], 0
-    used = [m for m in meshes if meshes[m].count]
-    for slot, m in enumerate(used):
-        p, n, f = meshes[m].arrays()
-        if mirrored:
-            p, n, f = p * [-1, 1, 1], n * [-1, 1, 1], f[:, ::-1]
-        points.append(p); normals.append(n); faces.append(f + base); slots += [slot] * len(f)
-        base += len(p)
-    p, n, f = np.concatenate(points), np.concatenate(normals), np.concatenate(faces)
-    # Blender looks along -y at the front of a car: x stays, l becomes -y.
-    turn = lambda v: v[:, [0, 1, 2]] * [1, -1, 1]
-    mesh = bpy.data.meshes.new(name)
-    mesh.from_pydata(turn(p).tolist(), [], f[:, ::-1].tolist())
-    for m in used:
-        mesh.materials.append(materials[m])
-    mesh.polygons.foreach_set('material_index', slots)
-    mesh.polygons.foreach_set('use_smooth', [True] * len(f))
-    mesh.normals_split_custom_set_from_vertices(turn(n).tolist())
-    result = bpy.data.objects.new(name, mesh)
-    bpy.context.scene.collection.objects.link(result)
-    return result, len(f)
-
-
-def scene():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    materials = {name: material(name) for name in tiziu.MATERIALS}
-    started = time.time()
-    make = lambda: {m: tiziu.Mesh() for m in tiziu.MATERIALS}
-    center, left, trim, wheel, gear = (make() for _ in range(5))
-    body, info = tiziu.build_body_parts(center, left)
-    tiziu.build_trim(trim, body, info)
-    tiziu.build_wheel(wheel)
-    tiziu.build_running_gear(gear)
-    total = 0
-    for name, meshes, both in (('center', center, False), ('left', left, True), ('trim', trim, False), ('gear', gear, True)):
-        total += to_object(name, meshes, materials)[1]
-        if both:
-            total += to_object(name + '_right', meshes, materials, mirrored=True)[1]
-    first, count = to_object('wheel', wheel, materials)
-    for i, (s, axle) in enumerate(((1, tiziu.FRONT), (-1, tiziu.FRONT), (1, tiziu.REAR), (-1, tiziu.REAR))):
-        w = first if i == 0 else first.copy()
-        if i:
-            bpy.context.scene.collection.objects.link(w)
-        w.location = (s * tiziu.TRACK / 2, -axle, tiziu.AXLE_HEIGHT)
-        w.rotation_euler = (0.2 * i, 0, 0 if s > 0 else math.pi)
-    corners = [o.matrix_world @ v.co for o in bpy.context.scene.objects if o.type == 'MESH' and o.name[:4] in ('cent', 'trim') for v in o.data.vertices]
-    size = np.ptp(np.array(corners), axis=0)
-    print(f'length {size[1]:.2f}, width with mirrors {size[0]:.2f}')
-    print(f'triangles: {total + 4 * count} (wheel {count}); built in {time.time() - started:.1f} s')
+def assemble():
+    """Leaves only the complete car, with four wheels and its suspension in place."""
+    objects = export.scene()
+    print('triangles per level:', export.triangles(objects))
+    for name, o in objects.items():
+        if name != 'body_0':
+            bpy.context.scene.collection.objects.unlink(o)
+    for side in (1, -1):
+        for axle in (tiziu.FRONT, tiziu.REAR):
+            front = axle == tiziu.FRONT
+            hub = Vector((side * tiziu.TRACK / 2, -axle, tiziu.AXLE_HEIGHT))
+            for name in ('wheel_0', 'hub_front' if front else 'hub_rear', 'spring', 'arm', *(['shaft'] if front else [])):
+                o = objects[name].copy()
+                bpy.context.scene.collection.objects.link(o)
+                o.scale.x = side
+                o.location = hub
+                if name in tiziu.LINKS:
+                    end, start = (Vector((side * x, -l, z)) for x, l, z in tiziu.LINKS[name])
+                    o.location = hub + start
+                    o.rotation_mode = 'QUATERNION'
+                    o.rotation_quaternion = (end - start).to_track_quat('-Z', 'X')
 
 
 def studio():
@@ -146,7 +92,7 @@ def render(name, folder, size, samples):
 
 if __name__ == '__main__':
     folder, views = sys.argv[1], sys.argv[2:] or ['front34']
-    scene()
+    assemble()
     studio()
     for view in views:
         render(view, folder, *QUALITY)

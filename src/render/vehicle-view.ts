@@ -1,63 +1,123 @@
 import * as THREE from 'three';
-import type { VehicleSpec } from '../vehicle/spec';
-import type { VehicleState } from '../vehicle/vehicle';
+import type { CarModel, GearPart } from '../assets/car-model';
+import type { VehicleState, WheelState } from '../vehicle/vehicle';
 
-/** Provisional car made of simple shapes. The definitive Tiziu is modelled in stage 3. */
+/** Distance, in metres, from which each level of detail is used. */
+const LEVEL_DISTANCES = [0, 22, 70];
+
+/** Height of the hubs above the ground in the modelled car. */
+const REST_HEIGHT = 0.305;
+
+/** Ends of the suspension links relative to the hub at rest, for a left wheel. */
+const LINKS: Partial<Record<GearPart, { hub: [number, number]; chassis: [number, number] }>> = {
+  spring: { hub: [-0.13, 0], chassis: [-0.19, 0.4] },
+  arm: { hub: [-0.09, -0.1], chassis: [-0.42, -0.06] },
+  shaft: { hub: [-0.05, 0], chassis: [-0.55, 0] },
+};
+
+/** Image of one car, which follows the state of the simulation. */
 export class VehicleView {
   readonly group = new THREE.Group();
-  readonly #wheels: THREE.Group[];
+  readonly #corners: Corner[];
+  readonly #brake: THREE.MeshStandardMaterial[];
+  readonly #reverse: THREE.MeshStandardMaterial[];
 
-  constructor(spec: VehicleSpec, wheelCount: number) {
-    const { halfWidth, halfLength, clearance } = spec.chassis;
-    const paint = new THREE.MeshStandardMaterial({ color: 0x1f5f8b, roughness: 0.45 });
-    const glass = new THREE.MeshStandardMaterial({ color: 0x18222a, roughness: 0.2 });
-
-    // Narrower than the collision box, so that the wheels stay visible from behind.
-    const bodyWidth = halfWidth * 1.6;
-    const body = new THREE.Mesh(new THREE.BoxGeometry(bodyWidth, 0.5, halfLength * 2), paint);
-    body.position.y = clearance + 0.3;
-    const cabin = new THREE.Mesh(
-      new THREE.BoxGeometry(halfWidth * 1.45, 0.52, halfLength * 1.05),
-      glass,
-    );
-    cabin.position.set(0, clearance + 0.8, -halfLength * 0.28);
-    const nose = new THREE.Mesh(
-      new THREE.BoxGeometry(halfWidth * 1.4, 0.12, 0.04),
-      new THREE.MeshStandardMaterial({ color: 0xfff3c4, emissive: 0x665c33 }),
-    );
-    nose.position.set(0, clearance + 0.38, halfLength);
-    const tail = new THREE.Mesh(
-      new THREE.BoxGeometry(halfWidth * 1.4, 0.1, 0.04),
-      new THREE.MeshStandardMaterial({ color: 0xb01818 }),
-    );
-    tail.position.set(0, clearance + 0.42, -halfLength);
-    this.group.add(body, cabin, nose, tail);
-
-    const { radius, width } = spec.wheel;
-    const rubber = new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: 0.9 });
-    const rim = new THREE.MeshStandardMaterial({ color: 0xd8d8d8, roughness: 0.4 });
-    const tireGeometry = new THREE.CylinderGeometry(radius, radius, width, 24).rotateZ(Math.PI / 2);
-    // One bar across the wheel makes the rotation visible.
-    const rimGeometry = new THREE.BoxGeometry(width + 0.02, radius * 1.3, radius * 0.3);
-    this.#wheels = Array.from({ length: wheelCount }, () => {
-      const wheel = new THREE.Group();
-      wheel.rotation.order = 'YXZ';
-      wheel.add(new THREE.Mesh(tireGeometry, rubber), new THREE.Mesh(rimGeometry, rim));
-      this.group.add(wheel);
-      return wheel;
-    });
-    this.group.traverse((object) => {
-      object.castShadow = true;
-    });
+  constructor(model: CarModel, initial: VehicleState) {
+    const body = levels(model.bodies);
+    this.group.add(body);
+    // Each car switches its own lamps.
+    this.#brake = ownMaterial(body, 'brake', 0xff0a04);
+    this.#reverse = ownMaterial(body, 'reverse', 0xfff2dc);
+    this.#corners = initial.wheels.map((wheel, index) => new Corner(model, wheel, index < 2));
+    this.group.add(...this.#corners.map((corner) => corner.group));
+    this.update(initial);
   }
 
-  update({ position, rotation, wheels }: VehicleState): void {
+  update({ position, rotation, wheels, braking, gear }: VehicleState): void {
     this.group.position.copy(position);
     this.group.quaternion.set(rotation.x, rotation.y, rotation.z, rotation.w);
+    for (const material of this.#brake) material.emissiveIntensity = braking ? 0.5 : 0;
+    for (const material of this.#reverse) material.emissiveIntensity = gear < 0 ? 1 : 0;
     wheels.forEach((state, index) => {
-      const wheel = this.#wheels[index];
-      wheel?.position.copy(state.position);
-      wheel?.rotation.set(state.spin, state.steer, 0);
+      this.#corners[index]?.update(state);
     });
   }
+}
+
+/** Wheel, brake and suspension of one corner. The right side is a mirror image of the left. */
+class Corner {
+  readonly group = new THREE.Group();
+  readonly #side: number;
+  readonly #hub = new THREE.Group();
+  readonly #wheel: THREE.LOD;
+  readonly #links: { object: THREE.Object3D; hub: THREE.Vector2; chassis: THREE.Vector2 }[] = [];
+
+  constructor(model: CarModel, { position }: WheelState, front: boolean) {
+    this.#side = Math.sign(position.x);
+    this.group.scale.x = this.#side;
+    this.group.position.set(position.x, 0, position.z);
+
+    this.#wheel = levels(model.wheels);
+    // The suspension is too small to be seen from the distance of the second level.
+    const near = new THREE.Group();
+    this.#hub.add(this.#wheel, nearOnly(model.gear[front ? 'hub_front' : 'hub_rear'].clone()));
+    for (const name of ['spring', 'arm', ...(front ? (['shaft'] as const) : [])] as const) {
+      const ends = LINKS[name];
+      if (!ends) continue;
+      const object = model.gear[name].clone();
+      near.add(object);
+      this.#links.push({
+        object,
+        hub: new THREE.Vector2(...ends.hub),
+        chassis: new THREE.Vector2(...ends.chassis),
+      });
+    }
+    this.group.add(this.#hub, nearOnly(near));
+  }
+
+  update({ position, spin, steer }: WheelState): void {
+    this.#hub.position.y = position.y;
+    // A mirror image turns to the other side.
+    this.#hub.rotation.y = steer * this.#side;
+    this.#wheel.rotation.x = spin;
+    for (const { object, hub, chassis } of this.#links) {
+      const x = hub.x - chassis.x;
+      const y = position.y + hub.y - (REST_HEIGHT + chassis.y);
+      const restLength = hub.distanceTo(chassis);
+      object.position.set(chassis.x, REST_HEIGHT + chassis.y, 0);
+      object.rotation.z = Math.atan2(x, -y);
+      object.scale.y = Math.hypot(x, y) / restLength;
+    }
+  }
+}
+
+function levels(objects: THREE.Object3D[]): THREE.LOD {
+  const lod = new THREE.LOD();
+  objects.forEach((object, index) => {
+    lod.addLevel(object.clone(), LEVEL_DISTANCES[index]);
+  });
+  return lod;
+}
+
+function nearOnly(object: THREE.Object3D): THREE.LOD {
+  return new THREE.LOD().addLevel(object, 0).addLevel(new THREE.Object3D(), LEVEL_DISTANCES[1]);
+}
+
+/** Gives an object its own copy of a material, ready to shine in a colour. */
+function ownMaterial(
+  root: THREE.Object3D,
+  name: string,
+  color: number,
+): THREE.MeshStandardMaterial[] {
+  const copies = new Map<THREE.Material, THREE.MeshStandardMaterial>();
+  root.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return;
+    const { material } = object;
+    if (!(material instanceof THREE.MeshStandardMaterial) || material.name !== name) return;
+    const copy = copies.get(material) ?? material.clone();
+    copy.emissive.set(color);
+    copies.set(material, copy);
+    object.material = copy;
+  });
+  return [...copies.values()];
 }

@@ -16,6 +16,16 @@ from mathutils.geometry import delaunay_2d_cdt
 STEP = 1e-3
 
 
+class Detail:
+    """Density of the mesh being built: 1 for the full car, more for the light versions."""
+
+    scale = 1.0
+
+    @classmethod
+    def spacing(cls, value):
+        return value * cls.scale
+
+
 def smoothstep(low, high, value):
     t = np.clip((np.asarray(value, float) - low) / (high - low), 0, 1)
     return t * t * (3 - 2 * t)
@@ -27,6 +37,7 @@ def unit(vectors):
 
 def rounded(corners, spacing=0.07, closed=True):
     """Polygon with rounded corners. Each corner is (a, b) or (a, b, radius)."""
+    spacing = Detail.spacing(spacing)
     points = [np.array(c[:2], float) for c in corners]
     radii = [c[2] if len(c) > 2 else 0 for c in corners]
     count = len(points)
@@ -49,7 +60,7 @@ def rounded(corners, spacing=0.07, closed=True):
         end = point + after * reach - center
         a0 = math.atan2(start[1], start[0])
         turn = (math.atan2(end[1], end[0]) - a0 + math.pi) % (2 * math.pi) - math.pi
-        parts = max(2, math.ceil(abs(turn) / 0.36))
+        parts = max(2, math.ceil(abs(turn) / min(0.36 * Detail.scale, 0.9)))
         for k in range(parts + 1):
             angle = a0 + turn * k / parts
             result.append(center + radius * np.array([math.cos(angle), math.sin(angle)]))
@@ -58,6 +69,7 @@ def rounded(corners, spacing=0.07, closed=True):
 
 def resample(points, spacing, closed=True):
     """Divides long segments, keeping every original point."""
+    spacing = Detail.spacing(spacing)
     result = []
     count = len(points)
     for i in range(count if closed else count - 1):
@@ -140,7 +152,7 @@ class Body:
         width(l, z), corner(l, z): half width and radius between side and top
         crown(l, z), sweep(l, z): how far the middle stands above, and ahead of, the edges
         """
-        self.profile = resample(np.asarray(profile, float), 0.003)
+        self.profile = resample(np.asarray(profile, float), 0.003 / Detail.scale)
         self.ends = np.roll(self.profile, -1, axis=0)
         self.width, self.corner, self.crown, self.sweep = width, corner, crown, sweep
         lengths = np.linalg.norm(self.ends - self.profile, axis=1)
@@ -244,8 +256,18 @@ class Body:
         direction = np.stack([np.zeros(len(x)), normal[:, 0], normal[:, 1]], axis=1)
         return self.solve(start, direction, offset)
 
+    def along(self, points):
+        """Distance along the profile of the places closest to some points (l, z)."""
+        cell = np.rint((points - self.low) / self.spacing).astype(int)
+        cell = np.clip(cell, 0, np.array(self.nearest.shape) - 1)
+        around = self.nearest[cell[:, 0], cell[:, 1]][:, None] + np.arange(-7, 8)
+        around = np.clip(around, 0, len(self.profile) - 1)
+        square = np.sum((points[:, None] - self.profile[around]) ** 2, axis=2)
+        return self.u[around[np.arange(len(points)), np.argmin(square, axis=1)]]
+
     def stations(self, u0, u1, step=0.07, angle=0.2):
         """Distances along the profile, closer together where it bends."""
+        step, angle = Detail.spacing(step), min(Detail.spacing(angle), 0.6)
         index = np.flatnonzero((self.u > min(u0, u1)) & (self.u < max(u0, u1)))
         result, last = [min(u0, u1)], None
         for i in index:
@@ -263,7 +285,7 @@ class Body:
     def rows(self, u0, u1):
         """Points across the car on every bend of the profile."""
         u = self.stations(u0, u1, step=9)
-        x = np.linspace(-0.8, 0.8, 21)
+        x = np.linspace(-0.8, 0.8, int(20 / Detail.scale) + 1)
         return np.stack(np.meshgrid(u, x, indexing='ij'), -1).reshape(-1, 2)
 
     def mark(self, l, z):
@@ -368,6 +390,12 @@ def panel(meshes, material, lift, normal, outline, holes=(), offset=0.0, spacing
     normals. With a backing, a flange behind each rim closes the gap to the neighbour. points are
     extra places, in the flat domain, that the triangles must respect.
     """
+    spacing = Detail.spacing(spacing)
+    if Detail.scale > 1:
+        # Without gaps the light versions need no rims behind them.
+        gap, bevel, backing = min(gap, 0), 0, None
+        if depth < 0.03:
+            depth = 0.012
     outline = outline if isinstance(outline, Outline) else Outline(outline)
     holes = [h if isinstance(h, Outline) else Outline(h) for h in holes]
     # A hole is an outline seen from the other side: its rim moves outwards.

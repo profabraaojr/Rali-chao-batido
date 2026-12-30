@@ -70,9 +70,9 @@
     "copied": "Ajuste copiado",
     "copyFailed": "Não foi possível copiar"
   },
-  "provingGround": "Campo de provas: carro e cenário provisórios, para avaliar a dirigibilidade.",
+  "provingGround": "Campo de provas: cenário provisório, para avaliar a dirigibilidade.",
   "menu": {
-    "subtitle": "Rali contra o relógio. Versão em desenvolvimento, com carro e cenário provisórios.",
+    "subtitle": "Rali contra o relógio. Versão em desenvolvimento, com cenário provisório.",
     "choose": "Escolha onde dirigir",
     "provingGround": "Campo de provas",
     "pause": "Pausa",

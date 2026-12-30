@@ -1,10 +1,12 @@
 import './ui/style.css';
 import olaria from '../content/tracks/olaria.json';
+import tiziuModel from '../content/vehicles/tiziu.glb?url';
 import tiziu from '../content/vehicles/tiziu.json';
 import type { Activity } from './app/activity';
 import { loadDraft } from './app/draft';
 import { ProvingGround } from './app/proving-ground';
 import { type RaceResult, StageRace } from './app/stage-race';
+import { type CarModel, loadCarModel } from './assets/car-model';
 import { CarCamera } from './camera/car-camera';
 import { FixedStepClock } from './core/fixed-step';
 import { FrameRateMeter } from './core/frame-rate';
@@ -51,6 +53,7 @@ function start(track: Track, direction: string | null): void {
   const hud = find('hud');
 
   let course: Course | null = null;
+  let model: CarModel | null = null;
   let activity: Activity | null = null;
   let clock = createClock();
   /** The result closes only through its options; the pause also through the pause command. */
@@ -61,13 +64,14 @@ function start(track: Track, direction: string | null): void {
   }
 
   /** Replaces the activity while a loading message is on the screen. */
-  async function open(create: () => Promise<Activity>): Promise<void> {
+  async function open(create: (model: CarModel) => Promise<Activity>): Promise<void> {
     closeActivity();
     menu.show('Chão Batido', [element('p', text.loading)]);
     // Two frames guarantee that the message is drawn before the work blocks the page.
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     try {
-      activity = await create();
+      model ??= await loadCarModel(tiziuModel);
+      activity = await create(model);
       view.show(activity.scenery);
       clock = createClock();
       play();
@@ -91,11 +95,12 @@ function start(track: Track, direction: string | null): void {
 
   function race(direction: Direction): void {
     const finish = (result: RaceResult) => showResult(direction, result);
-    open(() => {
+    open((car) => {
       course ??= buildCourse(track);
       return StageRace.create(
         new Stage(course, direction),
         parseVehicleSpec(tiziu),
+        car,
         camera,
         hud,
         best,
@@ -122,7 +127,9 @@ function start(track: Track, direction: string | null): void {
         {
           label: text.menu.provingGround,
           action: () =>
-            open(() => ProvingGround.create(parseVehicleSpec(tiziu), camera, roots, text, locale)),
+            open((car) =>
+              ProvingGround.create(parseVehicleSpec(tiziu), car, camera, roots, text, locale),
+            ),
         },
       ],
     );

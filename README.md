@@ -10,7 +10,7 @@ Jogo de rali em 3D para navegador, gratuito e de código aberto, com estradas de
 O adversário é o cronômetro.
 
 **Situação: etapa 2, primeira pista, concluída (versão 0.3).** Já é possível correr contra o relógio na pista Olaria, nos dois
-sentidos, com carro e cenário provisórios. O caminho até a versão 1.0 está em [ROADMAP](docs/ROADMAP.md).
+sentidos, com cenário provisório. O caminho até a versão 1.0 está em [ROADMAP](docs/ROADMAP.md).
 
 ## Executar no computador
 

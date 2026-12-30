@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { CarModel } from '../assets/car-model';
 import type { CarCamera } from '../camera/car-camera';
 import { STEP_SECONDS } from '../core/fixed-step';
 import type { Vec3 } from '../core/vec';
@@ -35,6 +36,7 @@ export class StageRace implements Activity {
 
   private constructor(
     private readonly run: StageRun,
+    model: CarModel,
     private readonly camera: CarCamera,
     private readonly hudRoot: HTMLElement,
     private readonly best: SessionBest,
@@ -42,7 +44,7 @@ export class StageRace implements Activity {
     locale: string,
     private readonly onFinish: (result: RaceResult) => void,
   ) {
-    this.#display = new CarDisplay(run.vehicle, camera, run.stage.course.terrain.heightAt);
+    this.#display = new CarDisplay(run.vehicle, model, camera, run.stage.course.terrain.heightAt);
     this.#moves = run.moves;
     this.scenery.add(createTrackView(run.stage, text.race), this.#display.view.group);
     this.#hud = new RaceHud(hudRoot, text, locale);
@@ -52,6 +54,7 @@ export class StageRace implements Activity {
   static async create(
     stage: Stage,
     spec: VehicleSpec,
+    model: CarModel,
     camera: CarCamera,
     hudRoot: HTMLElement,
     best: SessionBest,
@@ -60,7 +63,7 @@ export class StageRace implements Activity {
     onFinish: (result: RaceResult) => void,
   ): Promise<StageRace> {
     const run = await StageRun.create(stage, spec);
-    return new StageRace(run, camera, hudRoot, best, text, locale, onFinish);
+    return new StageRace(run, model, camera, hudRoot, best, text, locale, onFinish);
   }
 
   step(controls: Controls): void {

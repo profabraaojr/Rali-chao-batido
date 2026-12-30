@@ -4,6 +4,13 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as
 
 ## [Não lançado]
 
+### Adicionado
+- Exterior do Tiziu, com três níveis de detalhe, suspensão visível e luzes de freio e de ré.
+- Scripts do Blender que geram o carro (`tools/blender/`).
+
+### Alterado
+- O carro provisório deu lugar ao Tiziu. A física não mudou.
+
 ## [0.3.0] - 2026-12-29
 
 ### Adicionado

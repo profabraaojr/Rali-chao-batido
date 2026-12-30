@@ -1,7 +1,8 @@
+import type { CarModel } from '../assets/car-model';
 import type { CarCamera } from '../camera/car-camera';
 import { VehicleView } from '../render/vehicle-view';
 import { interpolate } from '../vehicle/interpolate';
-import { type Vehicle, type VehicleState, WHEEL_COUNT } from '../vehicle/vehicle';
+import type { Vehicle, VehicleState } from '../vehicle/vehicle';
 
 /** Joins the simulated car, its image and the camera. */
 export class CarDisplay {
@@ -11,11 +12,12 @@ export class CarDisplay {
 
   constructor(
     private readonly vehicle: Vehicle,
+    model: CarModel,
     private readonly camera: CarCamera,
     private readonly groundAt?: (x: number, z: number) => number,
   ) {
-    this.view = new VehicleView(vehicle.spec, WHEEL_COUNT);
     this.#previous = this.#current = vehicle.state();
+    this.view = new VehicleView(model, this.#current);
     camera.cut();
   }
 

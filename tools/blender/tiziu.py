@@ -4,7 +4,7 @@ import math
 
 import numpy as np
 
-from surface import Body, Mesh, Outline, panel, resample, rounded, smoothstep, unit
+from surface import Body, Detail, Mesh, Outline, panel, resample, rounded, smoothstep, unit
 
 FRONT, REAR = 1.22, -1.22  # axles
 WHEEL_RADIUS = 0.305
@@ -12,7 +12,7 @@ ARCH = 0.372
 AXLE_HEIGHT = WHEEL_RADIUS
 TRACK = 1.44
 
-MATERIALS = ('paint', 'black', 'plastic', 'glass', 'lens', 'red', 'amber', 'metal', 'rubber', 'rim')
+MATERIALS = ('paint', 'plate', 'badge', 'black', 'plastic', 'glass', 'lens', 'reverse', 'red', 'amber', 'metal', 'rubber', 'rim', 'caliper')
 
 
 def side_profile():
@@ -33,7 +33,7 @@ def side_profile():
             (-1.765, 0.33, 0.10),
             (-1.68, 0.205, 0.03),
         ],
-        spacing=0.02,
+        spacing=0.02 / Detail.scale,
     )
 
 
@@ -99,6 +99,8 @@ def build_body_parts(meshes, left_side):
     side = dict(lift=body.side, normal=normal)
     skin = dict(points=body.rows(bottom, tail), backing='black')
     flank = dict(points=flank_points(), backing='black')
+    # A lid needs no flange: the one of its frame already closes the gap.
+    lids, doors = {**skin, 'backing': None}, {**flank, 'backing': None}
 
     # ---- Openings of the central skin.
     bonnet_low, bonnet_high = mark(1.755, 0.742), mark(0.86, 0.907)
@@ -149,10 +151,10 @@ def build_body_parts(meshes, left_side):
     scuttle = mirrored(along(mark(0.852, 0.908), mark(0.775, 0.932), 0.03))
     panel(meshes, 'paint', outline=Outline(loop, is_open),
           holes=[bonnet, scuttle, windscreen, *lamps, grille, lid, *tail_lamps], **skin, **top)
-    panel(meshes, 'paint', outline=bonnet, **skin, **top)
+    panel(meshes, 'paint', outline=bonnet, **lids, **top)
     panel(meshes, 'plastic', outline=scuttle, offset=-0.004, gap=0.001, **top)
     seal(meshes, top, windscreen, 0.016)
-    panel(meshes, 'paint', outline=lid, holes=[rear_glass], **skin, **top)
+    panel(meshes, 'paint', outline=lid, holes=[rear_glass], **lids, **top)
     seal(meshes, top, rear_glass, 0.014)
     build_lamps(meshes, body, top, lamps, grille, tail_lamps)
 
@@ -162,7 +164,7 @@ def build_body_parts(meshes, left_side):
     split = int(np.argmin(np.where(front_u < screen_low + 0.1, np.abs(seam_side[:, 0] - cut - 0.02), 9)))
     sill = 0.232
     arch = lambda axle, a, b: [
-        (axle + ARCH * math.cos(t), AXLE_HEIGHT + ARCH * math.sin(t)) for t in np.linspace(a, b, 26)
+        (axle + ARCH * math.cos(t), AXLE_HEIGHT + ARCH * math.sin(t)) for t in np.linspace(a, b, max(9, int(25 / Detail.scale)))
     ]
     foot = math.asin((sill - AXLE_HEIGHT) / ARCH)
 
@@ -205,7 +207,7 @@ def build_body_parts(meshes, left_side):
     open_frame = np.zeros(len(frame), bool)
     open_frame[: len(frame_seam) - 1] = True
     panel(left_side, 'paint', outline=Outline(frame, open_frame), holes=[quarter], **flank, **side)
-    panel(left_side, 'paint', outline=door, holes=[window, corner], **flank, **side)
+    panel(left_side, 'paint', outline=door, holes=[window, corner], **doors, **side)
     panel(left_side, 'plastic', outline=corner, offset=-0.003, gap=0.0005, **side)
     seal(left_side, side, window, 0.012)
     seal(left_side, side, quarter, 0.014)
@@ -214,12 +216,12 @@ def build_body_parts(meshes, left_side):
 
 def flank_points():
     """Places on the side that need triangles: the step at the waist and the flared arches."""
-    along = np.linspace(-1.75, 1.75, 45)
+    along = np.linspace(-1.75, 1.75, int(44 / Detail.scale) + 1)
     waist = 0.80 + 0.02 * smoothstep(1.6, -1.6, along)
     result = [np.stack([along, waist + d], axis=1) for d in (-0.012, 0.0, 0.014)]
-    angles = np.linspace(-0.3, math.pi + 0.3, 34)
+    angles = np.linspace(-0.3, math.pi + 0.3, int(33 / min(Detail.scale, 1.7)) + 1)
     for axle in (FRONT, REAR):
-        for r in (0.405, 0.43, 0.45, 0.47, 0.50):
+        for r in (0.405, 0.43, 0.45, 0.47, 0.50)[:: 1 if Detail.scale == 1 else 2]:
             ring = np.stack([axle + r * np.cos(angles), AXLE_HEIGHT + r * np.sin(angles)], axis=1)
             result.append(ring[ring[:, 1] < 0.78])
     return np.concatenate(result)
@@ -240,7 +242,7 @@ def seal(meshes, domain, outline, width):
     panel(meshes, 'black', outline=ring, holes=[ring.inset(width)], offset=-0.002, gap=0.0005,
           bevel=0.002, **domain)
     panel(meshes, 'glass', outline=ring.inset(width), offset=-0.004, gap=-0.001, bevel=0,
-          spacing=0.06, **domain)
+          spacing=0.12, **domain)
 
 
 def build_lamps(meshes, body, top, lamps, grille, tail_lamps):
@@ -265,7 +267,7 @@ def build_lamps(meshes, body, top, lamps, grille, tail_lamps):
         bar = rounded([(u - 0.007, -0.376), (u + 0.007, -0.376), (u + 0.007, 0.376), (u - 0.007, 0.376)], 0.05)
         panel(meshes, 'plastic', outline=bar, offset=-0.006, gap=0, bevel=0, depth=0.03, **top)
     badge = rounded([(low + 0.045, -0.05, 0.012), (high - 0.045, -0.05, 0.012), (high - 0.045, 0.05, 0.012), (low + 0.045, 0.05, 0.012)], 0.02)
-    panel(meshes, 'metal', outline=badge, offset=0.002, gap=0, depth=0.03, **top)
+    panel(meshes, 'badge', outline=badge, offset=0.002, gap=0, depth=0.03, **top)
     # Tail lamps: indicator above, brake in the middle and reverse below.
     for lamp in tail_lamps:
         ring = Outline(lamp)
@@ -274,24 +276,27 @@ def build_lamps(meshes, body, top, lamps, grille, tail_lamps):
         panel(meshes, 'plastic', outline=ring, offset=-0.004, gap=0.001, **top)
         s = 1 if x0 > 0 else -1
         a, b = (x0 + 0.030, x1 - 0.010) if s > 0 else (x0 + 0.010, x1 - 0.030)
-        for t0, t1, material in ((0.03, 0.30, 'amber'), (0.32, 0.76, 'red'), (0.78, 0.97, 'lens')):
+        for t0, t1, material in ((0.03, 0.30, 'amber'), (0.32, 0.76, 'red'), (0.78, 0.97, 'reverse')):
             v0, v1 = u0 + t0 * (u1 - u0), u0 + t1 * (u1 - u0)
             part = rounded([(v0, a, 0.008), (v1, a, 0.008), (v1, b, 0.008), (v0, b, 0.008)], 0.02)
             panel(meshes, material, outline=part, offset=0.003, gap=0, bevel=0.004, depth=0.012, **top)
 
 
 def bowl(meshes, body, place, radius):
+    fine = Detail.scale == 1
     """Reflector of a head lamp, facing forwards."""
     middle = body.top(place[None], -0.012)[0]
-    angles = np.linspace(0, 2 * np.pi, 25)[:-1]
+    angles = np.linspace(0, 2 * np.pi, 21 if fine else 11)[:-1]
     rows = [(radius + 0.006, 0.0), (radius, 0.002), (radius * 0.97, -0.006), (radius * 0.7, -0.024), (radius * 0.3, -0.034), (0.0, -0.036)]
     revolve(meshes['metal'], middle, np.array([0, 1.0, 0]), rows, angles)
+    if not fine:
+        return
     bulb = [(0.012, -0.034), (0.012, -0.012), (0.008, -0.007), (0, -0.006)]
     revolve(meshes['lens'], middle, np.array([0, 1.0, 0]), bulb, angles[::2])
 
 
 def revolve(mesh, center, axis, rows, angles, inward=False):
-    """Surface of revolution. rows are (radius, distance along the axis)."""
+    """Surface of revolution. rows are (radius, distance along the axis), seen from the left of their path."""
     axis = unit(np.asarray(axis, float))
     first = unit(np.cross(axis, [0, 0, 1.0]) if abs(axis[2]) < 0.9 else np.array([1.0, 0, 0]))
     second = np.cross(axis, first)
@@ -300,7 +305,7 @@ def revolve(mesh, center, axis, rows, angles, inward=False):
     n = len(angles)
     ring = np.cos(angles)[:, None] * first + np.sin(angles)[:, None] * second
     for (r0, d0), (r1, d1) in zip(rows[:-1], rows[1:]):
-        slope = unit(np.array([d0 - d1, r1 - r0]) * (1 if not inward else -1))
+        slope = unit(np.array([d1 - d0, r0 - r1]) * (1 if not inward else -1))
         points = np.concatenate([center + ring * r0 + axis * d0, center + ring * r1 + axis * d1])
         normals = np.tile(ring * slope[0] + axis * slope[1], (2, 1))
         i = np.arange(n)
@@ -428,7 +433,7 @@ def build_trim(meshes, body, info):
         else:
             # Number plate with the name of the car instead of a real number.
             plate = rounded([(m(0.345), -0.155, 0.006), (m(0.44), -0.155, 0.006), (m(0.44), 0.155, 0.006), (m(0.345), 0.155, 0.006)], 0.04)
-            panel(meshes, 'metal', lift, body.gradient, plate, offset=-0.03, gap=0, depth=0.012)
+            panel(meshes, 'plate', lift, body.gradient, plate, offset=-0.03, gap=0, depth=0.012)
 
         # Continuation of the bumper on the side, as far as the arch.
         wrap = lambda points, o, b=body, off=offset, e=end: side_offset(b, points, off, o, e)
@@ -482,7 +487,7 @@ def build_trim(meshes, body, info):
 
 def side_offset(body, points, offset, extra, end):
     """The bumper gets thinner from the corner of the car to the arch."""
-    fade = smoothstep(1.56, 1.70, np.abs(points[:, 0]))
+    fade = smoothstep(1.52, 1.655, np.abs(points[:, 0]))
     thin = body.side(points, 0.016 + extra)
     full = body.side(points, offset + extra)
     return thin + (full - thin) * fade[:, None]
@@ -527,16 +532,16 @@ def floor(meshes):
 def mirror(meshes, body, sign):
     """Door mirror: a rounded shell on a short foot."""
     center = np.array([sign * 0.885, 0.462, 0.985])
-    count, rings = 20, 6
+    count, rings = (20, 6) if Detail.scale == 1 else (10, 3)
     t = np.linspace(0, 2 * np.pi, count + 1)[:-1]
     square = lambda c: np.sign(c) * np.abs(c) ** 0.55
     cx, cz = square(np.cos(t)) * 0.088, square(np.sin(t)) * 0.056
     points, normals = [], []
     for k in range(rings):
         a = k / (rings - 1) * np.pi / 2
-        scale, depth = max(math.cos(a), 0.02) ** 0.6, 0.085 * math.sin(a)
+        scale, depth = abs(math.cos(a)) ** 0.6 if k < rings - 1 else 0.0, 0.085 * math.sin(a)
         points.append(np.stack([cx * scale, np.full(count, depth), cz * scale], axis=1))
-        n = np.stack([np.cos(t) * math.cos(a) / 0.088, np.full(count, math.sin(a) / 0.075), np.sin(t) * math.cos(a) / 0.056], axis=1)
+        n = np.stack([np.cos(t) * math.cos(a) / 0.088, np.full(count, math.sin(a) / 0.075 + 1e-6), np.sin(t) * math.cos(a) / 0.056], axis=1)
         normals.append(unit(n))
     faces = []
     for k in range(rings - 1):
@@ -564,8 +569,9 @@ def mudflaps(meshes, sign):
 
 
 def details(meshes, body, mark):
+    light = Detail.scale > 1
     # Wipers.
-    for x0, x1 in ((0.42, -0.10), (-0.10, -0.60)):
+    for x0, x1 in () if light else ((0.42, -0.10), (-0.10, -0.60)):
         blade = np.stack([np.full(12, mark(0.735, 0.957)), np.linspace(x0, x1, 12)], axis=1)
         blade[:, 0] += np.linspace(0.0, 0.05, 12)
         tube(meshes['black'], body.top(blade, 0.008), 0.006, 6)
@@ -580,6 +586,8 @@ def details(meshes, body, mark):
     front_l = float(body.top(np.array([[vent_u0, 0.0]]), 0.03)[0, 1])
     flat = lambda points, o: np.stack([points[:, 0], np.full(len(points), front_l + 0.002 + o), points[:, 1]], axis=1)
     panel(meshes, 'black', flat, lambda p: np.tile([0, 1.0, 0], (len(p), 1)), mouth, gap=0, bevel=0.001, depth=0.003)
+    if light:
+        return
     # Aerial.
     foot = body.top(np.array([[mark(-1.20, 1.375), 0.0]]), 0.0)[0]
     tube(meshes['black'], [foot, foot + [0, -0.02, 0.03]], 0.012, 8)
@@ -593,7 +601,7 @@ def details(meshes, body, mark):
     for l, s in ((1.835, 1), (-1.825, -1)):
         t = np.linspace(0, 2 * np.pi, 18)
         loop = np.stack([np.full(18, s * 0.30), l + 0.03 * np.cos(t), 0.29 + 0.03 * np.sin(t)], axis=1)
-        tube(meshes['red'], loop, 0.007, 6)
+        tube(meshes['caliper'], loop, 0.007, 6)
     # Guard under the engine.
     guard = np.array([(1.76, 0.262), (1.66, 0.198), (1.30, 0.178), (0.78, 0.186)])
     w = 0.40
@@ -610,12 +618,14 @@ def build_wheel(meshes):
     """Wheel centred on the origin, with the outer face towards +x."""
     axis = np.array([1.0, 0, 0])
     origin = np.zeros(3)
-    angles = np.linspace(0, 2 * np.pi, 37)[:-1]
+    light = Detail.scale > 1
+    angles = np.linspace(0, 2 * np.pi, 21 if light else 33)[:-1]
     rim_radius = 0.193
+    tread = 0.304 if light else 0.292
     # Carcass, with the tread blocks standing on it.
-    tyre = [(rim_radius, -0.078), (0.205, -0.090), (0.245, -0.093), (0.278, -0.086), (0.292, -0.072), (0.292, 0.072), (0.278, 0.086), (0.245, 0.093), (0.205, 0.090), (rim_radius, 0.078)]
+    tyre = [(rim_radius, -0.078), (0.205, -0.090), (0.245, -0.093), (0.278, -0.086), (tread, -0.072), (tread, 0.072), (0.278, 0.086), (0.245, 0.093), (0.205, 0.090), (rim_radius, 0.078)]
     revolve(meshes['rubber'], origin, axis, tyre, angles)
-    pitches = 30
+    pitches = 0 if light else 26
     for k in range(pitches):
         for row, (x, width, shift, skew) in enumerate(((-0.066, 0.034, 0.0, 0.0), (-0.022, 0.036, 0.5, 0.35), (0.022, 0.036, 0.0, -0.35), (0.066, 0.034, 0.5, 0.0))):
             a = (k + shift) * 2 * np.pi / pitches
@@ -655,7 +665,9 @@ def build_wheel(meshes):
         radii = [0.012, 0.014, 0.2, 0.014, 0.012]
         placed = window @ turn
         holes.append(rounded([(*p, r) for p, r in zip(placed, radii)], 0.04))
-    panel(meshes, 'rim', lift, normal, circle(0.184, 32), holes=holes, gap=0, bevel=0.003, depth=0.016, spacing=0.045)
+    panel(meshes, 'rim', lift, normal, circle(0.184, 20 if light else 28), holes=holes, gap=0, bevel=0.003, depth=0.016, spacing=0.045)
+    if light:
+        return
     # Hub cap and nuts.
     revolve(meshes['plastic'], origin, axis, [(0.031, 0.05), (0.031, 0.068), (0.026, 0.073), (0, 0.075)], angles[::3])
     for k in range(4):
@@ -664,25 +676,65 @@ def build_wheel(meshes):
         revolve(meshes['metal'], place, axis, [(0.0105, 0.058), (0.0105, 0.077), (0.008, 0.080), (0, 0.080)], np.linspace(0, 2 * np.pi, 7)[:-1])
 
 
-def build_running_gear(meshes):
-    """Brakes, struts and arms, left side, around the centre of each wheel."""
-    angles = np.linspace(0, 2 * np.pi, 41)[:-1]
-    for axle in (FRONT, REAR):
-        hub = np.array([TRACK / 2, axle, AXLE_HEIGHT])
-        radius = 0.128 if axle == FRONT else 0.115
-        for s in (1, -1):
-            revolve(meshes['metal'], hub + [-0.004, 0, 0], np.array([s, 0, 0.0]), [(radius, 0.0), (radius, 0.009), (0.06, 0.009), (0.058, 0.03 if s > 0 else 0.009), (0, 0.03 if s > 0 else 0.009)], angles)
-        box(meshes['red'], hub + [-0.004, -0.095 if axle == FRONT else 0.09, 0.045], [0.056, 0.055, 0.105], bevel=0.008)
-        # Strut with its spring.
-        low, high = hub + [-0.13, 0, 0.0], hub + [-0.19, 0, 0.40]
-        tube(meshes['black'], [low, high], 0.022, 10)
-        t = np.linspace(0, 1, 50)
+def build_far_wheel(meshes):
+    """Wheel for a car that is only a few pixels high."""
+    angles = np.linspace(0, 2 * np.pi, 13)[:-1]
+    axis, origin = np.array([1.0, 0, 0]), np.zeros(3)
+    revolve(meshes['rubber'], origin, axis, [(0, -0.09), (0.25, -0.09), (0.305, -0.06), (0.305, 0.06), (0.25, 0.09), (0.19, 0.09)], angles)
+    revolve(meshes['rim'], origin, axis, [(0.19, 0.09), (0, 0.055)], angles)
+
+
+def build_hub(meshes, front):
+    """Disc and caliper around the centre of a left wheel. They steer, but do not spin."""
+    angles = np.linspace(0, 2 * np.pi, 33)[:-1]
+    radius = 0.128 if front else 0.115
+    for s in (1, -1):
+        rows = [(radius, 0.0), (radius, 0.009), (0.06, 0.009), (0.058, 0.03 if s > 0 else 0.009), (0, 0.03 if s > 0 else 0.009)]
+        revolve(meshes['metal'], np.array([-0.004, 0, 0]), np.array([s, 0, 0.0]), rows, angles)
+    box(meshes['caliper'], [-0.004, -0.095 if front else 0.09, 0.045], [0.056, 0.055, 0.105], bevel=0.008)
+
+
+# Links between the hub and the chassis: attachment to each, for a left wheel at rest.
+LINKS = {
+    'spring': ((-0.13, 0.0, 0.0), (-0.19, 0.0, 0.40)),
+    'arm': ((-0.09, 0.0, -0.10), (-0.42, 0.0, -0.06)),
+    'shaft': ((-0.05, 0.0, 0.0), (-0.55, 0.0, 0.0)),
+}
+
+
+def build_link(meshes, name):
+    """Part of the suspension, from its chassis end at the origin to the hub at z = -length."""
+    hub, chassis = (np.array(p) for p in LINKS[name])
+    length = float(np.linalg.norm(hub - chassis))
+    end = np.array([0, 0, -length])
+    if name == 'spring':
+        tube(meshes['black'], [[0, 0, 0], end], 0.022, 8)
+        t = np.linspace(0, 1, 44)
         turn = t * 2 * np.pi * 6
-        middle = low[None] + (high - low)[None] * (0.35 + 0.6 * t)[:, None]
-        coil = middle + 0.052 * np.stack([np.cos(turn), np.sin(turn), np.zeros(50)], axis=1)
-        tube(meshes['red'], coil, 0.0065, 4)
-        # Lower arm and drive shaft.
+        coil = np.stack([0.052 * np.cos(turn), 0.052 * np.sin(turn), -length * (0.05 + 0.6 * t)], axis=1)
+        tube(meshes['caliper'], coil, 0.0065, 4)
+    elif name == 'arm':
         for shift in (0.14, -0.14):
-            tube(meshes['black'], [hub + [-0.09, 0, -0.10], hub + [-0.42, shift, -0.06]], 0.016, 8)
-        if axle == FRONT:
-            tube(meshes['metal'], [hub + [-0.05, 0, 0], hub + [-0.55, -0.03, 0.0]], 0.014, 8)
+            tube(meshes['black'], [[0, shift, 0], end], 0.016, 6)
+    else:
+        tube(meshes['metal'], [[0, 0, 0], end], 0.014, 6)
+
+
+PARTS = ('center', 'left', 'trim', 'wheel')
+MOVING = ('hub_front', 'hub_rear', *LINKS)
+
+
+def build(level):
+    """Meshes of the car by part. Level 0 is complete; level 1 is for the distance."""
+    Detail.scale = 1.0 if level == 0 else 3.0
+    names = (*PARTS, *MOVING) if level == 0 else PARTS
+    parts = {name: {m: Mesh() for m in MATERIALS} for name in names}
+    body, info = build_body_parts(parts['center'], parts['left'])
+    build_trim(parts['trim'], body, info)
+    build_wheel(parts['wheel'])
+    if level == 0:
+        build_hub(parts['hub_front'], True)
+        build_hub(parts['hub_rear'], False)
+        for name in LINKS:
+            build_link(parts[name], name)
+    return body, parts
