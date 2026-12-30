@@ -60,6 +60,7 @@ tipos, compilação e abertura no navegador.
 | Documento | Conteúdo |
 |---|---|
 | [RX-01](docs/RX-01.md) | Ficha, arquivos e orçamento do RX-01 |
+| [Auditoria](docs/AUDIT.md) | Situação dos sistemas e plano dos próximos módulos |
 | [GDD](docs/GDD.md) | Concepção do jogo |
 | [Decisões](docs/DECISIONS.md) | O que foi aprovado e quando |
 | [Arquitetura](docs/ARCHITECTURE.md) | Módulos e regras do código |
