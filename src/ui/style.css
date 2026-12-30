@@ -1502,3 +1502,41 @@ body[data-home="true"] #menu {
     font-size: 1.25rem;
   }
 }
+
+/* Name of the player, in the profile. */
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.name input {
+  flex: 1;
+  min-width: 10rem;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--metal-dark);
+  border-radius: 0.375rem;
+  background: var(--black-soft);
+  color: var(--white);
+  font: inherit;
+}
+
+/* In the garage the choices come right after the cars, before the sheet of the one on show. */
+.beside .body:has(> .cars) {
+  display: flex;
+  flex-direction: column;
+}
+
+.beside .body:has(> .cars) > * {
+  order: 3;
+}
+
+.beside .body > .cars {
+  order: 1;
+}
+
+.beside .body:has(> .cars) > .options {
+  order: 2;
+}

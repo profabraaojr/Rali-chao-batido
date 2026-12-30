@@ -129,3 +129,5 @@ Mudanças futuras devem citar o número da decisão, o motivo e as consequência
 77. Identidade visual da logo oficial aprovada (fase 2). A logo tem licença própria.
 78. Autorizadas mudanças na física recomendadas pela missão, o que encerra a restrição das técnicas.
 79. Olaria com curvas mais abertas e bermas mais altas, a pedido do responsável; substitui o traçado da decisão 54.
+80. Sem exportação nem importação do perfil em arquivo, a pedido do responsável. O progresso fica só no navegador.
+81. O perfil guarda o nome do piloto. A cor do carro é escolhida na garagem, ao editar o veículo.

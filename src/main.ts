@@ -4,7 +4,6 @@ import type { Activity } from './app/activity';
 import { CARS, type CatalogCar, findCar } from './app/car-catalog';
 import { loadDraft } from './app/draft';
 import { Garage } from './app/garage';
-import { chooseProfileFile, downloadProfile } from './app/profile-file';
 import { ProvingGround } from './app/proving-ground';
 import { type RaceResult, StageRace } from './app/stage-race';
 import { CarAssets } from './assets/car-assets';
@@ -27,7 +26,7 @@ import { controlsHelp } from './ui/help';
 import { type IconName, icon } from './ui/icons';
 import { Menu, type MenuOption } from './ui/menu';
 import { paintContent } from './ui/paint-panel';
-import { profileContent, profileWarning } from './ui/profile-panel';
+import { nameField, profileContent, profileWarning } from './ui/profile-panel';
 import { resultContent } from './ui/result';
 import { selectText } from './ui/text';
 import { TouchControls } from './ui/touch-controls';
@@ -186,6 +185,9 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
       'Chão Batido',
       [
         ...profileWarning(profile.status, text),
+        ...(profile.current.name
+          ? [note('person', `${text.menu.driver}: ${profile.current.name}`)]
+          : []),
         note('flag', text.menu.subtitle),
         note('clock', `${words.time}: ${words[time]}. ${words.weather}: ${words[weather]}.`),
       ],
@@ -370,46 +372,31 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
     menu.show(text.menu.controls, [help], [{ label: text.menu.back, action: showPause }]);
   }
 
-  const listResults = (data = profile.current) =>
+  const listResults = () =>
     profileContent(
-      data,
+      profile.current,
       profile.status,
       (id) => CARS.find((car) => car.id === id)?.spec.name ?? id,
       text,
       locale,
     );
 
-  function showProfile(note?: string): void {
+  function showProfile(): void {
     back = showStart;
     const words = text.profile;
+    const field = nameField(profile.current, text, (name) =>
+      profile.update((data) => {
+        if (name) data.name = name;
+        else delete data.name;
+      }),
+    );
     menu.show(
       words.title,
-      [...listResults(), ...(note ? [element('p', note)] : [])],
+      [field, ...listResults()],
       [
         { label: words.back, action: showStart },
-        { label: words.export, action: () => downloadProfile(profile.current) },
-        { label: words.import, action: importProfile },
         { label: words.erase, action: confirmErase },
       ],
-    );
-  }
-
-  function importProfile(): void {
-    const words = text.profile;
-    chooseProfileFile().then(
-      (chosenProfile) =>
-        menu.show(
-          words.title,
-          [element('p', words.confirmImport), ...listResults(chosenProfile)],
-          [
-            { label: words.cancel, action: () => showProfile() },
-            {
-              label: words.replace,
-              action: () => changeProfile(() => profile.replace(chosenProfile)),
-            },
-          ],
-        ),
-      () => showProfile(words.badFile),
     );
   }
 

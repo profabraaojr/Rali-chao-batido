@@ -50,11 +50,6 @@ export class ProfileStore implements ProfileKeeper {
     this.#save(profile);
   }
 
-  /** Takes the place of the whole profile. The previous one becomes the backup. */
-  replace(profile: Profile): void {
-    this.#save(structuredClone(profile));
-  }
-
   erase(): void {
     this.#current = createProfile();
     try {

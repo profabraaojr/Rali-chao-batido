@@ -31,6 +31,8 @@ export interface StageRecord extends StageKey {
 export interface Profile {
   version: typeof PROFILE_VERSION;
   car: string | null;
+  /** How the player likes to be called. Missing while nothing was written. */
+  name?: string;
   stages: StageRecord[];
   /** What is installed in each car, by its name. Missing while nothing was ever installed. */
   preparations?: Record<string, Preparation>;
@@ -42,6 +44,12 @@ export interface Profile {
 export const PROFILE_VERSION = 1;
 /** Goes up when a change makes old times unfair to compare with new ones. */
 export const PHYSICS = 3;
+
+/** Longest name that still fits the screens. */
+export const NAME_LENGTH = 20;
+
+/** A name as it is kept: without spaces around it, and short. */
+export const cleanName = (name: string): string => name.trim().slice(0, NAME_LENGTH);
 
 export const createProfile = (): Profile => ({
   version: PROFILE_VERSION,
@@ -71,9 +79,11 @@ export function parseProfile(data: unknown): Profile {
   });
   const preparations = parsePreparations((data as Record<string, unknown>).preparations);
   const { paints } = data as Record<string, unknown>;
+  const { name } = data as Record<string, unknown>;
   return {
     version,
     car,
+    ...(typeof name === 'string' && cleanName(name) ? { name: cleanName(name) } : {}),
     stages: parsed,
     ...(preparations ? { preparations } : {}),
     ...(typeof paints === 'object' && paints !== null

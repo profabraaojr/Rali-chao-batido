@@ -32,7 +32,7 @@ comandos → simulação (120 Hz) → estado → imagem, som e interface (a cada
 | `src/game/profile.ts` | Formato e conferência do perfil do jogador |
 | `src/game/stage-log.ts` | Corridas concluídas e melhor tempo de um carro em um percurso |
 | `src/storage/profile-store.ts` | Gravação do perfil no navegador, com cópia de segurança |
-| `src/app/profile-file.ts`, `src/ui/profile-panel.ts` | Exportação, importação e tela do perfil |
+| `src/ui/profile-panel.ts` | Tela do perfil |
 | `src/vehicle/spec.ts` | Formato e validação dos dados do veículo |
 | `src/vehicle/tire.ts` | Força do pneu |
 | `src/vehicle/drivetrain.ts` | Motor, embreagem, câmbio e diferencial |

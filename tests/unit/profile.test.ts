@@ -132,10 +132,19 @@ describe('ProfileStore', () => {
     expect(new ProfileStore(slots).current.stages).toHaveLength(2);
   });
 
-  it('replaces and erases the profile', () => {
+  it('keeps a short name without spaces around it', () => {
+    const named = { ...createProfile(), name: `  ${'a'.repeat(30)}  ` };
+    expect(parseProfile(named).name).toBe('a'.repeat(20));
+    expect(parseProfile({ ...createProfile(), name: '   ' })).not.toHaveProperty('name');
+    expect(parseProfile({ ...createProfile(), name: 7 })).not.toHaveProperty('name');
+  });
+
+  it('keeps a backup and erases the profile', () => {
     const slots = createSlots({ [MAIN]: withCar('tiziu') });
     const store = new ProfileStore(slots);
-    store.replace({ ...createProfile(), car: 'rx-01' });
+    store.update((data) => {
+      data.car = 'rx-01';
+    });
     expect(new ProfileStore(slots).current.car).toBe('rx-01');
     expect(slots.getItem(BACKUP)).toBe(withCar('tiziu'));
     store.erase();
