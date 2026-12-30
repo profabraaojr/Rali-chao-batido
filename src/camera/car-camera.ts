@@ -1,18 +1,31 @@
 import * as THREE from 'three';
 import type { VehicleState } from '../vehicle/vehicle';
 
-export type CameraMode = 'chase' | 'hood';
+/** In the order in which the camera button shows them. */
+const MODES = ['chase', 'far', 'hood', 'bumper', 'cockpit'] as const;
+export type CameraMode = (typeof MODES)[number];
 
-const DISTANCE = 5.6;
-const HEIGHT = 2;
+/** Distance behind the car and height of the two cameras that follow it. */
+const FOLLOWING = {
+  chase: { distance: 5.6, height: 2 },
+  far: { distance: 8.2, height: 2.9 },
+};
+/** Places of the cameras fixed to the car, in chassis coordinates. */
+const FIXED = {
+  hood: new THREE.Vector3(0, 1.22, 0.55),
+  bumper: new THREE.Vector3(0, 0.6, 1.95),
+  cockpit: new THREE.Vector3(0.36, 1.1, -0.24),
+};
+/** The driver looks slightly down, so that the dials are in sight. */
+const COCKPIT_PITCH = -0.09;
 const LOOK_HEIGHT = 0.9;
 const MIN_CLEARANCE = 0.8;
 /** Speed, in m/s, above which the camera follows the direction of travel. */
 const TRAVEL_SPEED = 4;
 
-/** Close chase camera (default) and hood camera. */
+/** Two chase cameras (the close one is the default), hood, bumper and cockpit. */
 export class CarCamera {
-  readonly camera = new THREE.PerspectiveCamera(60, 1, 0.1, 1500);
+  readonly camera = new THREE.PerspectiveCamera(60, 1, 0.08, 1500);
   mode: CameraMode = 'chase';
   #heading: number | null = null;
   #height = 0;
@@ -20,7 +33,8 @@ export class CarCamera {
   readonly #forward = new THREE.Vector3();
 
   next(): void {
-    this.mode = this.mode === 'chase' ? 'hood' : 'chase';
+    this.mode = MODES[(MODES.indexOf(this.mode) + 1) % MODES.length] ?? 'chase';
+    this.cut();
   }
 
   /** Forgets the previous position, for when the car is moved. */
@@ -38,11 +52,12 @@ export class CarCamera {
     this.#rotation.set(rotation.x, rotation.y, rotation.z, rotation.w);
     this.#forward.set(0, 0, 1).applyQuaternion(this.#rotation);
 
-    if (this.mode === 'hood') {
-      this.camera.position.set(0, 1.22, 0.55).applyQuaternion(this.#rotation).add(position);
+    if (this.mode !== 'chase' && this.mode !== 'far') {
+      this.camera.position.copy(FIXED[this.mode]).applyQuaternion(this.#rotation).add(position);
       this.camera.quaternion.copy(this.#rotation).multiply(HALF_TURN);
+      if (this.mode === 'cockpit') this.camera.rotateX(COCKPIT_PITCH);
     } else {
-      this.#chase(position, velocity, forwardSpeed, elapsedSeconds);
+      this.#follow(FOLLOWING[this.mode], position, velocity, forwardSpeed, elapsedSeconds);
       const eye = this.camera.position;
       eye.y = Math.max(eye.y, groundAt(eye.x, eye.z) + MIN_CLEARANCE);
       this.camera.lookAt(position.x, this.#height + LOOK_HEIGHT, position.z);
@@ -56,7 +71,8 @@ export class CarCamera {
     }
   }
 
-  #chase(
+  #follow(
+    { distance, height }: { distance: number; height: number },
     position: VehicleState['position'],
     velocity: VehicleState['velocity'],
     forwardSpeed: number,
@@ -77,9 +93,9 @@ export class CarCamera {
     this.#height += (position.y - this.#height) * (1 - Math.exp(-10 * elapsedSeconds));
 
     this.camera.position.set(
-      position.x - Math.sin(this.#heading) * DISTANCE,
-      this.#height + HEIGHT,
-      position.z - Math.cos(this.#heading) * DISTANCE,
+      position.x - Math.sin(this.#heading) * distance,
+      this.#height + height,
+      position.z - Math.cos(this.#heading) * distance,
     );
   }
 }

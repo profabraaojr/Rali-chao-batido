@@ -8,10 +8,18 @@ const LEVELS = [0, 1, 2];
 const GEAR = ['hub_front', 'hub_rear', 'spring', 'arm', 'shaft'] as const;
 export type GearPart = (typeof GEAR)[number];
 
+/** Parts of the cabin that turn. */
+const TURNING = ['steering', 'needle_rpm', 'needle_speed'] as const;
+
+/** Detailed cabin, for the camera at the eyes of the driver. */
+export type CabinModel = Record<'cabin' | (typeof TURNING)[number], THREE.Object3D>;
+
 /** Parts of a car as made by tools/blender/export.py. Shared by every car on the screen. */
 export interface CarModel {
   /** From the most to the least detailed. */
   readonly bodies: THREE.Object3D[];
+  /** Simple inside, seen through the windows. */
+  readonly interior: THREE.Object3D;
   /** Left wheel centred on the origin, with the same levels. */
   readonly wheels: THREE.Object3D[];
   /** For a left wheel. The links go from the chassis, at the origin, down to the hub. */
@@ -19,6 +27,34 @@ export interface CarModel {
 }
 
 export async function loadCarModel(url: string): Promise<CarModel> {
+  const part = await loadParts(url, REFLECTION_STRENGTH);
+  return {
+    bodies: LEVELS.map((level) => part(`body_${level}`)),
+    interior: part('interior'),
+    wheels: LEVELS.map((level) => part(`wheel_${level}`)),
+    gear: collect(GEAR, part),
+  };
+}
+
+export async function loadCabinModel(url: string): Promise<CabinModel> {
+  return collect(['cabin', ...TURNING], await loadParts(url, CABIN_REFLECTION_STRENGTH));
+}
+
+function collect<Name extends string>(
+  names: readonly Name[],
+  part: (name: string) => THREE.Object3D,
+): Record<Name, THREE.Object3D> {
+  return Object.fromEntries(names.map((name) => [name, part(name)])) as Record<
+    Name,
+    THREE.Object3D
+  >;
+}
+
+/** Reads a file, prepares its materials and returns a function that finds its parts. */
+async function loadParts(
+  url: string,
+  reflectionStrength: number,
+): Promise<(name: string) => THREE.Object3D> {
   const { scene } = await new GLTFLoader().loadAsync(url);
   const part = (name: string): THREE.Object3D => {
     const found = scene.getObjectByName(name);
@@ -33,19 +69,17 @@ export async function loadCarModel(url: string): Promise<CarModel> {
     const { material } = object;
     if (!(material instanceof THREE.MeshStandardMaterial)) return;
     material.envMap = reflections;
-    material.envMapIntensity = REFLECTION_STRENGTH;
+    material.envMapIntensity = reflectionStrength;
     if (material.map) material.map.anisotropy = 4;
     if (material.transparent) object.castShadow = false;
   });
 
-  return {
-    bodies: LEVELS.map((level) => part(`body_${level}`)),
-    wheels: LEVELS.map((level) => part(`wheel_${level}`)),
-    gear: Object.fromEntries(GEAR.map((name) => [name, part(name)])) as CarModel['gear'],
-  };
+  return part;
 }
 
 const REFLECTION_STRENGTH = 0.6;
+/** Little of the sky reaches the inside of the car. */
+const CABIN_REFLECTION_STRENGTH = 0.25;
 const SKY = new THREE.Color(0x5b8cc4);
 const HORIZON = new THREE.Color(0xd5e2e8);
 const GROUND = new THREE.Color(0x7a3b20);

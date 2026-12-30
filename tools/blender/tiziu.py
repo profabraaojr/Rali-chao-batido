@@ -4,6 +4,7 @@ import math
 
 import numpy as np
 
+import sticker
 from surface import Body, Detail, Mesh, Outline, panel, resample, rounded, smoothstep, unit
 
 FRONT, REAR = 1.22, -1.22  # axles
@@ -11,8 +12,10 @@ WHEEL_RADIUS = 0.305
 ARCH = 0.372
 AXLE_HEIGHT = WHEEL_RADIUS
 TRACK = 1.44
+STICKER_SCALE = 0.00047  # metres for each pixel of the picture
 
-MATERIALS = ('paint', 'plate', 'badge', 'black', 'plastic', 'glass', 'lens', 'reverse', 'red', 'amber', 'metal', 'rubber', 'rim', 'caliper')
+MATERIALS = ('paint', 'plate', 'badge', 'black', 'plastic', 'glass', 'lens', 'reverse', 'red', 'amber', 'metal', 'rubber', 'rim', 'caliper',
+             'cloth', 'lining', 'carpet', 'cage', 'belt', 'dial_rpm', 'dial_speed', 'name', 'sticker')
 
 
 def side_profile():
@@ -76,6 +79,32 @@ def sweep(l, z):
     return front + screen + rear
 
 
+def window_outlines(body):
+    """Edges of windscreen and rear window (in u, x), door window and quarter window (in l, z)."""
+    mark = body.mark
+
+    def edge(u):
+        return float(body.seam(np.array([u]))[0][0])
+
+    glass_u0, glass_u1 = mark(0.755, 0.944), mark(0.165, 1.327)
+    e0, e1 = edge(glass_u0) - 0.035, edge(glass_u1) - 0.035
+    windscreen = rounded(
+        [(glass_u0, -e0, 0.05), (glass_u1, -e1, 0.06), (glass_u1, e1, 0.06), (glass_u0, e0, 0.05)]
+    )
+    rear0, rear1 = mark(-1.505, 1.235), mark(-1.70, 0.965)
+    r0, r1 = edge(rear0) - 0.10, edge(rear1) - 0.10
+    rear_glass = rounded(
+        [(rear0, -r0, 0.05), (rear1, -r1, 0.05), (rear1, r1, 0.05), (rear0, r0, 0.05)]
+    )
+    window = rounded(
+        [(0.40, 0.915, 0.02), (0.035, 1.205, 0.06), (-0.27, 1.262, 0.4), (-0.525, 1.266, 0.03), (-0.572, 0.905, 0.03)]
+    )
+    quarter = rounded(
+        [(-0.70, 0.912, 0.03), (-0.655, 1.262, 0.03), (-1.10, 1.248, 0.07), (-1.325, 0.945, 0.05), (-1.30, 0.918, 0.03)]
+    )
+    return windscreen, rear_glass, window, quarter
+
+
 def build_body_parts(meshes, left_side):
     """Central skin into one set of meshes; wing, door and frame of the left side into another."""
     body = Body(side_profile(), half_width, corner_radius, crown, sweep)
@@ -106,11 +135,7 @@ def build_body_parts(meshes, left_side):
     bonnet_low, bonnet_high = mark(1.755, 0.742), mark(0.86, 0.907)
     bonnet = mirrored(along(bonnet_low, bonnet_high, 0.028))
 
-    glass_u0, glass_u1 = mark(0.755, 0.944), mark(0.165, 1.327)
-    e0, e1 = edge(glass_u0) - 0.035, edge(glass_u1) - 0.035
-    windscreen = rounded(
-        [(glass_u0, -e0, 0.05), (glass_u1, -e1, 0.06), (glass_u1, e1, 0.06), (glass_u0, e0, 0.05)]
-    )
+    windscreen, rear_glass, window, quarter = window_outlines(body)
     lamp0, lamp1 = mark(1.80, 0.535), mark(1.775, 0.69)
     lamps = [
         rounded([(lamp0, s * 0.415, 0.015), (lamp1, s * 0.415, 0.015), (lamp1, s * 0.665, 0.03),
@@ -130,11 +155,6 @@ def build_body_parts(meshes, left_side):
         closed=False,
     )
     lid = np.concatenate([lid_left, (lid_left[::-1] * [1, -1])[1:-1]])
-    rear0, rear1 = mark(-1.505, 1.235), mark(-1.70, 0.965)
-    r0, r1 = edge(rear0) - 0.10, edge(rear1) - 0.10
-    rear_glass = rounded(
-        [(rear0, -r0, 0.05), (rear1, -r1, 0.05), (rear1, r1, 0.05), (rear0, r0, 0.05)]
-    )
     tail0, tail1 = mark(-1.765, 0.82), mark(-1.788, 0.565)
     tail_lamps = [
         rounded([(tail0, s * 0.525, 0.012), (tail0, s * 0.70, 0.02), (tail1, s * 0.70, 0.02),
@@ -156,6 +176,10 @@ def build_body_parts(meshes, left_side):
     seal(meshes, top, windscreen, 0.016)
     panel(meshes, 'paint', outline=lid, holes=[rear_glass], **lids, **top)
     seal(meshes, top, rear_glass, 0.014)
+    # The sticker keeps the proportions of the picture.
+    middle = (rear_glass[:, 0].min() + rear_glass[:, 0].max()) / 2
+    panel(meshes, 'sticker', outline=sticker.outline(middle, STICKER_SCALE), offset=-0.0025, gap=0, bevel=0, depth=0.0005,
+          spacing=0.12, **top)
     build_lamps(meshes, body, top, lamps, grille, tail_lamps)
 
     # ---- Side: wing, door and the frame that goes from the sill to the roof.
@@ -182,14 +206,8 @@ def build_body_parts(meshes, left_side):
         [(cut, 0.315, 0.008), (cut, 0.868, 0.02), (0.56, 0.925, 0.03), (0.055, 1.262, 0.10), (-0.30, 1.312, 0.5),
          (-0.575, 1.316, 0.035), (-0.625, 0.90, 0.05), (-0.63, 0.60, 0.05), (-0.60, 0.315, 0.05)]
     )
-    window = rounded(
-        [(0.40, 0.915, 0.02), (0.035, 1.205, 0.06), (-0.27, 1.262, 0.4), (-0.525, 1.266, 0.03), (-0.572, 0.905, 0.03)]
-    )
     # Fixed corner of the door window, where the mirror stands.
     corner = rounded([(0.505, 0.915, 0.01), (0.425, 0.975, 0.008), (0.425, 0.915, 0.008)], 0.02)
-    quarter = rounded(
-        [(-0.70, 0.912, 0.03), (-0.655, 1.262, 0.03), (-1.10, 1.248, 0.07), (-1.325, 0.945, 0.05), (-1.30, 0.918, 0.03)]
-    )
     frame_seam = seam_side[split:]
     # The frame follows the door from the bottom of the front edge, round the back, to the pillar.
     start = int(np.argmin(np.hypot(door[:, 0] - (cut - 0.05), door[:, 1] - 0.315)))
@@ -722,14 +740,14 @@ def build_link(meshes, name):
         tube(meshes['metal'], [[0, 0, 0], end], 0.014, 6)
 
 
-PARTS = ('center', 'left', 'trim', 'wheel')
+PARTS = ('center', 'left', 'trim', 'inside', 'wheel')
 MOVING = ('hub_front', 'hub_rear', *LINKS)
 
 
 def build(level):
     """Meshes of the car by part. Level 0 is complete; level 1 is for the distance."""
     Detail.scale = 1.0 if level == 0 else 3.0
-    names = (*PARTS, *MOVING) if level == 0 else PARTS
+    names = (*PARTS, *MOVING) if level == 0 else [p for p in PARTS if p != 'inside']
     parts = {name: {m: Mesh() for m in MATERIALS} for name in names}
     body, info = build_body_parts(parts['center'], parts['left'])
     build_trim(parts['trim'], body, info)

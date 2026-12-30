@@ -6,6 +6,9 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as
 
 ### Adicionado
 - Exterior do Tiziu, com três níveis de detalhe, suspensão visível e luzes de freio e de ré.
+- Interior do Tiziu visto pelos vidros e cabine detalhada, com volante, conta-giros e velocímetro em movimento.
+- Câmeras distante, de para-choque e de cabine.
+- Adesivo "Rali Chão Batido" no vidro traseiro.
 - Scripts do Blender que geram o carro (`tools/blender/`).
 
 ### Alterado

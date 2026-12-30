@@ -10,12 +10,13 @@ sys.path.insert(0, str(Path(__file__).parent))
 import export  # noqa: E402
 import tiziu  # noqa: E402
 
-def assemble():
-    """Leaves only the complete car, with four wheels and its suspension in place."""
+def assemble(inside):
+    """Leaves only the complete car, with four wheels, suspension and one of the two interiors."""
+    shown = ('body_0', *(export.CABIN if inside else ['interior']))
     objects = export.scene()
-    print('triangles per level:', export.triangles(objects))
+    print('triangles:', export.triangles(objects))
     for name, o in objects.items():
-        if name != 'body_0':
+        if name not in shown:
             bpy.context.scene.collection.objects.unlink(o)
     for side in (1, -1):
         for axle in (tiziu.FRONT, tiziu.REAR):
@@ -59,12 +60,17 @@ def studio():
 # Lower both for a quick look while modelling.
 QUALITY = ((1600, 900), 32)
 
+# Views that need the detailed cabin.
+INSIDE = ('eyes', 'dials', 'seats', 'passenger')
+
 VIEWS = {  # camera, target, focal length; "side", "front" and "rear" are orthographic
     'front34': ((3.6, -4.6, 1.55), (0.0, -0.1, 0.62), 50), 'rear34': ((-3.7, 4.5, 1.75), (0, 0.15, 0.62), 50),
     'side': ((9, 0, 0.72), (0, 0, 0.72), None), 'front': ((0, -9, 0.72), (0, 0, 0.72), None),
     'rear': ((0, 9, 0.72), (0, 0, 0.72), None), 'top': ((0.001, 0, 9), (0, 0, 0), None),
     'nose': ((1.7, -3.2, 1.0), (0.25, -1.5, 0.55), 60), 'wheel': ((2.6, -2.3, 0.55), (0.75, -1.2, 0.42), 70),
     'tail': ((1.9, 3.0, 1.15), (0.3, 1.5, 0.75), 60),
+    'eyes': ((0.36, 0.24, 1.10), (0.30, -0.7, 0.95), 17), 'dials': ((0.36, 0.12, 1.08), (0.36, -0.42, 0.90), 26),
+    'seats': ((0.0, -0.33, 1.15), (0.0, 0.7, 0.72), 16), 'passenger': ((-0.45, 0.35, 1.18), (0.25, -0.45, 0.75), 17),
     'chase': ((0, 5.2, 2.0), (0, 0, 0.8), 40),
 }
 
@@ -73,6 +79,7 @@ def render(name, folder, size, samples):
     s = bpy.context.scene
     place, target, focal = VIEWS[name]
     camera = bpy.data.cameras.new(name)
+    camera.clip_start = 0.02
     if focal:
         camera.lens = focal
     else:
@@ -92,7 +99,7 @@ def render(name, folder, size, samples):
 
 if __name__ == '__main__':
     folder, views = sys.argv[1], sys.argv[2:] or ['front34']
-    assemble()
+    assemble(any(view in INSIDE for view in views))
     studio()
     for view in views:
         render(view, folder, *QUALITY)

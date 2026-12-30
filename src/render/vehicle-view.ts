@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import type { CarModel, GearPart } from '../assets/car-model';
+import type { CabinModel, CarModel, GearPart } from '../assets/car-model';
 import type { VehicleState, WheelState } from '../vehicle/vehicle';
+import { CabinView } from './cabin-view';
 
 /** Distance, in metres, from which each level of detail is used. */
 const LEVEL_DISTANCES = [0, 22, 70];
@@ -19,12 +20,16 @@ const LINKS: Partial<Record<GearPart, { hub: [number, number]; chassis: [number,
 export class VehicleView {
   readonly group = new THREE.Group();
   readonly #corners: Corner[];
+  readonly #interior: THREE.LOD;
+  #cabin: CabinView | null = null;
+  #inside = false;
   readonly #brake: THREE.MeshStandardMaterial[];
   readonly #reverse: THREE.MeshStandardMaterial[];
 
   constructor(model: CarModel, initial: VehicleState) {
     const body = levels(model.bodies);
-    this.group.add(body);
+    this.#interior = nearOnly(model.interior.clone());
+    this.group.add(body, this.#interior);
     // Each car switches its own lamps.
     this.#brake = ownMaterial(body, 'brake', 0xff0a04);
     this.#reverse = ownMaterial(body, 'reverse', 0xfff2dc);
@@ -33,7 +38,26 @@ export class VehicleView {
     this.update(initial);
   }
 
-  update({ position, rotation, wheels, braking, gear }: VehicleState): void {
+  /** The detailed cabin arrives later, the first time that the player looks from inside. */
+  setCabin(model: CabinModel): void {
+    if (this.#cabin) return;
+    this.#cabin = new CabinView(model);
+    this.group.add(this.#cabin.group);
+    this.setInside(this.#inside);
+  }
+
+  /** Chooses between the detailed cabin and the simple inside. */
+  setInside(inside: boolean): void {
+    this.#inside = inside;
+    const detailed = inside && this.#cabin !== null;
+    if (this.#cabin) this.#cabin.group.visible = detailed;
+    this.#interior.visible = !detailed;
+    // The driver cannot see the wheels of the car.
+    for (const { group } of this.#corners) group.visible = !detailed;
+  }
+
+  update(state: VehicleState): void {
+    const { position, rotation, wheels, braking, gear } = state;
     this.group.position.copy(position);
     this.group.quaternion.set(rotation.x, rotation.y, rotation.z, rotation.w);
     for (const material of this.#brake) material.emissiveIntensity = braking ? 0.5 : 0;
@@ -41,6 +65,7 @@ export class VehicleView {
     wheels.forEach((state, index) => {
       this.#corners[index]?.update(state);
     });
+    if (this.#inside) this.#cabin?.update(state);
   }
 }
 

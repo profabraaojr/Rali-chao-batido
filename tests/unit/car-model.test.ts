@@ -9,11 +9,17 @@ interface Gltf {
   materials: { name: string }[];
 }
 
-const file = readFileSync('content/vehicles/tiziu.glb');
-const gltf: Gltf = JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)).toString());
+function read(path: string): { size: number; gltf: Gltf } {
+  const file = readFileSync(path);
+  const json = file.subarray(20, 20 + file.readUInt32LE(12)).toString();
+  return { size: file.length, gltf: JSON.parse(json) };
+}
+
+const car = read('content/vehicles/tiziu.glb');
+const cabin = read('content/vehicles/tiziu-cabin.glb');
 
 /** Triangles and limits of one part. */
-function part(name: string) {
+function part(name: string, { gltf } = car) {
   const mesh = gltf.meshes[gltf.nodes.find((node) => node.name === name)?.mesh ?? -1];
   if (!mesh) throw new Error(`no part named ${name}`);
   const places = mesh.primitives.map((p) => gltf.accessors[p.attributes.POSITION]);
@@ -31,15 +37,24 @@ describe('model of the Tiziu', () => {
     const gear =
       2 * (part('hub_front').triangles + part('hub_rear').triangles + part('shaft').triangles) +
       4 * (part('spring').triangles + part('arm').triangles);
-    expect(part('body_0').triangles + wheel(0) + gear).toBeLessThan(60_000);
+    expect(part('body_0').triangles + part('interior').triangles + wheel(0) + gear).toBeLessThan(
+      60_000,
+    );
     expect(part('body_1').triangles + wheel(1)).toBeLessThan(15_000);
     expect(part('body_2').triangles + wheel(2)).toBeLessThan(4_000);
-    expect(file.length).toBeLessThan(3e6);
+    expect(car.size).toBeLessThan(3e6);
   });
 
-  it('uses four main materials and the two lamps that light up', () => {
-    const names = gltf.materials.map((material) => material.name).sort();
-    expect(names).toEqual(['brake', 'glass', 'lens', 'paint', 'reverse', 'trim']);
+  it('has a light cabin with the parts that turn', () => {
+    const names = ['cabin', 'steering', 'needle_rpm', 'needle_speed'];
+    const triangles = names.reduce((sum, name) => sum + part(name, cabin).triangles, 0);
+    expect(triangles).toBeLessThan(15_000);
+    expect(cabin.size).toBeLessThan(1e6);
+  });
+
+  it('uses four main materials, the sticker and the two lamps that light up', () => {
+    const names = car.gltf.materials.map((material) => material.name).sort();
+    expect(names).toEqual(['brake', 'glass', 'lens', 'paint', 'reverse', 'sticker', 'trim']);
   });
 
   it.each([0, 1, 2])('has wheels and body of the simulated size at level %i', (level) => {

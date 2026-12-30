@@ -28,7 +28,7 @@ STROKES = {
 }
 
 
-def text(a, b, word, middle, height, weight, slant=0.18):
+def text(a, b, word, middle, height, weight, slant=0.18, softness=0.0012):
     """Coverage of a word. a grows to the right of the reader and b upwards, in metres."""
     gap = 0.34
     width = sum(STROKES[c][0] for c in word) + gap * (len(word) - 1)
@@ -42,7 +42,7 @@ def text(a, b, word, middle, height, weight, slant=0.18):
             t = np.clip(((h - p[0]) * d[0] + (v - p[1]) * d[1]) / (d @ d), 0, 1)
             distance = np.minimum(distance, np.hypot(h - p[0] - t * d[0], v - p[1] - t * d[1]))
         start += STROKES[c][0] + gap
-    return cover((weight / 2 - distance) * height)
+    return cover((weight / 2 - distance) * height, softness)
 
 
 def cover(depth, softness=0.0012):
