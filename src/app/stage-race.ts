@@ -106,11 +106,7 @@ export class StageRace implements Activity {
     const shown = this.#display.frame(alpha, elapsedSeconds);
     const { race, stage, stuck } = this.run;
     this.#lens.update(shown, elapsedSeconds);
-    this.#shown = {
-      car: shown,
-      road: this.#road,
-      remaining: Math.max(0, stage.length - this.run.location().progress),
-    };
+    this.#shown = { car: shown, road: this.#road };
     this.hudRoot.dataset.stuck = String(stuck);
     this.#hud.update({
       length: stage.length,

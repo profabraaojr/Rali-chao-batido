@@ -14,6 +14,8 @@ export interface Settings {
   lens: boolean;
   /** Buttons on the screen. `auto` shows them where the pointer is a finger. */
   touch: 'auto' | 'on' | 'off';
+  /** Frames per second on the screen. */
+  fps: boolean;
   race: { direction: Direction; time: TimeOfDay; weather: Weather };
 }
 
@@ -49,6 +51,7 @@ export const defaultSettings = (reducedMotion = false): Settings => ({
   shake: !reducedMotion,
   lens: true,
   touch: 'auto',
+  fps: false,
   race: { direction: 'forward', time: 'day', weather: 'dry' },
 });
 
@@ -75,6 +78,7 @@ export function parseSettings(stored: string | null, fallback = defaultSettings(
     shake: flag(data.shake, fallback.shake),
     lens: flag(data.lens, fallback.lens),
     touch: one(CHOICES.touch, data.touch, fallback.touch),
+    fps: flag(data.fps, fallback.fps),
     race: {
       direction: one(CHOICES.direction, race.direction, fallback.race.direction),
       time: one(CHOICES.time, race.time, fallback.race.time),

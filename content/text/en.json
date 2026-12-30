@@ -115,7 +115,7 @@
     "notClean": "Attempts with penalties do not count as the best time.",
     "progress": "Progress along the stage",
     "remaining": "To go",
-    "stuckTouch": "Stuck: use Back to road"
+    "stuckTouch": "Car stuck"
   },
   "gear": "Gear",
   "trackError": "The draft of the editor cannot be opened. Go back to the editor and check the track.",
@@ -331,7 +331,8 @@
     "full": "full",
     "essential": "essential",
     "touch": "Buttons on screen",
-    "auto": "automatic"
+    "auto": "automatic",
+    "fps": "Show FPS"
   },
   "notes": {
     "beginner": "Automatic gearbox, antilock and traction control.",

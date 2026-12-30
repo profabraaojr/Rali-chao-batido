@@ -115,7 +115,7 @@
     "notClean": "Tentativas com penalidade não contam como melhor tempo.",
     "progress": "Progresso no percurso",
     "remaining": "Faltam",
-    "stuckTouch": "Preso: use Voltar à pista"
+    "stuckTouch": "Carro preso"
   },
   "gear": "Marcha",
   "trackError": "O rascunho do editor não pode ser aberto. Volte ao editor e confira a pista.",
@@ -331,7 +331,8 @@
     "full": "completo",
     "essential": "essencial",
     "touch": "Botões na tela",
-    "auto": "automático"
+    "auto": "automático",
+    "fps": "Mostrar FPS"
   },
   "notes": {
     "beginner": "Câmbio automático, antitravamento e controle de tração.",

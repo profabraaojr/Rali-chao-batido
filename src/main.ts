@@ -262,7 +262,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   function showSettings(parent: () => void, focused = 0): void {
     back = parent;
     const words = text.settings;
-    const { camera: mode, assist, hud: level, shake, lens, touch: buttons } = settings.current;
+    const { camera: mode, assist, hud: level, shake, lens, touch: buttons, fps } = settings.current;
     const again = (index: number) => () => showSettings(parent, index);
     const onOff = (on: boolean) => (on ? words.on : words.off);
     menu.show(
@@ -316,6 +316,14 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
             s.touch = nextChoice(CHOICES.touch, buttons);
           },
           again(5),
+        ),
+        choice(
+          words.fps,
+          onOff(fps),
+          (s) => {
+            s.fps = !fps;
+          },
+          again(6),
         ),
         { label: text.menu.back, action: parent },
       ],
@@ -566,7 +574,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
 
   const input = new DriverInput(handle);
   listenToKeyboard(input);
-  const touch = new TouchControls(input, text, locale);
+  const touch = new TouchControls(input, text);
   document.body.append(touch.root);
   let finger = matchMedia('(pointer: coarse)').matches;
   // A touch screen beside a mouse shows the buttons after the first touch.
@@ -589,6 +597,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
     touch.show(visible);
     const { dataset } = document.body;
     dataset.touch = String(visible);
+    dataset.fps = String(settings.current.fps);
     dataset.driving = activity instanceof ProvingGround ? 'ground' : 'race';
     dataset.gears = String(ASSISTS[assist].automatic === false);
   }
@@ -620,7 +629,10 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
     slowed ||= dropped;
     view.render(activity.frame(alpha, running ? elapsed : 0));
     const readings = touch.root.hidden ? null : activity.instruments?.();
-    if (readings) touch.cluster.update(readings);
+    if (readings) {
+      touch.cluster.update(readings);
+      touch.turn(readings.car.wheels[0]?.steer ?? 0);
+    }
 
     const framesPerSecond = meter.sample(elapsed);
     if (framesPerSecond !== null) {

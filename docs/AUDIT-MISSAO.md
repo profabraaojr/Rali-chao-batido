@@ -105,3 +105,13 @@ carroceria muda de forma visível. Os tempos de carros preparados não são sepa
 diferentes. Capô e portas não abrem.
 
 **Fica para a fase 5:** pintura, rodas, carroceria, adesivos e luzes.
+
+## Ajustes do celular (30/12/2026)
+
+A pedido do responsável, depois de jogar: aviso de fora da pista pequeno, no canto superior; botões
+que não mudam nem levantam ao serem tocados; FPS escondido, com opção para mostrar; mostrador único
+do lado esquerdo, com conta-giros, marcha e velocidade, inspirado numa referência enviada, com desenho
+próprio; volante entre as setas, que acompanha o carro; pedais com formato de pedal; tempo e distância
+em faixas nos cantos; mapa pequeno à direita. Posição e pontos não aparecem porque o jogo ainda não
+tem adversários nem pontuação.
+

@@ -67,7 +67,11 @@ test('drives with two thumbs, pauses and changes the camera', async ({ page, con
   await expect
     .poll(async () => Number(await page.getByTestId('speed').textContent()), DRIVING)
     .toBeGreaterThan(5);
-  // The panel above the arrows follows the car.
+  // The drawn wheel turns with the car, and the dial follows it.
+  await fingers(session, 'touchStart', [gas, right]);
+  await expect(page.locator('#touch .wheel')).toHaveAttribute('style', /rotate\(\d+deg\)/, SLOW);
+  await fingers(session, 'touchEnd', []);
+  await fingers(session, 'touchStart', [gas]);
   await expect
     .poll(async () => Number(await page.getByTestId('cluster-speed').textContent()), SLOW)
     .toBeGreaterThan(5);
@@ -103,9 +107,11 @@ for (const [name, size] of Object.entries({
         'Pausar',
         'Trocar câmera',
       ].map((label) => button(page, label)),
-      page.locator('.cluster'),
+      page.locator('.cluster .gauge'),
+      page.locator('.cluster .map'),
+      page.locator('#touch .wheel'),
+      page.getByTestId('remaining'),
       page.getByTestId('race-time'),
-      page.getByTestId('frame-rate'),
     ];
     const boxes = [];
     for (const part of parts) {
@@ -123,6 +129,16 @@ for (const [name, size] of Object.entries({
         expect(apart, JSON.stringify([a, b])).toBe(true);
       }
     }
+    // The frames per second stay away until they are asked for.
+    await expect(page.getByTestId('frame-rate')).toBeHidden();
+    // The dial is on the left side and the pedals have their shapes.
+    const dial = await page.locator('.cluster .gauge').boundingBox();
+    const brake = await button(page, 'Frear').boundingBox();
+    const gas = await button(page, 'Acelerar').boundingBox();
+    if (!dial || !brake || !gas) throw new Error('Not on the screen');
+    expect(dial.x + dial.width / 2).toBeLessThan(size.width / 3 + 30);
+    expect(brake.width).toBeGreaterThan(brake.height);
+    expect(gas.height).toBeGreaterThan(gas.width);
     await page.screenshot({ path: test.info().outputPath(`${name}.png`) });
   });
 }

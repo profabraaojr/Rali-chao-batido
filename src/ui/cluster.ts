@@ -5,8 +5,6 @@ import type { Text } from './text';
 /** What the instruments show, taken from the activity that is running. */
 export interface Instruments {
   car: VehicleState;
-  /** Metres to the finish of a race. */
-  remaining?: number;
   /** Centre line of the road, seen from above, as [x, z] pairs. */
   road?: readonly (readonly [number, number])[];
 }
@@ -16,6 +14,9 @@ const SVG = 'http://www.w3.org/2000/svg';
 const FIRST = 135;
 const SWEEP = 270;
 const HOT_ENGINE = 105;
+/** Thousands of turns on the dial, and where the red part starts. */
+const MARKS = 8;
+const RED = 0.82;
 
 function shape(
   name: string,
@@ -40,97 +41,62 @@ function arc(from: number, to: number, radius: number): string {
   return `M${x0} ${y0}A${radius} ${radius} 0 ${(to - from) * SWEEP > 180 ? 1 : 0} 1 ${x1} ${y1}`;
 }
 
-/** Round gauge with marks, a needle and a large reading in the middle. */
-class Gauge {
-  readonly svg = shape('svg', { viewBox: '0 0 100 100', class: 'gauge' });
-  readonly #needle = shape('line', { x1: 50, y1: 50, x2: 50, y2: 14, class: 'needle' });
-  readonly value: SVGElement;
-
-  constructor(
-    private readonly top: number,
-    marks: number,
-    label: (mark: number) => string,
-    unit: string,
-    red = 1,
-  ) {
-    this.svg.append(
-      shape('circle', { cx: 50, cy: 50, r: 48, class: 'face' }),
-      shape('path', { d: arc(0, red, 45), class: 'scale' }),
-    );
-    if (red < 1) this.svg.append(shape('path', { d: arc(red, 1, 45), class: 'scale red' }));
-    for (let i = 0; i <= marks; i += 1) {
-      const [x, y] = on(i / marks, 36);
-      this.svg.append(shape('text', { x, y, class: 'mark' }, label((i / marks) * top)));
-    }
-    this.value = shape('text', { x: 50, y: 55, class: 'value' });
-    this.svg.append(
-      this.#needle,
-      shape('circle', { cx: 50, cy: 50, r: 17, class: 'hub' }),
-      this.value,
-      shape('text', { x: 50, y: 82, class: 'unit' }, unit),
-    );
-  }
-
-  set(amount: number): void {
-    const share = Math.min(1, Math.max(0, amount / this.top));
-    this.#needle.setAttribute('transform', `rotate(${FIRST + SWEEP * share + 90} 50 50)`);
-  }
-}
-
-/** Instrument panel above the steering buttons: engine, road and speed. */
+/**
+ * The instrument of the phone, in one dial: the needle shows the engine, with the gear and the
+ * speed inside. The road appears apart, small, to tell where the car is.
+ */
 export class Cluster {
   readonly root = element('div');
-  readonly #engine: Gauge;
-  readonly #speed: Gauge;
-  readonly #map = shape('svg', { class: 'map', preserveAspectRatio: 'xMidYMid meet' });
+  readonly map = shape('svg', { class: 'map', preserveAspectRatio: 'xMidYMid meet' });
+  readonly #dial = shape('svg', { viewBox: '0 0 100 100', class: 'gauge' });
+  readonly #needle = shape('line', { x1: 50, y1: 50, x2: 50, y2: 13, class: 'needle' });
+  readonly #gear = shape('text', { x: 70, y: 51, class: 'gear-number' });
+  readonly #speed = shape('text', { x: 57, y: 69, class: 'value' });
+  readonly #heat = shape('text', { x: 50, y: 92, class: 'hot' });
   readonly #line = shape('polyline', { class: 'road' });
   readonly #car = shape('circle', { class: 'here' });
-  readonly #first = element('span');
-  readonly #second = element('span');
   #road: Instruments['road'];
 
-  constructor(
-    private readonly text: Text,
-    private readonly locale: string,
-  ) {
+  constructor(text: Text) {
     this.root.className = 'cluster';
-    this.#engine = new Gauge(8000, 8, (rpm) => String(rpm / 1000), 'rpm x1000', 0.82);
-    this.#speed = new Gauge(240, 6, String, text.speed);
-    this.#engine.value.dataset.testid = 'cluster-gear';
-    this.#speed.value.dataset.testid = 'cluster-speed';
-    this.#map.append(this.#line, this.#car);
-    const middle = element('div', '', this.#first);
-    middle.append(this.#map, this.#second);
-    middle.className = 'middle';
-    this.root.append(this.#engine.svg, middle, this.#speed.svg);
+    this.#dial.append(
+      shape('circle', { cx: 50, cy: 50, r: 48, class: 'face' }),
+      shape('path', { d: arc(0, RED, 45), class: 'scale' }),
+      shape('path', { d: arc(RED, 1, 45), class: 'scale red' }),
+    );
+    for (let i = 0; i <= MARKS; i += 1) {
+      const [x, y] = on(i / MARKS, 36);
+      this.#dial.append(shape('text', { x, y, class: 'mark' }, String(i)));
+    }
+    this.#gear.dataset.testid = 'cluster-gear';
+    this.#speed.dataset.testid = 'cluster-speed';
+    this.#dial.append(
+      shape('text', { x: 50, y: 29, class: 'unit' }, 'rpm x1000'),
+      this.#needle,
+      shape('circle', { cx: 50, cy: 50, r: 4, class: 'hub' }),
+      this.#gear,
+      this.#speed,
+      shape('text', { x: 62, y: 81, class: 'unit' }, text.speed),
+      this.#heat,
+    );
+    this.map.append(this.#line, this.#car);
+    this.root.append(this.#dial, this.map);
   }
 
-  update({ car, remaining, road }: Instruments): void {
-    this.#engine.set(car.rpm);
-    write(this.#engine.value, car.gear < 0 ? 'R' : String(car.gear));
-    const speed = Math.abs(car.forwardSpeed * 3.6);
-    this.#speed.set(speed);
-    write(this.#speed.value, speed.toFixed(0));
-
-    const temperature = `${car.engineTemperature.toFixed(0)} °C`;
-    write(this.#second, temperature);
-    this.#second.classList.toggle('hot', car.engineTemperature > HOT_ENGINE);
-    write(
-      this.#first,
-      remaining === undefined
-        ? `Turbo ${(car.boost * 100).toFixed(0)}%`
-        : `${(remaining / 1000).toLocaleString(this.locale, {
-            minimumFractionDigits: 1,
-            maximumFractionDigits: 1,
-          })} km`,
-    );
-    this.#first.title = remaining === undefined ? this.text.boost : this.text.race.remaining;
+  update({ car, road }: Instruments): void {
+    const share = Math.min(1, Math.max(0, car.rpm / (MARKS * 1000)));
+    this.#needle.setAttribute('transform', `rotate(${FIRST + SWEEP * share + 90} 50 50)`);
+    write(this.#gear, car.gear < 0 ? 'R' : String(car.gear));
+    write(this.#speed, Math.abs(car.forwardSpeed * 3.6).toFixed(0));
+    // The temperature only takes room when it matters.
+    const hot = car.engineTemperature > HOT_ENGINE;
+    write(this.#heat, hot ? `${car.engineTemperature.toFixed(0)} °C` : '');
     this.#drawRoad(road, car);
   }
 
-  /** The whole road, fitted to the middle of the panel, and where the car is. */
+  /** The whole road, fitted to its corner, and where the car is. */
   #drawRoad(road: Instruments['road'], { position }: VehicleState): void {
-    this.#map.style.visibility = road ? 'visible' : 'hidden';
+    this.map.style.visibility = road ? 'visible' : 'hidden';
     if (!road) return;
     // The game has +X to the left, and a map has it to the right.
     if (road !== this.#road) {
@@ -141,7 +107,7 @@ export class Cluster {
       const [width, height] = [Math.max(...xs) - left, Math.max(...zs) - top];
       const size = Math.max(width, height);
       const margin = size * 0.08;
-      this.#map.setAttribute(
+      this.map.setAttribute(
         'viewBox',
         `${left - margin} ${top - margin} ${width + 2 * margin} ${height + 2 * margin}`,
       );

@@ -26,6 +26,11 @@ const PATHS: Record<Icon | 'up' | 'down', string> = {
   reset: 'M12 5a7 7 0 1 1-6.7 9h2.2A5 5 0 1 0 12 7H9l3 3-1.4 1.4L5 6l5.6-5.4L12 2l-3 3z',
 };
 
+/** How many times more the drawn wheel turns than the wheels of the car. */
+const WHEEL_TURNS = 2;
+const WHEEL =
+  '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rim" cx="50" cy="50" r="42"/><path class="spoke" d="M10 50h28M62 50h28M50 62v28"/><circle class="boss" cx="50" cy="50" r="13"/><path class="mark" d="M44 8h12"/></svg>';
+
 /**
  * Translucent buttons over the race, for screens without a keyboard. The finger may slide from one
  * button to its neighbour without lifting, and each finger counts on its own.
@@ -33,15 +38,16 @@ const PATHS: Record<Icon | 'up' | 'down', string> = {
 export class TouchControls {
   readonly root = element('div');
   readonly cluster: Cluster;
+  /** Drawing of a steering wheel between the arrows, which turns with the car. */
+  readonly #wheel = element('div');
   /** Which key each finger holds. */
   readonly #fingers = new Map<number, string>();
 
   constructor(
     private readonly keys: Keys,
     text: Text,
-    locale: string,
   ) {
-    this.cluster = new Cluster(text, locale);
+    this.cluster = new Cluster(text);
     const words = text.touch;
     this.root.id = 'touch';
     this.root.hidden = true;
@@ -49,6 +55,10 @@ export class TouchControls {
       this.#button('left', words.left, 'KeyA'),
       this.#button('right', words.right, 'KeyD'),
     ]);
+    // A finger on the wheel counts for the arrow of that side.
+    this.#wheel.className = 'wheel';
+    this.#wheel.innerHTML = WHEEL;
+    steer.insertBefore(this.#wheel, steer.lastChild);
     const pedals = this.#group('pedals', [
       this.#button('brake', words.brake, 'KeyS', words.brake),
       this.#button('gas', words.gas, 'KeyW', words.gas),
@@ -70,6 +80,12 @@ export class TouchControls {
     this.root.append(this.cluster.root, steer, pedals, extra, gears, top, reset);
     // A long press must not open the menu of the browser.
     this.root.addEventListener('contextmenu', (event) => event.preventDefault());
+  }
+
+  /** @param angle of the front wheels of the car, in radians; positive turns left */
+  turn(angle: number): void {
+    const degrees = Math.round((-angle * 180 * WHEEL_TURNS) / Math.PI);
+    this.#wheel.style.transform = `rotate(${degrees}deg)`;
   }
 
   show(visible: boolean): void {
