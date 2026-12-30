@@ -56,6 +56,8 @@ test('visits every place and changes the camera without errors', async ({ page }
 });
 
 test('changes and restores the tuning, and hides the panels', async ({ page }) => {
+  // The two panels need more room than the other tests.
+  await page.setViewportSize({ width: 1280, height: 720 });
   await open(page);
   const grip = page.getByRole('slider', { name: 'Aderência dos pneus' });
   await grip.fill('1.2');
