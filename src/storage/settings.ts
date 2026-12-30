@@ -29,7 +29,7 @@ export const ASSISTS: Record<AssistLevel, Assists> = {
 };
 
 export const CHOICES = {
-  camera: ['chase', 'far', 'hood', 'bumper', 'cockpit'],
+  camera: ['chase', 'far', 'top', 'hood', 'bumper', 'cockpit'],
   assist: ['beginner', 'intermediate', 'pro'],
   hud: ['full', 'essential'],
   direction: ['forward', 'reverse'],

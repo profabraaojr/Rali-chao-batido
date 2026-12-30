@@ -1,4 +1,5 @@
 {
   "tiziu": { "topSpeed": 189, "zeroToHundred": 9, "brakingDistance": 52, "cornering": 0.68 },
-  "rx-01": { "topSpeed": 220, "zeroToHundred": 4.2, "brakingDistance": 47.5, "cornering": 0.76 }
+  "rx-01": { "topSpeed": 220, "zeroToHundred": 4.2, "brakingDistance": 47.5, "cornering": 0.76 },
+  "xt-01": { "topSpeed": 208, "zeroToHundred": 4.8, "brakingDistance": 49.5, "cornering": 0.68 }
 }

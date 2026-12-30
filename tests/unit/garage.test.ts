@@ -7,8 +7,12 @@ const HUNDRED = 100 / 3.6;
 
 describe('catalogue', () => {
   it('starts with the Tiziu and has no repeated car', () => {
-    expect(CARS.map((car) => car.id)).toEqual(['tiziu', 'rx-01']);
-    expect(CARS.map((car) => car.spec.name)).toEqual(['Tiziu', 'Chão Batido RX-01']);
+    expect(CARS.map((car) => car.id)).toEqual(['tiziu', 'rx-01', 'xt-01']);
+    expect(CARS.map((car) => car.spec.name)).toEqual([
+      'Tiziu',
+      'Chão Batido RX-01',
+      'Chão Batido XT-01',
+    ]);
   });
 
   it('describes the RX-01 as requested', () => {

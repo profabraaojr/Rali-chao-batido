@@ -48,7 +48,7 @@ test('tries a paint, discards it, applies another and keeps it', async ({ page }
   await button(page, 'Voltar à garagem').click();
   await button(page, 'Voltar sem trocar').click();
   await button(page, /^Correr/).click();
-  await expect(page.getByTestId('remaining')).toBeVisible(SLOW);
+  await expect(page.getByTestId('track-map')).toBeVisible(SLOW);
   await page.screenshot({ path: test.info().outputPath('race.png') });
   expect(problems).toEqual([]);
 });

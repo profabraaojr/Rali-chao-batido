@@ -65,3 +65,31 @@ describe('model of the Tiziu', () => {
     expect(part(`body_${level}`).size[2]).toBeCloseTo(2 * tiziu.chassis.halfLength, 0);
   });
 });
+
+describe('model of the XT-01', () => {
+  const buggy = read('content/vehicles/xt-01.glb');
+  const triangles = (name: string) => part(name, buggy).triangles;
+
+  it('has the driver, the optional parts and a light far version', () => {
+    for (const name of ['Pilot', 'Extra_lamps', 'Extra_guards', 'Extra_decals', 'Chassis']) {
+      expect(triangles(name)).toBeGreaterThan(0);
+    }
+    // Head and shoulders stand well above the sides of the frame.
+    expect(part('Pilot', buggy).size[1]).toBeGreaterThan(1);
+    expect(triangles('body_2') + 4 * triangles('wheel_2')).toBeLessThan(4_000);
+    expect(buggy.size).toBeLessThan(2e6);
+  });
+
+  it('has a colour for each place of its small parts, one texel each', () => {
+    const file = readFileSync('content/vehicles/xt-01.glb');
+    const length = file.readUInt32LE(12);
+    const json = JSON.parse(file.subarray(20, 20 + length).toString());
+    const view =
+      json.bufferViews[
+        json.images.find((i: { name: string }) => i.name === 'xt01-palette').bufferView
+      ];
+    const png = file.subarray(28 + length + (view.byteOffset ?? 0));
+    // Width and height in the header of the image.
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([18, 1]);
+  });
+});

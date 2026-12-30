@@ -5,6 +5,7 @@ import { brandImage } from './brand';
 import { element } from './dom';
 import { formatDifference, formatTime } from './format';
 import type { Text } from './text';
+import { TrackMap } from './track-map';
 
 /** Time that a partial time or a penalty stays on the screen, in seconds. */
 const NOTICE_SECONDS = 4;
@@ -25,7 +26,7 @@ export interface HudFrame {
   elapsedSeconds: number;
 }
 
-/** Lean display of a race: time, partial times, speed, gear and progress. */
+/** Lean display of a race: time, partial times, speed, gear and the map. */
 export class RaceHud {
   readonly #time = element('div');
   readonly #notice = element('div');
@@ -36,10 +37,9 @@ export class RaceHud {
   readonly #speed = element('b');
   readonly #gear = element('b');
   readonly #rpm = element('div');
-  readonly #progress = element('progress');
   readonly #frameRate = element('div');
   readonly #dial = element('div');
-  readonly #remaining = element('div');
+  readonly #map: TrackMap;
   readonly #engine = element('div');
   #splits = 0;
   #penalties = 0;
@@ -49,7 +49,9 @@ export class RaceHud {
     root: HTMLElement,
     private readonly text: Text,
     private readonly locale: string,
+    road: readonly (readonly [number, number])[],
   ) {
+    this.#map = new TrackMap(road, locale);
     this.#time.className = 'time';
     this.#time.dataset.testid = 'race-time';
     this.#notice.className = 'notice';
@@ -65,14 +67,10 @@ export class RaceHud {
     this.#speed.dataset.testid = 'speed';
     this.#gear.dataset.testid = 'gear';
     this.#rpm.className = 'rpm';
-    this.#progress.max = 1;
-    this.#progress.setAttribute('aria-label', text.race.progress);
     this.#frameRate.className = 'frame-rate';
     this.#frameRate.dataset.testid = 'frame-rate';
     const clock = element('div', '', this.#time, this.#notice);
     clock.className = 'clock';
-    this.#remaining.className = 'remaining';
-    this.#remaining.dataset.testid = 'remaining';
     this.#engine.className = 'engine-warning';
     this.#engine.setAttribute('role', 'alert');
     const gear = element('div', '', element('span', text.gear), this.#gear);
@@ -86,8 +84,7 @@ export class RaceHud {
       this.#message,
       this.#warning,
       gauges,
-      this.#progress,
-      this.#remaining,
+      this.#map.root,
       this.#frameRate,
       brandImage('mark'),
     );
@@ -107,17 +104,12 @@ export class RaceHud {
     setText(this.#gear, car.gear < 0 ? 'R' : String(car.gear));
     this.#dial.style.setProperty('--share', Math.min(1, car.rpm / 7200).toFixed(2));
     setText(this.#rpm, `${Math.round(car.rpm / 100) * 100} rpm`);
-    const km = (Math.max(0, length * (1 - share)) / 1000).toLocaleString(this.locale, {
-      minimumFractionDigits: 1,
-      maximumFractionDigits: 1,
-    });
-    setText(this.#remaining, `${this.text.race.remaining} ${km} km`);
+    this.#map.update(car.position, share, length);
     const hot = car.engineTemperature > HOT_ENGINE;
     setText(
       this.#engine,
       hot ? `${this.text.engineTemperature} ${car.engineTemperature.toFixed(0)} °C` : '',
     );
-    this.#progress.value = Math.min(1, Math.max(0, share));
     setText(this.#message, this.#currentMessage(race));
     const warning = this.#currentWarning(race, stuck);
     this.#warning.hidden = warning === '';

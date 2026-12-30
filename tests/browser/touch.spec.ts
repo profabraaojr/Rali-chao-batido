@@ -108,9 +108,8 @@ for (const [name, size] of Object.entries({
         'Trocar câmera',
       ].map((label) => button(page, label)),
       page.locator('.cluster .gauge'),
-      page.locator('.cluster .map'),
+      page.getByTestId('track-map'),
       page.locator('#touch .wheel'),
-      page.getByTestId('remaining'),
       page.getByTestId('race-time'),
     ];
     const boxes = [];
@@ -174,7 +173,7 @@ test('has no buttons on the screen of a computer', async ({ browser }) => {
   });
   await page.goto('/');
   await page.getByRole('button', { name: /^Correr/ }).click();
-  await expect(page.getByTestId('remaining')).toBeVisible(SLOW);
+  await expect(page.getByTestId('track-map')).toBeVisible(SLOW);
   await expect(page.locator('#touch')).toBeHidden();
   await page.close();
 });

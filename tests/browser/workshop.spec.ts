@@ -52,7 +52,7 @@ test('installs a part, measures it, keeps it and races with it', async ({ page }
   await expect(page.getByRole('dialog')).toContainText('Carro preparado');
   await button(page, 'Voltar sem trocar').click();
   await button(page, /^Correr/).click();
-  await expect(page.getByTestId('remaining')).toBeVisible(SLOW);
+  await expect(page.getByTestId('track-map')).toBeVisible(SLOW);
   expect(problems).toEqual([]);
 });
 

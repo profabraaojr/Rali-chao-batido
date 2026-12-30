@@ -1,9 +1,17 @@
-import { FINISHES, factoryPaint, type PaintArea, type PaintJob, SWATCHES } from '../game/paint';
+import {
+  type ExtraId,
+  FINISHES,
+  factoryPaint,
+  type PaintArea,
+  type PaintJob,
+  SWATCHES,
+} from '../game/paint';
+import type { PaintZones } from '../render/paint-job';
 import { element } from './dom';
 import type { Text } from './text';
 
 export interface PaintBench {
-  areas: readonly PaintArea[];
+  zones: PaintZones;
   /** The area whose colours are on the screen. */
   area: PaintArea;
   job: PaintJob;
@@ -32,8 +40,17 @@ function group(title: string, ...children: Node[]): HTMLElement {
 }
 
 /** Areas of the car, the colours of one of them, the finish and the decoration. */
-export function paintContent({ areas, area, job, text, change }: PaintBench): HTMLElement[] {
+export function paintContent({ zones, area, job, text, change }: PaintBench): HTMLElement[] {
   const words = text.paint;
+  const nameOf = (id: PaintArea) => words.areas[zones.names?.[id] ?? id];
+  const extra = (id: ExtraId) => {
+    const key = `extra-${id}`;
+    const has = job.extras?.includes(id) ?? false;
+    const extras = has
+      ? (job.extras ?? []).filter((other) => other !== id)
+      : [...(job.extras ?? []), id];
+    return choice(words.extras[id], key, has, () => change({ ...job, extras }, area, key));
+  };
   const current = job.colors[area];
   const colour = (value: string | undefined, key: string) => {
     const colors = { ...job.colors };
@@ -64,14 +81,14 @@ export function paintContent({ areas, area, job, text, change }: PaintBench): HT
   return [
     group(
       words.area,
-      ...areas.map((name) =>
-        choice(words.areas[name], `area-${name}`, name === area, () =>
+      ...zones.areas.map((name) =>
+        choice(nameOf(name), `area-${name}`, name === area, () =>
           change(job, name, `area-${name}`),
         ),
       ),
     ),
     group(
-      `${words.colour}: ${words.areas[area]}`,
+      `${words.colour}: ${nameOf(area)}`,
       choice(words.factory, 'color-factory', !current, () => colour(undefined, 'color-factory')),
       ...swatches,
       own,
@@ -88,14 +105,19 @@ export function paintContent({ areas, area, job, text, change }: PaintBench): HT
         );
       }),
     ),
+    ...(zones.extras ? [group(words.accessories, ...zones.extras.map(extra))] : []),
     group(
       words.decoration,
-      choice(words.racing, 'deco-racing', !job.plain, () =>
-        change({ ...job, plain: false }, area, 'deco-racing'),
-      ),
-      choice(words.plain, 'deco-plain', job.plain === true, () =>
-        change({ ...job, plain: true }, area, 'deco-plain'),
-      ),
+      ...(zones.oneColour
+        ? []
+        : [
+            choice(words.racing, 'deco-racing', !job.plain, () =>
+              change({ ...job, plain: false }, area, 'deco-racing'),
+            ),
+            choice(words.plain, 'deco-plain', job.plain === true, () =>
+              change({ ...job, plain: true }, area, 'deco-plain'),
+            ),
+          ]),
       choice(words.allFactory, 'all-factory', false, () =>
         change(factoryPaint(), area, 'all-factory'),
       ),

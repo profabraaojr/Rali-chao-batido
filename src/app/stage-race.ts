@@ -41,7 +41,6 @@ export class StageRace implements Activity {
   readonly #lens: Lens;
   #moves: number;
   #shown: Instruments | null = null;
-  readonly #road: [number, number][];
   #sinceFinish = 0;
 
   private constructor(
@@ -56,10 +55,6 @@ export class StageRace implements Activity {
     livery?: Livery,
   ) {
     this.#moves = run.moves;
-    // One point out of five is enough for a small map.
-    this.#road = run.stage.course.path.samples
-      .filter((_, i) => i % 5 === 0)
-      .map(({ x, z }) => [x, z]);
     const { vegetation, timeOfDay, weather } = run.stage.course.track;
     this.atmosphere = atmosphereOf(vegetation.kind, timeOfDay, weather);
     this.#display = new CarDisplay(
@@ -77,7 +72,7 @@ export class StageRace implements Activity {
     // Below the numbers, so that nothing covers them.
     this.#lens = new Lens(weather === 'rain');
     hudRoot.append(this.#lens.canvas);
-    this.#hud = new RaceHud(hudRoot, text, locale);
+    this.#hud = new RaceHud(hudRoot, text, locale, mapRoad(run.stage));
     this.setVisible(true);
   }
 
@@ -113,7 +108,7 @@ export class StageRace implements Activity {
     const shown = this.#display.frame(alpha, elapsedSeconds);
     const { race, stage, stuck } = this.run;
     this.#lens.update(shown, elapsedSeconds);
-    this.#shown = { car: shown, road: this.#road };
+    this.#shown = { car: shown };
     this.hudRoot.dataset.stuck = String(stuck);
     this.#hud.update({
       length: stage.length,
@@ -185,4 +180,14 @@ export class StageRace implements Activity {
       best,
     });
   }
+}
+
+/** The road between the two lines, in the direction of the race, for the small map. */
+function mapRoad(stage: StageRun['stage']): [number, number][] {
+  // A point every ten metres is enough for a small map.
+  const steps = Math.ceil(stage.length / 10);
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const { x, z } = stage.at((stage.length * i) / steps);
+    return [x, z];
+  });
 }

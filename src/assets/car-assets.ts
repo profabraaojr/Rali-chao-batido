@@ -1,10 +1,17 @@
 import type { CameraMounts } from '../camera/car-camera';
-import { type CabinModel, type CarModel, loadCabinModel, loadCarModel } from './car-model';
+import {
+  type CabinModel,
+  type CarModel,
+  type Links,
+  loadCabinModel,
+  loadCarModel,
+} from './car-model';
 
 export interface CarFiles {
   model: string;
   cabin: string;
   cameras: CameraMounts;
+  links?: Links;
 }
 
 /** Files of one car. The cabin is only fetched when someone looks from inside. */
@@ -17,7 +24,8 @@ export class CarAssets {
   ) {}
 
   static async load(files: CarFiles): Promise<CarAssets> {
-    return new CarAssets(await loadCarModel(files.model), files);
+    const model = await loadCarModel(files.model);
+    return new CarAssets(files.links ? { ...model, links: files.links } : model, files);
   }
 
   /** The same cabin at every call. After a failure, the next call tries again. */

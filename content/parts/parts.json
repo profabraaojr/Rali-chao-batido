@@ -137,7 +137,8 @@
         "centerLock": 0.4
       }
     },
-    "rx-01": { "rear": { "frontShare": 0, "mass": -38, "balance": -0.04, "efficiency": 1.03 } }
+    "rx-01": { "rear": { "frontShare": 0, "mass": -38, "balance": -0.04, "efficiency": 1.03 } },
+    "xt-01": { "rear": { "frontShare": 0, "mass": -45, "balance": -0.04, "efficiency": 1.03 } }
   },
   "tires": {
     "packed": {

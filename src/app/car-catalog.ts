@@ -6,6 +6,10 @@ import tiziuModel from '../../content/vehicles/tiziu.glb?url';
 import tiziu from '../../content/vehicles/tiziu.json';
 import tiziuPhoto from '../../content/vehicles/tiziu.webp?url';
 import tiziuCabin from '../../content/vehicles/tiziu-cabin.glb?url';
+import xt01Model from '../../content/vehicles/xt-01.glb?url';
+import xt01 from '../../content/vehicles/xt-01.json';
+import xt01Photo from '../../content/vehicles/xt-01.webp?url';
+import xt01Cabin from '../../content/vehicles/xt-01-cabin.glb?url';
 import type { CarFiles } from '../assets/car-assets';
 import type { CarSheet } from '../game/car-sheet';
 import type { PaintZones } from '../render/paint-job';
@@ -14,7 +18,7 @@ import sheets from './car-sheets.json';
 
 /** A car that the player can choose. */
 export interface CatalogCar {
-  id: 'tiziu' | 'rx-01';
+  id: 'tiziu' | 'rx-01' | 'xt-01';
   spec: VehicleSpec;
   sheet: CarSheet;
   photo: string;
@@ -66,6 +70,33 @@ export const CARS: readonly [CatalogCar, ...CatalogCar[]] = [
         [1625, 1488, 400, 60],
         [1625, 752, 400, 124],
       ],
+    },
+  },
+  {
+    id: 'xt-01',
+    spec: parseVehicleSpec(xt01),
+    sheet: sheets['xt-01'],
+    photo: xt01Photo,
+    files: {
+      model: xt01Model,
+      cabin: xt01Cabin,
+      cameras: { hood: [0, 1.5, 0.75], bumper: [0, 0.98, 2.12], cockpit: [0.34, 1.54, -0.28] },
+      // The same numbers as in tools/blender/xt01.py, aside and up.
+      links: {
+        spring: { hub: [-0.17, 0.03], chassis: [-0.44, 0.62] },
+        arm: { hub: [-0.15, -0.17], chassis: [-0.64, -0.02] },
+        shaft: { hub: [-0.08, 0], chassis: [-0.7, 0.03] },
+      },
+    },
+    // A tube frame of one colour, with the seats and the shocks to choose.
+    zones: {
+      areas: ['body', 'rims', 'calipers', 'seats'],
+      names: { body: 'chassis', calipers: 'shocks' },
+      extras: ['lamps', 'guards', 'decals'],
+      oneColour: true,
+      base: '#132176',
+      roofAbove: 100,
+      labels: [],
     },
   },
 ];

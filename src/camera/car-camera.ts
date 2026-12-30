@@ -3,13 +3,15 @@ import type { SurfaceName } from '../terrain/surfaces';
 import type { VehicleState } from '../vehicle/vehicle';
 
 /** In the order in which the camera button shows them. */
-const MODES = ['chase', 'far', 'hood', 'bumper', 'cockpit'] as const;
+const MODES = ['chase', 'far', 'top', 'hood', 'bumper', 'cockpit'] as const;
 export type CameraMode = (typeof MODES)[number];
 
 /** Distance behind the car and height of the two cameras that follow it. */
 const FOLLOWING = {
   chase: { distance: 5.6, height: 2 },
   far: { distance: 8.2, height: 2.9 },
+  /** From above, looking down the road ahead. */
+  top: { distance: 4.5, height: 14 },
 };
 /** Places of the cameras fixed to a car, in chassis coordinates. */
 export type CameraMounts = Record<'hood' | 'bumper' | 'cockpit', [number, number, number]>;
@@ -74,7 +76,7 @@ export class CarCamera {
     this.#rotation.set(rotation.x, rotation.y, rotation.z, rotation.w);
     this.#forward.set(0, 0, 1).applyQuaternion(this.#rotation);
 
-    if (this.mode !== 'chase' && this.mode !== 'far') {
+    if (this.mode === 'hood' || this.mode === 'bumper' || this.mode === 'cockpit') {
       this.camera.position
         .set(...this.mounts[this.mode])
         .applyQuaternion(this.#rotation)
@@ -123,7 +125,7 @@ export class CarCamera {
     const t = this.#clock;
     const amount = rough * THREE.MathUtils.smoothstep(speed, 3, 35) + 1.5 * Math.max(0, this.#jolt);
     // The fixed cameras move less, because they are close to what they see.
-    const scale = this.mode === 'chase' || this.mode === 'far' ? 1 : 0.4;
+    const scale = this.mode === 'chase' || this.mode === 'far' || this.mode === 'top' ? 1 : 0.4;
     this.camera.position.y +=
       SHAKE * scale * amount * (Math.sin(t * 47) * 0.6 + Math.sin(t * 29) * 0.4);
     this.camera.rotateZ(this.#roll + 0.004 * scale * amount * Math.sin(t * 37));

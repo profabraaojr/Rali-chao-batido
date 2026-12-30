@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import type { CabinModel, CarModel, GearPart } from '../assets/car-model';
-import type { PaintJob } from '../game/paint';
+import type { CabinModel, CarModel, Links } from '../assets/car-model';
+import type { ExtraId, PaintJob } from '../game/paint';
 import type { VehicleSpec } from '../vehicle/spec';
 import type { VehicleState, WheelState } from '../vehicle/vehicle';
 import { BodyDirt } from './body-dirt';
@@ -11,7 +11,7 @@ import { applyPaint, type PaintZones } from './paint-job';
 const LEVEL_DISTANCES = [0, 22, 70];
 
 /** Ends of the suspension links relative to the hub at rest, for a left wheel. */
-const LINKS: Partial<Record<GearPart, { hub: [number, number]; chassis: [number, number] }>> = {
+const LINKS: Links = {
   spring: { hub: [-0.13, 0], chassis: [-0.19, 0.4] },
   arm: { hub: [-0.09, -0.1], chassis: [-0.42, -0.06] },
   shaft: { hub: [-0.05, 0], chassis: [-0.55, 0] },
@@ -67,6 +67,12 @@ export class VehicleView {
     this.setHeadlamps(true);
     this.group.add(...this.#corners.map((corner) => corner.group));
     this.update(initial);
+    // Optional parts are only seen when they were installed.
+    this.group.traverse((object) => {
+      if (object.name.startsWith('Extra_')) {
+        object.visible = paint?.job.extras?.includes(object.name.slice(6) as ExtraId) ?? false;
+      }
+    });
     // Last, so that it also reaches the materials that were copied above.
     if (paint) applyPaint(this.group, paint.zones, paint.job);
   }
@@ -90,6 +96,10 @@ export class VehicleView {
     const detailed = inside && this.#cabin !== null;
     if (this.#cabin) this.#cabin.group.visible = detailed;
     this.#interior.visible = !detailed;
+    // A driver modelled on the car is not seen from its own eyes.
+    this.group.traverse((object) => {
+      if (object.name === 'Pilot') object.visible = !detailed;
+    });
     // The driver cannot see the wheels of the car.
     for (const { group } of this.#corners) group.visible = !detailed;
   }
@@ -132,7 +142,7 @@ class Corner {
     const near = new THREE.Group();
     this.#hub.add(this.#wheel, nearOnly(model.gear[front ? 'hub_front' : 'hub_rear'].clone()));
     for (const name of ['spring', 'arm', ...(driven ? (['shaft'] as const) : [])] as const) {
-      const ends = LINKS[name];
+      const ends = (model.links ?? LINKS)[name];
       if (!ends) continue;
       const object = model.gear[name].clone();
       near.add(object);

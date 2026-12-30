@@ -1,0 +1,81 @@
+{
+  "name": "Chão Batido XT-01",
+  "mass": 950,
+  "centerOfMass": { "height": 0.72, "z": -0.05 },
+  "inertia": { "pitch": 1450, "yaw": 1600, "roll": 560 },
+  "chassis": { "halfWidth": 0.72, "halfHeight": 0.5, "halfLength": 1.85, "clearance": 0.45 },
+  "wheelbase": 2.7,
+  "trackWidth": 1.86,
+  "wheel": { "radius": 0.45, "width": 0.3, "inertia": 2.1 },
+  "tire": {
+    "grip": 1.04,
+    "loadSensitivity": 0.09,
+    "relaxationLength": 0.36,
+    "surfaces": {
+      "asphalt": { "grip": 0.86, "rollingResistance": 1.4, "peakSlip": 1.25 },
+      "gravel": { "grip": 1.1, "rollingResistance": 0.9, "peakSlip": 1 },
+      "wetDirt": { "grip": 1.18, "rollingResistance": 0.85, "peakSlip": 0.95 },
+      "sand": { "grip": 1.14, "rollingResistance": 0.75, "peakSlip": 1 },
+      "grass": { "grip": 1.14, "rollingResistance": 0.75, "peakSlip": 1 }
+    }
+  },
+  "suspension": {
+    "front": {
+      "travel": 0.36,
+      "staticCompression": 0.22,
+      "lift": 0,
+      "compressionDamping": 1500,
+      "reboundDamping": 2400,
+      "antiRollBar": 9000
+    },
+    "rear": {
+      "travel": 0.36,
+      "staticCompression": 0.22,
+      "lift": 0,
+      "compressionDamping": 1550,
+      "reboundDamping": 2450,
+      "antiRollBar": 8000
+    }
+  },
+  "engine": {
+    "torqueCurve": [
+      [0, 70],
+      [1000, 140],
+      [2000, 270],
+      [2800, 350],
+      [4800, 350],
+      [5500, 320],
+      [6200, 278],
+      [6800, 235]
+    ],
+    "idleRpm": 1000,
+    "limiterRpm": 6800,
+    "frictionTorque": 38,
+    "inertia": 0.14,
+    "turbo": { "boost": 0, "spoolSeconds": 0.8, "fullRpm": 3200 },
+    "cooling": { "heatCapacity": 70000, "conductance": 1100 }
+  },
+  "transmission": {
+    "gears": [3.2, 2.3, 1.75, 1.4, 1.15, 0.97],
+    "reverse": 3.2,
+    "final": 4.4,
+    "efficiency": 0.88,
+    "clutchTorque": 600,
+    "launchTorque": 450,
+    "shiftSeconds": 0.09,
+    "frontShare": 0.45,
+    "frontDifferential": { "preload": 30, "lock": 0.15 },
+    "centerDifferential": { "preload": 40, "lock": 0.15 },
+    "rearDifferential": { "preload": 90, "lock": 0.4 }
+  },
+  "brakes": {
+    "torque": 4200,
+    "frontShare": 0.56,
+    "handbrakeTorque": 2500,
+    "heatCapacity": 13000,
+    "conductance": 105,
+    "fadeTemperature": 500
+  },
+  "steering": { "lockDegrees": 37, "highSpeedDegrees": 13 },
+  "aerodynamics": { "dragArea": 1.25 }
+}

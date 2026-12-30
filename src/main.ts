@@ -441,7 +441,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
       words.title,
       [
         ...paintContent({
-          areas: shown.zones.areas,
+          zones: shown.zones,
           area,
           job,
           text,

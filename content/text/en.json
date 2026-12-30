@@ -116,8 +116,6 @@
     "best": "New best time",
     "first": "First time without penalties",
     "notClean": "Attempts with penalties do not count as the best time.",
-    "progress": "Progress along the stage",
-    "remaining": "To go",
     "stuckTouch": "Car stuck"
   },
   "gear": "Gear",
@@ -159,6 +157,11 @@
         "category": "Rally",
         "engine": "2.0 turbo, inline 4 cylinders",
         "gearbox": "speeds, sequential"
+      },
+      "xt-01": {
+        "category": "Extreme off-road",
+        "engine": "2.0 turbo, rear",
+        "gearbox": "gears, sequential"
       }
     },
     "backToGarage": "Back to garage",
@@ -217,7 +220,8 @@
       "mud": "Best in mud; much worse on asphalt.",
       "mixed": "A little better everywhere.",
       "sport": "Much better on asphalt; poor on loose ground."
-    }
+    },
+    "travel": "Suspension travel"
   },
   "profile": {
     "title": "Profile",
@@ -333,7 +337,8 @@
     "essential": "essential",
     "touch": "Buttons on screen",
     "auto": "automatic",
-    "fps": "Show FPS"
+    "fps": "Show FPS",
+    "top": "from above"
   },
   "notes": {
     "beginner": "Automatic gearbox, antilock, traction and stability control.",
@@ -378,7 +383,10 @@
       "mirrors": "Mirrors",
       "spoiler": "Wing",
       "rims": "Wheels",
-      "calipers": "Brake calipers"
+      "calipers": "Brake calipers",
+      "seats": "Seats",
+      "chassis": "Frame",
+      "shocks": "Shocks and calipers"
     },
     "finishes": {
       "gloss": "Gloss",
@@ -397,6 +405,12 @@
       "silver": "Silver",
       "grey": "Grey",
       "purple": "Purple"
+    },
+    "accessories": "Accessories",
+    "extras": {
+      "lamps": "Extra lamps",
+      "guards": "Tube guards",
+      "decals": "Stickers"
     }
   }
 }

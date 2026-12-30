@@ -57,8 +57,8 @@ test('chooses the RX-01, remembers it and races with it', async ({ page }) => {
     .poll(async () => Number(await page.getByTestId('speed').textContent()), SLOW)
     .toBeGreaterThan(30);
   await page.keyboard.press('KeyL');
-  // The fifth camera is the cabin, with the digital display.
-  for (let i = 0; i < 4; i += 1) await page.keyboard.press('KeyC');
+  // The sixth camera is the cabin, with the digital display.
+  for (let i = 0; i < 5; i += 1) await page.keyboard.press('KeyC');
   await expect.poll(() => files.some((url) => url.includes('rx-01-cabin'))).toBe(true);
   await page.waitForTimeout(1500);
   await page.screenshot({ path: test.info().outputPath('cabin.png') });

@@ -131,3 +131,6 @@ Mudanças futuras devem citar o número da decisão, o motivo e as consequência
 79. Olaria com curvas mais abertas e bermas mais altas, a pedido do responsável; substitui o traçado da decisão 54.
 80. Sem exportação nem importação do perfil em arquivo, a pedido do responsável. O progresso fica só no navegador.
 81. O perfil guarda o nome do piloto. A cor do carro é escolhida na garagem, ao editar o veículo.
+82. Terceiro veículo, o buggy XT-01, com piloto visível, pedido pelo responsável.
+83. O mapa da corrida, com o percurso feito e os quilômetros percorridos, substitui a faixa de distância e a barra de progresso.
+

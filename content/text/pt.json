@@ -116,8 +116,6 @@
     "best": "Novo melhor tempo",
     "first": "Primeiro tempo sem penalidade",
     "notClean": "Tentativas com penalidade não contam como melhor tempo.",
-    "progress": "Progresso no percurso",
-    "remaining": "Faltam",
     "stuckTouch": "Carro preso"
   },
   "gear": "Marcha",
@@ -158,6 +156,11 @@
       "rx-01": {
         "category": "Rally",
         "engine": "2.0 turbo, 4 cilindros em linha",
+        "gearbox": "marchas, sequencial"
+      },
+      "xt-01": {
+        "category": "Off-road extremo",
+        "engine": "2.0 turbo, traseiro",
         "gearbox": "marchas, sequencial"
       }
     },
@@ -217,7 +220,8 @@
       "mud": "Melhor na lama; bem pior no asfalto.",
       "mixed": "Um pouco melhor em todos os pisos.",
       "sport": "Muito melhor no asfalto; ruim em piso solto."
-    }
+    },
+    "travel": "Curso da suspensão"
   },
   "profile": {
     "title": "Perfil",
@@ -333,7 +337,8 @@
     "essential": "essencial",
     "touch": "Botões na tela",
     "auto": "automático",
-    "fps": "Mostrar FPS"
+    "fps": "Mostrar FPS",
+    "top": "aérea"
   },
   "notes": {
     "beginner": "Câmbio automático, antitravamento, controle de tração e de estabilidade.",
@@ -378,7 +383,10 @@
       "mirrors": "Retrovisores",
       "spoiler": "Aerofólio",
       "rims": "Rodas",
-      "calipers": "Pinças de freio"
+      "calipers": "Pinças de freio",
+      "seats": "Bancos",
+      "chassis": "Chassi",
+      "shocks": "Amortecedores e pinças"
     },
     "finishes": {
       "gloss": "Brilhante",
@@ -397,6 +405,12 @@
       "silver": "Prata",
       "grey": "Cinza",
       "purple": "Roxo"
+    },
+    "accessories": "Acessórios",
+    "extras": {
+      "lamps": "Faróis auxiliares",
+      "guards": "Proteções tubulares",
+      "decals": "Adesivos"
     }
   }
 }

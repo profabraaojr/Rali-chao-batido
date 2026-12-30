@@ -16,7 +16,16 @@ export type CabinModel = Record<'cabin' | 'steering', THREE.Object3D> &
   Partial<Record<(typeof INSTRUMENTS)[number], THREE.Object3D>>;
 
 /** Parts of a car as made by tools/blender/export.py. Shared by every car on the screen. */
+/** Ends of a part of the suspension, as [aside, up] from the hub at rest, for a left wheel. */
+export interface LinkEnds {
+  hub: [number, number];
+  chassis: [number, number];
+}
+export type Links = Partial<Record<GearPart, LinkEnds>>;
+
 export interface CarModel {
+  /** Where the suspension hangs, when it is not as in the first cars. */
+  readonly links?: Links;
   /** From the most to the least detailed. */
   readonly bodies: THREE.Object3D[];
   /** Simple inside, seen through the windows. */

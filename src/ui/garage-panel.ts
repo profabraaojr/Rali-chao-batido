@@ -45,6 +45,7 @@ export function garagePanel(
     [words.drive, words.drives[drive]],
     [words.gearbox, `${gears.length} ${about.gearbox}`],
     [words.weight, number(spec.mass, 'kg')],
+    [words.travel, number(spec.suspension.front.travel * 100, 'cm')],
   ];
   // The measured numbers of the sheet are of the original car.
   if (original) {

@@ -60,6 +60,7 @@ tipos, compilação e abertura no navegador.
 | Documento | Conteúdo |
 |---|---|
 | [RX-01](docs/RX-01.md) | Ficha, arquivos e orçamento do RX-01 |
+| [XT-01](docs/XT-01.md) | Ficha e limites do buggy |
 | [Auditoria](docs/AUDIT.md) | Situação dos sistemas e plano dos próximos módulos |
 | [GDD](docs/GDD.md) | Concepção do jogo |
 | [Decisões](docs/DECISIONS.md) | O que foi aprovado e quando |

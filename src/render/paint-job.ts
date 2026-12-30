@@ -1,9 +1,15 @@
 import * as THREE from 'three';
-import type { PaintArea, PaintJob } from '../game/paint';
+import type { ExtraId, PaintArea, PaintJob } from '../game/paint';
 
 /** What the model of a car lets be painted, and where. */
 export interface PaintZones {
   areas: readonly PaintArea[];
+  /** Other words for areas that are something else in this car. */
+  names?: Partial<Record<PaintArea, 'chassis' | 'shocks'>>;
+  /** Optional parts that the model has. */
+  extras?: readonly ExtraId[];
+  /** The body has one colour only, without a decoration to take off. */
+  oneColour?: boolean;
   /** Factory colour of the body in the texture, which the body colour replaces. */
   base: string;
   /** The roof is what faces up above this height. */
@@ -15,8 +21,7 @@ export interface PaintZones {
 }
 
 /** Colour of each kind of part in the texture of the small parts, by its place in it. */
-const SWATCH = { black: 0, plastic: 1, rims: 4, calipers: 5 };
-const SWATCHES = 12;
+const SWATCH = { black: 0, plastic: 1, rims: 4, calipers: 5, seats: 7 };
 const TEXTURE = 2048;
 
 /** Paints the image of one car. Materials shared with other cars are copied first. */
@@ -50,6 +55,7 @@ export function applyPaint(root: THREE.Object3D, zones: PaintZones, job: PaintJo
       const swatches: [number, string | undefined][] = [
         [SWATCH.rims, colors.rims],
         [SWATCH.calipers, colors.calipers],
+        [SWATCH.seats, colors.seats],
         ...(part === 'mirrors'
           ? [
               [SWATCH.black, colors.mirrors],
@@ -190,11 +196,11 @@ function recoloured(
   const context = canvas.getContext('2d');
   if (context) {
     context.drawImage(image, 0, 0);
-    const width = image.width / SWATCHES;
+    // One texel for each colour, however many colours the car has.
     for (const [place, color] of swatches) {
       if (!color) continue;
       context.fillStyle = color;
-      context.fillRect(place * width, 0, width, image.height);
+      context.fillRect(place, 0, 1, image.height);
     }
   }
   const copy = new THREE.CanvasTexture(canvas);

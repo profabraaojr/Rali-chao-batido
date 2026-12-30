@@ -58,7 +58,8 @@ describe.each(CARS)('handling of the $id', ({ spec }) => {
           return false;
         });
         expect(drift, `${speed} km/h`).toBeLessThan(15);
-        expect(car.yawRate(), `${speed} km/h`).toBeGreaterThan(0.2);
+        // Sideways acceleration, in m/s²: the rate of turn alone depends on the speed kept.
+        expect(car.yawRate() * car.speed(), `${speed} km/h`).toBeGreaterThan(4.5);
       }
     },
   );

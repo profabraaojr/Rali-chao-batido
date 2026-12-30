@@ -22,8 +22,8 @@ test('prepares a rainy race, changes preferences in the pause and remembers them
   await page.screenshot({ path: test.info().outputPath('setup.png') });
   await button(page, 'Largar').click();
 
-  const remaining = page.getByTestId('remaining');
-  await expect(remaining).toHaveText(/^Faltam \d,\d km$/, SLOW);
+  const map = page.getByTestId('track-map');
+  await expect(page.getByTestId('travelled')).toHaveText(/^\d,\d km$/, SLOW);
   await page.keyboard.down('ArrowUp');
   await expect
     .poll(async () => Number(await page.getByTestId('speed').textContent()), SLOW)
@@ -51,13 +51,14 @@ test('prepares a rainy race, changes preferences in the pause and remembers them
   await expect(pause).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
-  await expect(remaining).toBeHidden();
+  // The essential panel keeps the map, which is the only mark of progress.
+  await expect(map).toBeVisible();
   await page.keyboard.press('KeyC');
 
   await page.reload();
   await expect(page.getByRole('dialog')).toContainText('Horário: entardecer. Clima: chuva.');
   await button(page, 'Configurações').click();
-  await expect(button(page, 'Câmera: capô')).toBeVisible();
+  await expect(button(page, 'Câmera: aérea')).toBeVisible();
   await expect(button(page, 'Painel: essencial')).toBeVisible();
   await expect(button(page, 'Barro e água na lente: desligado')).toBeVisible();
   await page.keyboard.press('Escape');
