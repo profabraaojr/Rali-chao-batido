@@ -1,0 +1,214 @@
+{
+  "parts": {
+    "internals": {
+      "category": "engine",
+      "levels": [
+        { "torqueLow": 1.03, "torqueHigh": 1.04, "limiter": 150 },
+        { "torqueLow": 1.05, "torqueHigh": 1.08, "limiter": 300, "engineBraking": 0.95 },
+        { "torqueLow": 1.07, "torqueHigh": 1.12, "limiter": 450, "engineBraking": 0.9 }
+      ]
+    },
+    "intake": {
+      "category": "engine",
+      "levels": [
+        { "torqueHigh": 1.02 },
+        { "torqueHigh": 1.04 },
+        { "torqueLow": 1.01, "torqueHigh": 1.06 }
+      ]
+    },
+    "exhaust": {
+      "category": "engine",
+      "levels": [
+        { "torqueHigh": 1.02, "mass": -3 },
+        { "torqueHigh": 1.04, "mass": -6, "spool": 0.92 },
+        { "torqueHigh": 1.06, "mass": -10, "spool": 0.85 }
+      ]
+    },
+    "turbo": {
+      "category": "engine",
+      "levels": [
+        { "boost": 0.12, "mass": 14 },
+        { "boost": 0.2, "mass": 17, "spool": 1.25, "fullRpm": 300 },
+        { "boost": 0.28, "mass": 20, "spool": 1.6, "fullRpm": 700 }
+      ]
+    },
+    "ecu": {
+      "category": "engine",
+      "levels": [
+        { "torqueLow": 1.02, "torqueHigh": 1.02, "spool": 0.9 },
+        { "torqueLow": 1.03, "torqueHigh": 1.03, "spool": 0.75 },
+        { "torqueLow": 1.04, "torqueHigh": 1.04, "spool": 0.55 }
+      ]
+    },
+    "flywheel": {
+      "category": "engine",
+      "levels": [
+        { "engineInertia": 0.88, "mass": -2 },
+        { "engineInertia": 0.76, "mass": -4 },
+        { "engineInertia": 0.65, "mass": -6 }
+      ]
+    },
+    "cooling": {
+      "category": "engine",
+      "levels": [
+        { "engineCooling": 1.25, "mass": 2 },
+        { "engineCooling": 1.5, "mass": 4 },
+        { "engineCooling": 1.8, "mass": 6 }
+      ]
+    },
+    "gearbox": {
+      "category": "transmission",
+      "levels": [
+        { "shiftSeconds": 0.75 },
+        { "shiftSeconds": 0.5, "gearSpacing": 0.98 },
+        { "shiftSeconds": 0.3, "gearSpacing": 0.95, "efficiency": 1.02 }
+      ]
+    },
+    "clutch": {
+      "category": "transmission",
+      "levels": [
+        { "clutch": 1.4, "shiftSeconds": 0.94 },
+        { "clutch": 1.9, "shiftSeconds": 0.88 },
+        { "clutch": 2.5, "shiftSeconds": 0.8 }
+      ]
+    },
+    "frontDifferential": {
+      "category": "traction",
+      "levels": [{ "frontPreload": 15, "frontLock": 0.5 }]
+    },
+    "centerDifferential": {
+      "category": "traction",
+      "levels": [{ "centerPreload": 30, "centerLock": 0.5 }]
+    },
+    "rearDifferential": {
+      "category": "traction",
+      "levels": [{ "rearPreload": 15, "rearLock": 0.5 }]
+    },
+    "suspension": {
+      "category": "suspension",
+      "levels": [
+        { "travel": 0.015, "stiffness": 1.05, "damping": 1.08 },
+        { "travel": 0.03, "stiffness": 1.1, "damping": 1.16 },
+        { "travel": 0.045, "stiffness": 1.15, "damping": 1.25 }
+      ]
+    },
+    "bars": {
+      "category": "suspension",
+      "levels": [
+        { "frontBar": 1.2, "rearBar": 1.2 },
+        { "frontBar": 1.4, "rearBar": 1.45 },
+        { "frontBar": 1.6, "rearBar": 1.7 }
+      ]
+    },
+    "discs": {
+      "category": "brakes",
+      "levels": [
+        { "brakeCapacity": 1.2, "brakeCooling": 1.25, "mass": 2 },
+        { "brakeCapacity": 1.4, "brakeCooling": 1.6, "mass": 4 },
+        { "brakeCapacity": 1.6, "brakeCooling": 2, "mass": 6 }
+      ]
+    },
+    "calipers": {
+      "category": "brakes",
+      "levels": [{ "brakeTorque": 1.12 }, { "brakeTorque": 1.25 }, { "brakeTorque": 1.4 }]
+    },
+    "pads": {
+      "category": "brakes",
+      "levels": [
+        { "fade": 60 },
+        { "fade": 130, "brakeTorque": 1.03 },
+        { "fade": 220, "brakeTorque": 1.06 }
+      ]
+    },
+    "handbrake": {
+      "category": "brakes",
+      "levels": [{ "handbrake": 1.25 }, { "handbrake": 1.5 }, { "handbrake": 1.8 }]
+    }
+  },
+  "conversions": {
+    "tiziu": {
+      "rear": { "frontShare": 0, "mass": 25, "balance": -0.05 },
+      "four": {
+        "frontShare": 0.55,
+        "mass": 75,
+        "balance": -0.08,
+        "efficiency": 0.965,
+        "centerPreload": 40,
+        "centerLock": 0.4
+      }
+    },
+    "rx-01": { "rear": { "frontShare": 0, "mass": -38, "balance": -0.04, "efficiency": 1.03 } }
+  },
+  "tires": {
+    "packed": {
+      "asphalt": { "grip": 0.97, "rollingResistance": 1.05, "peakSlip": 1 },
+      "packedDirt": { "grip": 1.09, "rollingResistance": 0.97, "peakSlip": 0.94 },
+      "gravel": { "grip": 1.03, "rollingResistance": 1, "peakSlip": 1 },
+      "wetDirt": { "grip": 0.94, "rollingResistance": 1, "peakSlip": 1 },
+      "sand": { "grip": 0.95, "rollingResistance": 1, "peakSlip": 1 },
+      "snow": { "grip": 0.95, "rollingResistance": 1, "peakSlip": 1 },
+      "grass": { "grip": 0.98, "rollingResistance": 1, "peakSlip": 1 },
+      "ice": { "grip": 1, "rollingResistance": 1, "peakSlip": 1 }
+    },
+    "gravel": {
+      "asphalt": { "grip": 0.88, "rollingResistance": 1.25, "peakSlip": 1.15 },
+      "packedDirt": { "grip": 1.02, "rollingResistance": 1.08, "peakSlip": 1 },
+      "gravel": { "grip": 1.12, "rollingResistance": 0.95, "peakSlip": 0.95 },
+      "wetDirt": { "grip": 1.05, "rollingResistance": 1, "peakSlip": 1 },
+      "sand": { "grip": 1.06, "rollingResistance": 0.96, "peakSlip": 1 },
+      "snow": { "grip": 1.05, "rollingResistance": 1, "peakSlip": 1 },
+      "grass": { "grip": 1.07, "rollingResistance": 1, "peakSlip": 1 },
+      "ice": { "grip": 1, "rollingResistance": 1, "peakSlip": 1 }
+    },
+    "mud": {
+      "asphalt": { "grip": 0.8, "rollingResistance": 1.5, "peakSlip": 1.3 },
+      "packedDirt": { "grip": 0.93, "rollingResistance": 1.2, "peakSlip": 1.1 },
+      "gravel": { "grip": 1.03, "rollingResistance": 1.08, "peakSlip": 1.05 },
+      "wetDirt": { "grip": 1.22, "rollingResistance": 0.88, "peakSlip": 0.95 },
+      "sand": { "grip": 1.12, "rollingResistance": 0.9, "peakSlip": 1 },
+      "snow": { "grip": 1.15, "rollingResistance": 0.95, "peakSlip": 1 },
+      "grass": { "grip": 1.15, "rollingResistance": 0.92, "peakSlip": 1 },
+      "ice": { "grip": 1.05, "rollingResistance": 1, "peakSlip": 1 }
+    },
+    "mixed": {
+      "asphalt": { "grip": 1.02, "rollingResistance": 1.02, "peakSlip": 1 },
+      "packedDirt": { "grip": 1.04, "rollingResistance": 1, "peakSlip": 1 },
+      "gravel": { "grip": 1.04, "rollingResistance": 1, "peakSlip": 1 },
+      "wetDirt": { "grip": 1.04, "rollingResistance": 1, "peakSlip": 1 },
+      "sand": { "grip": 1.03, "rollingResistance": 1, "peakSlip": 1 },
+      "snow": { "grip": 1.04, "rollingResistance": 1, "peakSlip": 1 },
+      "grass": { "grip": 1.03, "rollingResistance": 1, "peakSlip": 1 },
+      "ice": { "grip": 1, "rollingResistance": 1, "peakSlip": 1 }
+    },
+    "sport": {
+      "asphalt": { "grip": 1.18, "rollingResistance": 0.95, "peakSlip": 0.9 },
+      "packedDirt": { "grip": 1.04, "rollingResistance": 1, "peakSlip": 0.95 },
+      "gravel": { "grip": 0.9, "rollingResistance": 1.05, "peakSlip": 1 },
+      "wetDirt": { "grip": 0.8, "rollingResistance": 1.1, "peakSlip": 1.05 },
+      "sand": { "grip": 0.85, "rollingResistance": 1.1, "peakSlip": 1 },
+      "snow": { "grip": 0.75, "rollingResistance": 1.1, "peakSlip": 1 },
+      "grass": { "grip": 0.85, "rollingResistance": 1.1, "peakSlip": 1 },
+      "ice": { "grip": 0.8, "rollingResistance": 1, "peakSlip": 1 }
+    }
+  },
+  "adjustments": {
+    "finalRatio": { "min": 0.8, "max": 1.25, "step": 0.01, "part": "gearbox", "level": 1 },
+    "frontShare": {
+      "min": 0.3,
+      "max": 0.7,
+      "step": 0.01,
+      "part": "centerDifferential",
+      "level": 1
+    },
+    "frontLock": { "min": 0, "max": 0.5, "step": 0.05, "part": "frontDifferential", "level": 1 },
+    "centerLock": { "min": 0, "max": 0.5, "step": 0.05, "part": "centerDifferential", "level": 1 },
+    "rearLock": { "min": 0, "max": 0.5, "step": 0.05, "part": "rearDifferential", "level": 1 },
+    "frontHeight": { "min": -0.04, "max": 0.05, "step": 0.005, "part": "suspension", "level": 1 },
+    "rearHeight": { "min": -0.04, "max": 0.05, "step": 0.005, "part": "suspension", "level": 1 },
+    "frontStiffness": { "min": 0.75, "max": 1.4, "step": 0.05, "part": "suspension", "level": 2 },
+    "rearStiffness": { "min": 0.75, "max": 1.4, "step": 0.05, "part": "suspension", "level": 2 },
+    "compression": { "min": 0.7, "max": 1.4, "step": 0.05, "part": "suspension", "level": 3 },
+    "rebound": { "min": 0.7, "max": 1.4, "step": 0.05, "part": "suspension", "level": 3 },
+    "brakeBias": { "min": 0.45, "max": 0.8, "step": 0.01, "part": "calipers", "level": 1 }
+  }
+}

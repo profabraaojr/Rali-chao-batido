@@ -6,14 +6,18 @@ import type { Vec3 } from '../core/vec';
 import type { Command } from '../input/driver-input';
 import { createPhysicsWorld, groundHeight } from '../physics/world';
 import { createProvingGroundView } from '../render/proving-ground-view';
+import { disposeTree } from '../render/view';
 import { HALF_SIZE, PLACES, type Place, PRISMS, surfaceAt } from '../terrain/proving-ground';
+import { element } from '../ui/dom';
 import { DrivePanel } from '../ui/drive-panel';
+import { createPreparationPanel } from '../ui/preparation-panel';
 import type { Text } from '../ui/text';
 import { createTuningPanel } from '../ui/tuning-panel';
 import { WheelPanel } from '../ui/wheel-panel';
 import type { VehicleSpec } from '../vehicle/spec';
 import { type Controls, Vehicle } from '../vehicle/vehicle';
 import type { Activity, FrameStatus } from './activity';
+import type { CatalogCar } from './car-catalog';
 import { CarDisplay } from './car-display';
 
 /** Screens narrower than this start without the calibration panels. */
@@ -30,8 +34,10 @@ export interface PanelRoots {
 /** Free driving with measurement and tuning panels. */
 export class ProvingGround implements Activity {
   readonly scenery = new THREE.Group();
-  readonly #vehicle: Vehicle;
-  readonly #display: CarDisplay;
+  #vehicle: Vehicle;
+  #display: CarDisplay;
+  /** Rebuilt with each car, because its limits come from the car. */
+  readonly #tuning = element('section');
   readonly #drivePanel: DrivePanel;
   readonly #wheelPanel: WheelPanel;
   #panels = window.innerWidth >= WIDE_SCREEN;
@@ -40,27 +46,31 @@ export class ProvingGround implements Activity {
 
   private constructor(
     private readonly world: RAPIER.World,
-    spec: VehicleSpec,
-    car: CarAssets,
+    { id, spec }: CatalogCar,
+    private readonly car: CarAssets,
     private readonly camera: CarCamera,
     private readonly roots: PanelRoots,
-    text: Text,
-    locale: string,
+    private readonly text: Text,
+    private readonly locale: string,
   ) {
-    this.#vehicle = new Vehicle(world, spec, surfaceAt);
+    this.#vehicle = new Vehicle(world, structuredClone(spec), surfaceAt);
     this.#display = new CarDisplay(this.#vehicle, car, camera);
     this.scenery.add(createProvingGroundView(text.surfaces), this.#display.scenery);
     this.#drivePanel = new DrivePanel(roots.drive, text, locale, __APP_VERSION__, PLACES, (place) =>
       this.#moveTo(place),
     );
     this.#wheelPanel = new WheelPanel(roots.wheels, text);
-    createTuningPanel(roots.tuning, text, locale, this.#vehicle.spec, this.#vehicle.assists);
+    createPreparationPanel(roots.tuning, text, locale, id, spec, (prepared) =>
+      this.#replaceCar(prepared),
+    );
+    roots.tuning.append(this.#tuning);
+    this.#createTuning();
     if (PLACES[0]) this.#moveTo(PLACES[0]);
     this.setVisible(true);
   }
 
   static async create(
-    spec: VehicleSpec,
+    chosen: CatalogCar,
     car: CarAssets,
     camera: CarCamera,
     roots: PanelRoots,
@@ -68,7 +78,7 @@ export class ProvingGround implements Activity {
     locale: string,
   ): Promise<ProvingGround> {
     const world = await createPhysicsWorld(HALF_SIZE, PRISMS);
-    return new ProvingGround(world, spec, car, camera, roots, text, locale);
+    return new ProvingGround(world, chosen, car, camera, roots, text, locale);
   }
 
   step(controls: Controls): void {
@@ -115,6 +125,27 @@ export class ProvingGround implements Activity {
     this.world.free();
   }
 
+  /** Puts another car in the place of the present one, stopped, with the same driving aids. */
+  #replaceCar(spec: VehicleSpec): void {
+    const { position, heading } = this.#pose();
+    const { assists } = this.#vehicle;
+    this.#vehicle.dispose();
+    this.scenery.remove(this.#display.scenery);
+    disposeTree(this.#display.scenery);
+    this.#vehicle = new Vehicle(this.world, spec, surfaceAt);
+    Object.assign(this.#vehicle.assists, assists);
+    this.#display = new CarDisplay(this.#vehicle, this.car, this.camera);
+    this.scenery.add(this.#display.scenery);
+    this.#createTuning();
+    this.#moveTo({ x: position.x, z: position.z, heading });
+  }
+
+  #createTuning(): void {
+    const { spec, assists } = this.#vehicle;
+    this.#tuning.replaceChildren();
+    createTuningPanel(this.#tuning, this.text, this.locale, spec, assists);
+  }
+
   #moveTo(place: Pick<Place, 'x' | 'z' | 'heading'>): void {
     const height = groundHeight(this.world, place.x, place.z);
     this.#vehicle.place(place.x, height, place.z, place.heading);
@@ -123,8 +154,13 @@ export class ProvingGround implements Activity {
 
   /** Turns the car upright where it is, keeping its heading. */
   #turnUpright(): void {
+    const { position, heading } = this.#pose();
+    this.#moveTo({ x: position.x, z: position.z, heading });
+  }
+
+  #pose() {
     const { position, rotation: q } = this.#vehicle.state();
     const heading = Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y));
-    this.#moveTo({ x: position.x, z: position.z, heading });
+    return { position, heading };
   }
 }

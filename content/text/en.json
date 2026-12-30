@@ -166,5 +166,70 @@
     "recovered": "The saved profile was damaged. The previous copy was recovered, and the last change may be lost.",
     "lost": "The saved profile could not be read, and a new one was created.",
     "unsaved": "This browser does not allow saving. Progress lasts until the page is closed; export it to a file."
-  }
+  },
+  "preparation": {
+    "title": "Preparation",
+    "note": "The parts only work on the proving ground. Races use the original car.",
+    "original": "Original",
+    "competition": "Competition",
+    "level": "Level",
+    "reset": "Back to original",
+    "conversion": "Drive conversion",
+    "conversions": {
+      "rear": "Rear wheel",
+      "four": "4x4"
+    },
+    "categories": {
+      "engine": "Engine",
+      "transmission": "Transmission",
+      "traction": "Drive and differentials",
+      "suspension": "Suspension",
+      "brakes": "Brakes",
+      "tires": "Tyres"
+    },
+    "parts": {
+      "internals": "Engine internals",
+      "intake": "Intake",
+      "exhaust": "Exhaust",
+      "turbo": "Turbo",
+      "ecu": "Engine electronics",
+      "flywheel": "Light flywheel",
+      "cooling": "Cooling",
+      "gearbox": "Gearbox",
+      "clutch": "Clutch",
+      "frontDifferential": "Front differential",
+      "centerDifferential": "Centre differential",
+      "rearDifferential": "Rear differential",
+      "suspension": "Springs and dampers",
+      "bars": "Anti-roll bars",
+      "discs": "Discs",
+      "calipers": "Calipers",
+      "pads": "Pads",
+      "handbrake": "Handbrake"
+    },
+    "tires": {
+      "packed": "Packed dirt",
+      "gravel": "Gravel",
+      "mud": "Mud",
+      "mixed": "Mixed",
+      "sport": "High grip"
+    },
+    "adjustments": {
+      "finalRatio": "Final ratio",
+      "frontShare": "Torque to the front",
+      "frontLock": "Front lock",
+      "centerLock": "Centre lock",
+      "rearLock": "Rear lock",
+      "frontHeight": "Front height",
+      "rearHeight": "Rear height",
+      "frontStiffness": "Front stiffness",
+      "rearStiffness": "Rear stiffness",
+      "compression": "Compression damping",
+      "rebound": "Rebound damping",
+      "brakeBias": "Brake force at the front"
+    }
+  },
+  "engineTemperature": "Engine",
+  "brakeTemperatures": "Brakes (front / rear)",
+  "boost": "Turbo pressure"
 }

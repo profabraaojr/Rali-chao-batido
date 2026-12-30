@@ -1,6 +1,7 @@
 import type { Attempt } from '../game/profile';
 import type { Race } from '../game/race';
 import type { VehicleState } from '../vehicle/vehicle';
+import { brandImage } from './brand';
 import { element } from './dom';
 import { formatDifference, formatTime } from './format';
 import type { Text } from './text';
@@ -63,7 +64,7 @@ export class RaceHud {
       element('span', text.speed),
     );
     gauges.className = 'race-gauges';
-    root.append(clock, this.#message, gauges, this.#progress, this.#frameRate);
+    root.append(clock, this.#message, gauges, this.#progress, this.#frameRate, brandImage('mark'));
   }
 
   /** Forgets the notices of the previous attempt. */

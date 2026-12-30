@@ -16,7 +16,8 @@ import {
 import { GRAVITY } from '../physics/world';
 import { SURFACES, type SurfaceName } from '../terrain/surfaces';
 import { Drivetrain } from './drivetrain';
-import type { VehicleSpec } from './spec';
+import { BrakeHeat } from './heat';
+import { type AxleSuspension, tireOn, type VehicleSpec } from './spec';
 import { Tire } from './tire';
 
 /** Commands for one step. The player and the virtual driver use the same type. */
@@ -65,6 +66,11 @@ export interface VehicleState {
   gear: number;
   /** The brake pedal is pressed. */
   braking: boolean;
+  /** Pressure of the turbo, from 0 to 1. */
+  boost: number;
+  /** In °C. The brakes are the front and the rear axle. */
+  engineTemperature: number;
+  brakeTemperatures: [number, number];
   wheels: WheelState[];
 }
 
@@ -106,6 +112,7 @@ export class Vehicle {
   readonly drivetrain: Drivetrain;
   readonly body: RAPIER.RigidBody;
   readonly #wheels: Wheel[];
+  readonly #brakeHeat: [front: BrakeHeat, rear: BrakeHeat];
   #stoppedSeconds = 0;
   #braking = false;
 
@@ -138,36 +145,46 @@ export class Vehicle {
     const { wheelbase, trackWidth, wheel, suspension } = spec;
     this.#wheels = [true, true, false, false].map((front, index) => {
       const side = index % 2 === 0 ? 1 : -1;
+      const { travel, staticCompression } = front ? suspension.front : suspension.rear;
       const distance = wheelbase / 2 + (front ? centerOfMass.z : -centerOfMass.z);
       const staticLoad = (mass * GRAVITY * distance) / wheelbase / 2;
       return {
         front,
         anchor: {
           x: (side * trackWidth) / 2,
-          y: wheel.radius + suspension.travel - suspension.staticCompression,
+          y: wheel.radius + travel - staticCompression,
           z: ((front ? 1 : -1) * wheelbase) / 2,
         },
-        springRate: staticLoad / suspension.staticCompression,
+        springRate: staticLoad / staticCompression,
         staticLoad,
         tire: new Tire(),
         angularSpeed: 0,
         spin: 0,
         steer: 0,
-        compression: suspension.staticCompression,
+        compression: staticCompression,
         load: staticLoad,
         contact: null,
       };
     });
     this.drivetrain = new Drivetrain(spec);
+    this.#brakeHeat = [new BrakeHeat(spec, true), new BrakeHeat(spec, false)];
+  }
+
+  /** Takes the car out of its world. */
+  dispose(): void {
+    this.world.removeRigidBody(this.body);
   }
 
   /** Puts the car upright and stopped. `y` is the height of the ground at that point. */
   place(x: number, y: number, z: number, heading: number): void {
-    this.body.setTranslation({ x, y: y + 0.02, z }, true);
+    const { front, rear } = this.spec.suspension;
+    const lift = (front.lift + rear.lift) / 2;
+    this.body.setTranslation({ x, y: y + 0.02 + lift, z }, true);
     this.body.setRotation({ x: 0, y: Math.sin(heading / 2), z: 0, w: Math.cos(heading / 2) }, true);
     this.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
     this.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
     this.drivetrain.reset();
+    for (const heat of this.#brakeHeat) heat.reset();
     this.#stoppedSeconds = 0;
     this.#braking = false;
     for (const wheel of this.#wheels) {
@@ -205,7 +222,8 @@ export class Vehicle {
       const along = normalize(sub(heading, scale(normal, dot(heading, normal))));
       const left = cross(normal, along);
       const speed = velocityAt(point);
-      const properties = SURFACES[surface];
+      const tire = tireOn(this.spec, surface);
+      const { peakSlip, slideRatio, rollingResistance, grip } = SURFACES[surface];
       const overload = wheel.load / wheel.staticLoad - 1;
       const loadFactor = clamp(1 - this.spec.tire.loadSensitivity * overload, 0.6, 1.2);
       return {
@@ -215,8 +233,13 @@ export class Vehicle {
         left,
         rollSpeed: dot(speed, along),
         sideSpeed: dot(speed, left),
-        surface: properties,
-        friction: this.spec.tire.grip * properties.grip * loadFactor,
+        surface: {
+          grip,
+          peakSlip: peakSlip * tire.peakSlip,
+          slideRatio,
+          rollingResistance: rollingResistance * tire.rollingResistance,
+        },
+        friction: this.spec.tire.grip * tire.grip * grip * loadFactor,
         longitudinal: 0,
         lateral: 0,
       };
@@ -250,15 +273,23 @@ export class Vehicle {
 
         const free =
           wheel.angularSpeed + (SUBSTEP_SECONDS / inertia) * ((drive[index] ?? 0) - ground);
+        const brake = this.#brakeTorque(
+          wheel,
+          pedals.brake,
+          controls.handbrake,
+          contact?.rollSpeed ?? 0,
+        );
         // Brakes and rolling resistance can stop the wheel, never turn it backwards.
-        const stopping =
-          (SUBSTEP_SECONDS / inertia) *
-          (this.#brakeTorque(wheel, pedals.brake, controls.handbrake, contact?.rollSpeed ?? 0) +
-            resistance);
+        const stopping = (SUBSTEP_SECONDS / inertia) * (brake + resistance);
         wheel.angularSpeed = Math.sign(free) * Math.max(0, Math.abs(free) - stopping);
+        this.#heatOf(wheel).add(brake * Math.abs(wheel.angularSpeed) * SUBSTEP_SECONDS);
         wheel.spin = (wheel.spin + wheel.angularSpeed * SUBSTEP_SECONDS) % (2 * Math.PI);
       });
     }
+
+    const pace = Math.abs(forwardSpeed);
+    this.drivetrain.heat.update(STEP_SECONDS, pace);
+    for (const heat of this.#brakeHeat) heat.update(STEP_SECONDS, pace);
 
     // Forces, not impulses: Rapier then integrates them together with gravity.
     this.body.resetForces(true);
@@ -290,10 +321,13 @@ export class Vehicle {
       rpm: this.drivetrain.rpm,
       gear: this.drivetrain.gear,
       braking: this.#braking,
+      boost: this.drivetrain.boost,
+      engineTemperature: this.drivetrain.heat.temperature,
+      brakeTemperatures: [this.#brakeHeat[0].temperature, this.#brakeHeat[1].temperature],
       wheels: this.#wheels.map((wheel) => ({
         position: {
           x: wheel.anchor.x,
-          y: wheel.anchor.y - this.spec.suspension.travel + wheel.compression,
+          y: wheel.anchor.y - this.#axleOf(wheel).travel + wheel.compression,
           z: wheel.anchor.z,
         },
         spin: wheel.spin,
@@ -360,10 +394,11 @@ export class Vehicle {
     up: Vec3,
     velocityAt: (point: Vec3) => Vec3,
   ): void {
-    const { suspension, wheel: tire } = this.spec;
+    const { wheel: tire } = this.spec;
     const down = scale(up, -1);
 
     for (const wheel of this.#wheels) {
+      const { travel } = this.#axleOf(wheel);
       wheel.contact = null;
       wheel.compression = 0;
       for (const offset of RAY_OFFSETS) {
@@ -376,7 +411,7 @@ export class Vehicle {
         const reach = Math.sqrt(tire.radius ** 2 - ahead ** 2);
         const hit = this.world.castRayAndGetNormal(
           new RAPIER.Ray(origin, down),
-          suspension.travel + reach,
+          travel + reach,
           true,
           RAPIER.QueryFilterFlags.EXCLUDE_DYNAMIC,
           undefined,
@@ -384,7 +419,7 @@ export class Vehicle {
           this.body,
         );
         if (!hit) continue;
-        const compression = suspension.travel + reach - hit.timeOfImpact;
+        const compression = travel + reach - hit.timeOfImpact;
         if (wheel.contact && compression <= wheel.compression) continue;
         const point = add(origin, scale(down, hit.timeOfImpact));
         // A ray that starts inside a solid has no normal.
@@ -396,7 +431,7 @@ export class Vehicle {
 
     for (let axle = 0; axle < WHEEL_COUNT; axle += 2) {
       const pair = this.#wheels.slice(axle, axle + 2);
-      const data = axle === 0 ? suspension.front : suspension.rear;
+      const data = axle === 0 ? this.spec.suspension.front : this.spec.suspension.rear;
       const mean = pair.reduce((sum, wheel) => sum + wheel.compression, 0) / 2;
       for (const wheel of pair) {
         if (!wheel.contact) {
@@ -405,9 +440,9 @@ export class Vehicle {
         }
         const { point, normal } = wheel.contact;
         const rate = -dot(velocityAt(point), normal) / Math.max(dot(normal, up), 0.3);
-        const stop = Math.max(0, wheel.compression - suspension.travel + BUMP_STOP_LENGTH);
+        const stop = Math.max(0, wheel.compression - data.travel + BUMP_STOP_LENGTH);
         const force =
-          wheel.springRate * (wheel.compression + BUMP_STOP_FACTOR * stop) +
+          wheel.springRate * (wheel.compression + data.lift + BUMP_STOP_FACTOR * stop) +
           rate * (rate > 0 ? data.compressionDamping : data.reboundDamping) +
           2 * data.antiRollBar * (wheel.compression - mean);
         wheel.load = clamp(force, 0, wheel.staticLoad * 12);
@@ -426,7 +461,7 @@ export class Vehicle {
         this.drivetrain.outputSpeed(speeds) * direction * this.spec.wheel.radius -
         Math.abs(forwardSpeed);
       const contact = this.#wheels[this.spec.transmission.frontShare > 0 ? 0 : 2]?.contact;
-      const peak = contact ? SURFACES[contact.surface].peakSlip : 0.1;
+      const peak = contact ? this.#peakSlip(contact.surface) : 0.1;
       opening *= 1 - 0.85 * ramp(surplus / travel / peak, 1, 2.5);
     }
     return this.drivetrain.drive(SUBSTEP_SECONDS, opening, speeds, handbrake > 0.5);
@@ -437,9 +472,22 @@ export class Vehicle {
     let foot = (brake * torque * (wheel.front ? frontShare : 1 - frontShare)) / 2;
     if (this.assists.antiLock && wheel.contact && Math.abs(rollSpeed) > 2) {
       const slip = Math.max(0, -wheel.tire.slipRatio * Math.sign(rollSpeed));
-      foot *= 1 - ramp(slip / SURFACES[wheel.contact.surface].peakSlip, 0.8, 1.6);
+      foot *= 1 - ramp(slip / this.#peakSlip(wheel.contact.surface), 0.8, 1.6);
     }
-    return foot + (wheel.front ? 0 : (handbrake * handbrakeTorque) / 2);
+    const applied = foot + (wheel.front ? 0 : (handbrake * handbrakeTorque) / 2);
+    return applied * this.#heatOf(wheel).strength;
+  }
+
+  #axleOf(wheel: Wheel): AxleSuspension {
+    return wheel.front ? this.spec.suspension.front : this.spec.suspension.rear;
+  }
+
+  #heatOf(wheel: Wheel): BrakeHeat {
+    return this.#brakeHeat[wheel.front ? 0 : 1];
+  }
+
+  #peakSlip(surface: SurfaceName): number {
+    return SURFACES[surface].peakSlip * tireOn(this.spec, surface).peakSlip;
   }
 }
 
@@ -453,6 +501,9 @@ export function restState({ wheelbase, trackWidth, wheel, engine }: VehicleSpec)
     rpm: engine.idleRpm,
     gear: 1,
     braking: false,
+    boost: 0,
+    engineTemperature: 90,
+    brakeTemperatures: [25, 25],
     wheels: [0, 1, 2, 3].map((index) => ({
       position: {
         x: ((index % 2 === 0 ? 1 : -1) * trackWidth) / 2,

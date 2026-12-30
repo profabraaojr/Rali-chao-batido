@@ -1,11 +1,14 @@
 import type { Object3D } from 'three';
 import type { Vec3 } from '../core/vec';
 import type { Command } from '../input/driver-input';
+import type { Atmosphere } from '../render/atmosphere';
 import type { Controls } from '../vehicle/vehicle';
 
 /** Something the player does with the car. The main loop runs one at a time. */
 export interface Activity {
   readonly scenery: Object3D;
+  /** Clear weather when it is missing. */
+  readonly atmosphere?: Atmosphere;
   /** One simulation step. */
   step(controls: Controls): void;
   /** Prepares an image between the last two steps. Returns the point that the player looks at. */

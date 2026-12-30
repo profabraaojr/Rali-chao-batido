@@ -7,6 +7,7 @@ import type { Attempt } from '../game/profile';
 import type { Outcome, StageLog } from '../game/stage-log';
 import { StageRun } from '../game/stage-run';
 import type { Command } from '../input/driver-input';
+import { type Atmosphere, atmosphereOf } from '../render/atmosphere';
 import { createTrackView } from '../render/track-view';
 import type { Stage } from '../track/stage';
 import { RaceHud } from '../ui/race-hud';
@@ -30,6 +31,7 @@ export interface RaceResult {
 /** One stage against the clock. */
 export class StageRace implements Activity {
   readonly scenery = new THREE.Group();
+  readonly atmosphere: Atmosphere;
   readonly #display: CarDisplay;
   readonly #hud: RaceHud;
   #moves: number;
@@ -45,9 +47,17 @@ export class StageRace implements Activity {
     locale: string,
     private readonly onFinish: (result: RaceResult) => void,
   ) {
-    this.#display = new CarDisplay(run.vehicle, car, camera, run.stage.course.terrain.heightAt);
     this.#moves = run.moves;
-    this.scenery.add(createTrackView(run.stage, text.race), this.#display.scenery);
+    const { vegetation, timeOfDay, weather } = run.stage.course.track;
+    this.atmosphere = atmosphereOf(vegetation.kind, timeOfDay, weather);
+    this.#display = new CarDisplay(run.vehicle, car, camera, run.stage.course.terrain.heightAt, {
+      wet: weather === 'rain',
+      sky: this.atmosphere.sky,
+    });
+    this.scenery.add(
+      createTrackView(run.stage, text.race, this.atmosphere.sky),
+      this.#display.scenery,
+    );
     this.#hud = new RaceHud(hudRoot, text, locale);
     this.setVisible(true);
   }

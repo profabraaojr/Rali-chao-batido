@@ -9,10 +9,22 @@
   "wheel": { "radius": 0.305, "width": 0.18, "inertia": 1.1 },
   "tire": { "grip": 1, "loadSensitivity": 0.12, "relaxationLength": 0.3 },
   "suspension": {
-    "travel": 0.22,
-    "staticCompression": 0.1,
-    "front": { "compressionDamping": 2200, "reboundDamping": 3200, "antiRollBar": 9000 },
-    "rear": { "compressionDamping": 1700, "reboundDamping": 2500, "antiRollBar": 14000 }
+    "front": {
+      "travel": 0.22,
+      "staticCompression": 0.1,
+      "lift": 0,
+      "compressionDamping": 2200,
+      "reboundDamping": 3200,
+      "antiRollBar": 9000
+    },
+    "rear": {
+      "travel": 0.22,
+      "staticCompression": 0.1,
+      "lift": 0,
+      "compressionDamping": 1700,
+      "reboundDamping": 2500,
+      "antiRollBar": 14000
+    }
   },
   "engine": {
     "torqueCurve": [
@@ -28,7 +40,9 @@
     "idleRpm": 900,
     "limiterRpm": 6800,
     "frictionTorque": 32,
-    "inertia": 0.14
+    "inertia": 0.14,
+    "turbo": { "boost": 0, "spoolSeconds": 0.9, "fullRpm": 3400 },
+    "cooling": { "heatCapacity": 55000, "conductance": 620 }
   },
   "transmission": {
     "gears": [3.4, 2.1, 1.5, 1.14, 0.9],
@@ -36,14 +50,21 @@
     "final": 4.4,
     "efficiency": 0.9,
     "clutchTorque": 260,
+    "launchTorque": 260,
     "shiftSeconds": 0.22,
-    "differentialPreload": 40,
-    "differentialLock": 0.25,
     "frontShare": 1,
-    "centerPreload": 0,
-    "centerLock": 0
+    "frontDifferential": { "preload": 40, "lock": 0.25 },
+    "centerDifferential": { "preload": 0, "lock": 0 },
+    "rearDifferential": { "preload": 40, "lock": 0.25 }
   },
-  "brakes": { "torque": 3000, "frontShare": 0.66, "handbrakeTorque": 1700 },
+  "brakes": {
+    "torque": 3000,
+    "frontShare": 0.66,
+    "handbrakeTorque": 1700,
+    "heatCapacity": 8000,
+    "conductance": 60,
+    "fadeTemperature": 380
+  },
   "steering": { "lockDegrees": 36, "highSpeedDegrees": 13 },
   "aerodynamics": { "dragArea": 0.78 }
 }

@@ -166,5 +166,70 @@
     "recovered": "O perfil salvo estava danificado. A cópia anterior foi recuperada, e a última mudança pode ter se perdido.",
     "lost": "O perfil salvo não pôde ser lido, e um novo foi criado.",
     "unsaved": "Este navegador não permite salvar. O progresso dura até a página ser fechada; exporte para um arquivo."
-  }
+  },
+  "preparation": {
+    "title": "Preparação",
+    "note": "As peças valem só no campo de provas. As corridas usam o carro original.",
+    "original": "Original",
+    "competition": "Competição",
+    "level": "Nível",
+    "reset": "Voltar ao original",
+    "conversion": "Conversão de tração",
+    "conversions": {
+      "rear": "Traseira",
+      "four": "4x4"
+    },
+    "categories": {
+      "engine": "Motor",
+      "transmission": "Transmissão",
+      "traction": "Tração e diferenciais",
+      "suspension": "Suspensão",
+      "brakes": "Freios",
+      "tires": "Pneus"
+    },
+    "parts": {
+      "internals": "Internos do motor",
+      "intake": "Admissão",
+      "exhaust": "Escapamento",
+      "turbo": "Turbo",
+      "ecu": "Injeção eletrônica",
+      "flywheel": "Volante leve",
+      "cooling": "Arrefecimento",
+      "gearbox": "Câmbio",
+      "clutch": "Embreagem",
+      "frontDifferential": "Diferencial dianteiro",
+      "centerDifferential": "Diferencial central",
+      "rearDifferential": "Diferencial traseiro",
+      "suspension": "Molas e amortecedores",
+      "bars": "Barras estabilizadoras",
+      "discs": "Discos",
+      "calipers": "Pinças",
+      "pads": "Pastilhas",
+      "handbrake": "Freio de mão"
+    },
+    "tires": {
+      "packed": "Terra compactada",
+      "gravel": "Cascalho",
+      "mud": "Lama",
+      "mixed": "Misto",
+      "sport": "Alta aderência"
+    },
+    "adjustments": {
+      "finalRatio": "Relação final",
+      "frontShare": "Torque na dianteira",
+      "frontLock": "Bloqueio dianteiro",
+      "centerLock": "Bloqueio central",
+      "rearLock": "Bloqueio traseiro",
+      "frontHeight": "Altura dianteira",
+      "rearHeight": "Altura traseira",
+      "frontStiffness": "Rigidez dianteira",
+      "rearStiffness": "Rigidez traseira",
+      "compression": "Amortecimento na compressão",
+      "rebound": "Amortecimento no retorno",
+      "brakeBias": "Freio na dianteira"
+    }
+  },
+  "engineTemperature": "Motor",
+  "brakeTemperatures": "Freios (diant. / tras.)",
+  "boost": "Pressão do turbo"
 }

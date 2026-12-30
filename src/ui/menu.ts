@@ -1,4 +1,5 @@
 import type { PadState } from '../input/driver-input';
+import { brandImage } from './brand';
 import { element } from './dom';
 
 export interface MenuOption {
@@ -33,8 +34,17 @@ export class Menu {
     return !this.root.hidden;
   }
 
-  /** @param beside leaves the scene in sight, without covering it */
-  show(title: string, content: Node[], options: readonly MenuOption[] = [], beside = false): void {
+  /**
+   * @param beside leaves the scene in sight, without covering it
+   * @param brand the whole emblem takes the place of the title, which is still read aloud
+   */
+  show(
+    title: string,
+    content: Node[],
+    options: readonly MenuOption[] = [],
+    beside = false,
+    brand: 'full' | 'mark' = 'mark',
+  ): void {
     const choices = options.map(({ label, action }) => {
       const button = element('button', label);
       button.type = 'button';
@@ -44,7 +54,15 @@ export class Menu {
     const list = element('div', '', ...choices);
     list.className = 'options';
     this.#box.setAttribute('aria-label', title);
-    this.#box.replaceChildren(element('h1', title), ...content, list);
+    const head = element('header', '', brandImage(brand), element('h1', title));
+    const body = element('div', '', ...content, list);
+    body.className = 'body';
+    this.#box.replaceChildren(head, body);
+    this.#box.dataset.brand = brand;
+    // Runs the entrance again, because the window itself stays on the page.
+    this.#box.style.animation = 'none';
+    void this.#box.offsetWidth;
+    this.#box.style.animation = '';
     // The arrow keys and the gamepad also reach the buttons of the content.
     this.#buttons = [...this.#box.querySelectorAll('button')];
     this.root.classList.toggle('beside', beside);

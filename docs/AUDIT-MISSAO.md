@@ -1,0 +1,56 @@
+# Auditoria da missão visual, sonora e de gameplay (fase 1)
+
+Data: 30/12/2026. Base: versão publicada `911e69a`, mais o trabalho local ainda sem commit.
+
+## Estado por área
+
+| Área | O que existe | O que falta |
+|---|---|---|
+| Identidade visual | Cores de terra nos painéis, fonte do sistema | Logo no projeto, paleta, tipografia, ícone, telas de carregamento e resultado |
+| Abertura | Não existe | Sequência em tempo real, "Pressione Start", entrada direta na corrida |
+| Menus | Início, pausa (retomar, reiniciar, sair), resultado, garagem, perfil | Organização por categorias, configurações, campeonatos |
+| Garagem | Escolha entre Tiziu e RX-01, giro por arraste, ficha | Zoom, vistas prontas, cockpit, categorias, edição |
+| Pintura e adesivos | Não existe | Sistema inteiro. Falta conferir nos modelos Blender quais peças têm material próprio |
+| Upgrades | 18 peças, conversão de tração, pneus e regulagens, com efeito testado na física. Só no campo de provas, sem salvar | Interface na garagem, custo, descrição, gravação no perfil |
+| Câmeras | Próxima, distante, capô, para-choque e cockpit | Aérea, dinâmica, ajustes, preferência salva, proteção contra obstáculos |
+| Controles | Teclado e gamepad | Toque, volante virtual, giroscópio, ajustes, perfis de assistência |
+| Celular | Menus são botões comuns; não há controle para dirigir | Projeto de toque, layouts e medição em aparelho |
+| Áudio | Nenhum som | Motor, pneus, ambiente, interface, música e volumes |
+| HUD de corrida | Tempo, parciais, velocidade, marcha, barra de RPM, progresso, FPS | Identidade, temperatura, distância restante, opção de ocultar |
+| Posição e dano | Não há adversários nem dano | Depende de fantasmas e de um modelo de dano |
+| Cenário | Vegetação variada, neblina, horários, chão molhado e partículas, ainda sem commit | Ipês, rochas, chapadas, rios, pontes, rampas naturais, pistas novas |
+| Qualidade gráfica | Não há opções | Níveis baixo, médio, alto e personalizado |
+
+## Logo
+
+Elementos: "Rali" em letras inclinadas prateadas com terra; "Chão Batido" em pincelada amarela e
+laranja; contorno preto com filete amarelo; bandeiras quadriculadas; marca de pneu; ipê amarelo,
+chapada, cerca e poeira. O céu azul aparece na arte e não está na paleta pedida.
+
+## Pontos que dependem de decisão
+
+1. O carro da logo não é o Tiziu nem o RX-01.
+2. O repositório é público e `content/` está sob CC BY 4.0. Falta definir a licença da logo.
+3. As técnicas de acabamento proíbem alterar física, superfícies e modos; as fases 9 e 12 pedem isso.
+4. Não há multiplayer. A decisão 68 prevê adversários por tempo e fantasmas.
+5. Uma página não pode fechar a própria aba: "Sair" voltaria à tela de abertura.
+
+## Ordem proposta
+
+Fases na ordem da missão. A técnica 6 (veículo em peças) entra antes da fase 5, porque a pintura por
+peça depende dela. A técnica 5 (efeito de lente) entra com as opções gráficas.
+
+## Fase 2, identidade visual (30/12/2026)
+
+**Feito:** logo no início, no carregamento, nas demais janelas, na garagem, no resultado e na corrida;
+ícone da aba; paleta preto, amarelo, laranja, branco e cinza; letras inclinadas com fontes do sistema;
+faixa quadriculada; entrada animada das janelas, desligada quando o sistema pede menos movimento.
+
+**Testado:** `tests/browser/brand.spec.ts` confere que a logo não é distorcida e aparece inteira em
+1280x720, 640x400 e 390x844, e na garagem, na corrida e na pausa. Passaram 243 testes de lógica e 22
+de navegador. O pacote cresceu cerca de 410 KB.
+
+**Parcial:** marcas de pneu e textura de terra aparecem pouco além da própria logo. O editor de
+pistas não mudou. Não houve teste em celular real.
+
+**Aprovada** em 30/12/2026, com licença própria para a logo (`content/brand/LICENSE.md`).

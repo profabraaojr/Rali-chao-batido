@@ -13,6 +13,9 @@ const still: VehicleState = {
   rpm: 0,
   gear: 1,
   braking: false,
+  boost: 0,
+  engineTemperature: 90,
+  brakeTemperatures: [25, 25],
   wheels: [],
 };
 

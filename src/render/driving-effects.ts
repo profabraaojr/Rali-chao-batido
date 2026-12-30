@@ -2,19 +2,36 @@ import * as THREE from 'three';
 import { clamp } from '../core/vec';
 import { SURFACES } from '../terrain/surfaces';
 import type { VehicleState, WheelState } from '../vehicle/vehicle';
-import { SURFACE_LOOKS } from './surface-look';
+import { CLEAR } from './atmosphere';
+import { lookOf, thrownBy } from './surface-look';
+
+/** Weather in which the car runs, for what it throws up. */
+export interface Air {
+  wet: boolean;
+  /** Colour of the sky, which tints the dust. */
+  sky: number;
+}
+
+const KINDS = ['dust', 'clods', 'spray', 'smoke'] as const;
+type Kind = (typeof KINDS)[number];
 
 /** Dust, flying earth and tyre marks of one car. Two draw calls, whatever the amount. */
 export class DrivingEffects {
   readonly group = new THREE.Group();
   readonly #particles = new Particles();
+  readonly #tint = new THREE.Color();
   readonly #marks: TyreMarks;
   /** Fractions of a particle left from the previous frame, per wheel and kind. */
-  readonly #owed = new Float32Array(8);
+  readonly #owed = new Float32Array(4 * KINDS.length);
   readonly #place = new THREE.Vector3();
+  readonly #color = new THREE.Color();
   readonly #rotation = new THREE.Quaternion();
 
-  constructor(private readonly wheel: { radius: number; width: number }) {
+  constructor(
+    private readonly wheel: { radius: number; width: number },
+    private readonly air: Air = { wet: false, sky: CLEAR.sky },
+  ) {
+    this.#tint.set(air.sky);
     this.#marks = new TyreMarks(wheel.width);
     this.group.add(this.#marks.mesh, this.#particles.points);
   }
@@ -38,7 +55,7 @@ export class DrivingEffects {
           .applyQuaternion(this.#rotation)
           .add(position);
         const slide = slideShare(wheel);
-        const { trail } = SURFACE_LOOKS[wheel.surface];
+        const { trail } = lookOf(wheel.surface, this.air.wet);
         this.#marks.roll(index, this.#place, Math.min(0.55, trail * 0.7 + slide * 0.4));
         this.#throw(wheel, index, slide, Math.abs(forwardSpeed), velocity, elapsedSeconds);
       });
@@ -55,21 +72,21 @@ export class DrivingEffects {
     elapsedSeconds: number,
   ): void {
     if (!surface) return;
-    const look = SURFACE_LOOKS[surface];
-    // The cloud comes from the rear wheels, which run in the wake of the car.
-    const rear = index >= 2;
-    const dustRate = rear ? look.dust * (clamp(speed / 28, 0, 1) * 26 + slide * 22) : 0;
-    const clodRate = look.clods * (slide * 34 + clamp((speed - 8) / 30, 0, 1) * (rear ? 9 : 4));
-    // Asphalt gives smoke, and only when the tyre slides.
-    const smokeRate = surface === 'asphalt' ? Math.max(0, slide - 0.3) * 30 : 0;
-    const kinds = [
-      { rate: dustRate + smokeRate, clod: false, color: look.dustColor },
-      { rate: clodRate, clod: true, color: look.clodColor },
-    ];
-    kinds.forEach(({ rate, clod, color }, kind) => {
-      const slot = index * 2 + kind;
-      let owed = Math.min(6, (this.#owed[slot] ?? 0) + rate * elapsedSeconds);
-      for (; owed >= 1; owed -= 1) this.#particles.add(this.#place, velocity, color, clod);
+    const look = lookOf(surface, this.air.wet);
+    const rates: Record<Kind, number> = {
+      ...thrownBy(look, slide, speed, index >= 2),
+      // Asphalt gives smoke, and only when the tyre slides.
+      smoke: surface === 'asphalt' && !this.air.wet ? Math.max(0, slide - 0.3) * 30 : 0,
+    };
+    KINDS.forEach((kind, k) => {
+      const slot = index * KINDS.length + k;
+      let owed = Math.min(6, (this.#owed[slot] ?? 0) + rates[kind] * elapsedSeconds);
+      for (; owed >= 1; owed -= 1) {
+        this.#color.set(kind === 'clods' ? look.clodColor : look.dustColor);
+        if (kind === 'spray') this.#color.setScalar(1).lerp(this.#tint, 0.8);
+        else if (kind === 'dust') this.#color.lerp(this.#tint, 0.15);
+        this.#particles.add(this.#place, velocity, this.#color, kind);
+      }
       this.#owed[slot] = owed;
     });
   }
@@ -82,21 +99,85 @@ export function slideShare({ surface, slipRatio, slipAngle }: WheelState): numbe
   return clamp((slip - 0.7) / 1.8, 0, 1);
 }
 
-const PARTICLES = 420;
+const PARTICLES = 640;
 const GRAVITY = 9.81;
+
+/** How each kind is born, lives and disappears. Pairs are limits of a random value. */
+interface Behaviour {
+  life: [number, number];
+  /** Upward speed, in m/s, and part of the speed of the car that it keeps. */
+  rise: [number, number];
+  carried: number;
+  /** Sideways speed, in m/s. */
+  spread: number;
+  /** Size in metres when it is born, and how much it grows. */
+  size: [number, number];
+  growth: number;
+  opacity: number;
+  /** Solid pieces fall and bounce; the others float and slow down. */
+  solid: boolean;
+}
+
+const BEHAVIOURS: Record<Kind, Behaviour> = {
+  dust: {
+    life: [2, 3.4],
+    rise: [0.4, 1.1],
+    carried: 0.4,
+    spread: 1.4,
+    size: [0.7, 1],
+    growth: 3.4,
+    opacity: 0.5,
+    solid: false,
+  },
+  smoke: {
+    life: [1.2, 2.2],
+    rise: [0.4, 1],
+    carried: 0.15,
+    spread: 1,
+    size: [0.4, 0.6],
+    growth: 2.2,
+    opacity: 0.3,
+    solid: false,
+  },
+  spray: {
+    life: [0.35, 0.7],
+    rise: [0.8, 1.9],
+    carried: 0.55,
+    spread: 1.8,
+    size: [0.35, 0.6],
+    growth: 1.6,
+    opacity: 0.28,
+    solid: false,
+  },
+  // Stones leave the tread against the travel, much slower than the car.
+  clods: {
+    life: [0.8, 1.4],
+    rise: [1.4, 4.6],
+    carried: 0.5,
+    spread: 2.8,
+    size: [0.05, 0.14],
+    growth: 0,
+    opacity: 1,
+    solid: true,
+  },
+};
+
+const between = ([low, high]: readonly [number, number]) => low + Math.random() * (high - low);
 
 /** Fixed set of particles; a new one takes the place of the oldest. */
 class Particles {
   readonly points: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
   readonly #places = new Float32Array(PARTICLES * 3);
   readonly #colors = new Float32Array(PARTICLES * 3);
-  /** Size in metres and opacity. */
-  readonly #looks = new Float32Array(PARTICLES * 2);
+  /** Size in metres, opacity, turn in radians, and 1 for the soft ones. */
+  readonly #looks = new Float32Array(PARTICLES * 4);
   readonly #speeds = new Float32Array(PARTICLES * 3);
   readonly #ages = new Float32Array(PARTICLES).fill(1);
   readonly #lives = new Float32Array(PARTICLES).fill(1);
-  readonly #clods = new Uint8Array(PARTICLES);
-  readonly #color = new THREE.Color();
+  readonly #sizes = new Float32Array(PARTICLES);
+  /** Height of the ground where the particle was born. */
+  readonly #grounds = new Float32Array(PARTICLES);
+  readonly #kinds = new Array<Kind>(PARTICLES).fill('dust');
   #next = 0;
 
   constructor() {
@@ -104,7 +185,7 @@ class Particles {
     for (const [name, data, size] of [
       ['position', this.#places, 3],
       ['color', this.#colors, 3],
-      ['look', this.#looks, 2],
+      ['look', this.#looks, 4],
     ] as const) {
       geometry.setAttribute(
         name,
@@ -128,30 +209,26 @@ class Particles {
     };
   }
 
-  add(place: THREE.Vector3, car: VehicleState['velocity'], color: number, clod: boolean): void {
+  add(place: THREE.Vector3, car: VehicleState['velocity'], color: THREE.Color, kind: Kind): void {
     const i = this.#next;
     this.#next = (i + 1) % PARTICLES;
-    const spread = (size: number) => (Math.random() - 0.5) * size;
+    const { life, rise, carried, spread, size, solid } = BEHAVIOURS[kind];
+    const aside = (width: number) => (Math.random() - 0.5) * width;
     this.#places.set(
-      [place.x + spread(0.3), place.y + (clod ? 0.08 : 0.25), place.z + spread(0.3)],
+      [place.x + aside(0.3), place.y + (solid ? 0.08 : 0.2), place.z + aside(0.3)],
       i * 3,
     );
-    // Clods leave the tread against the travel; dust is dragged along for a moment.
-    const carried = clod ? 0.35 : 0.22;
-    const wide = clod ? 2.6 : 1.2;
     this.#speeds.set(
-      [
-        car.x * carried + spread(wide),
-        clod ? 1.5 + Math.random() * 3 : 0.4 + Math.random() * 0.7,
-        car.z * carried + spread(wide),
-      ],
+      [car.x * carried + aside(spread), between(rise), car.z * carried + aside(spread)],
       i * 3,
     );
-    this.#color.set(color).multiplyScalar(0.85 + Math.random() * 0.25);
-    this.#color.toArray(this.#colors, i * 3);
+    color.multiplyScalar(0.8 + Math.random() * 0.32).toArray(this.#colors, i * 3);
     this.#ages[i] = 0;
-    this.#lives[i] = clod ? 0.7 + Math.random() * 0.4 : 1.6 + Math.random() * 1.2;
-    this.#clods[i] = clod ? 1 : 0;
+    this.#lives[i] = between(life);
+    this.#sizes[i] = between(size);
+    this.#grounds[i] = place.y;
+    this.#kinds[i] = kind;
+    this.#looks.set([0, 0, Math.random() * Math.PI * 2, solid ? 0 : 1], i * 4);
   }
 
   update(elapsedSeconds: number): void {
@@ -161,44 +238,60 @@ class Particles {
       const age = (this.#ages[i] ?? life) + elapsedSeconds;
       this.#ages[i] = age;
       const share = age / life;
+      const look = i * 4;
       if (share >= 1) {
-        this.#looks[i * 2 + 1] = 0;
+        this.#looks[look + 1] = 0;
         continue;
       }
-      const clod = this.#clods[i] === 1;
-      for (let axis = 0; axis < 3; axis += 1) {
-        const k = i * 3 + axis;
-        let speed = this.#speeds[k] ?? 0;
-        if (clod) speed -= axis === 1 ? GRAVITY * elapsedSeconds : 0;
-        else speed *= drag;
-        this.#speeds[k] = speed;
-        this.#places[k] = (this.#places[k] ?? 0) + speed * elapsedSeconds;
+      const { solid, growth, opacity } = BEHAVIOURS[this.#kinds[i] ?? 'dust'];
+      if (solid) this.#fall(i, elapsedSeconds);
+      for (let k = i * 3; k < i * 3 + 3; k += 1) {
+        if (!solid) this.#speeds[k] = (this.#speeds[k] ?? 0) * drag;
+        this.#places[k] = (this.#places[k] ?? 0) + (this.#speeds[k] ?? 0) * elapsedSeconds;
       }
-      this.#looks[i * 2] = clod ? 0.07 : 0.5 + 2.6 * Math.sqrt(share);
-      this.#looks[i * 2 + 1] = clod ? 1 - share ** 4 : 0.34 * (1 - share) * Math.min(1, share * 12);
+      this.#looks[look] = (this.#sizes[i] ?? 0) + growth * Math.sqrt(share);
+      this.#looks[look + 1] = solid
+        ? 1 - share ** 4
+        : opacity * (1 - share) ** 1.5 * Math.min(1, age * 12);
+      this.#looks[look + 2] = (this.#looks[look + 2] ?? 0) + elapsedSeconds * (solid ? 14 : 0.3);
     }
     for (const attribute of Object.values(this.points.geometry.attributes)) {
       if (attribute instanceof THREE.BufferAttribute) attribute.needsUpdate = true;
     }
   }
+
+  /** Gravity, and a short bounce when the stone meets the ground. */
+  #fall(i: number, elapsedSeconds: number): void {
+    const [x, y, z] = [i * 3, i * 3 + 1, i * 3 + 2];
+    const speed = (this.#speeds[y] ?? 0) - GRAVITY * elapsedSeconds;
+    const ground = this.#grounds[i] ?? 0;
+    if (speed < 0 && (this.#places[y] ?? 0) <= ground) {
+      this.#places[y] = ground;
+      this.#speeds[x] = (this.#speeds[x] ?? 0) * 0.55;
+      this.#speeds[y] = speed * -0.35;
+      this.#speeds[z] = (this.#speeds[z] ?? 0) * 0.55;
+    } else this.#speeds[y] = speed;
+  }
 }
 
 const PARTICLE_VERTEX = `
 attribute vec3 color;
-attribute vec2 look;
+attribute vec4 look;
 uniform float height;
 varying vec3 vColor;
 varying float vAlpha;
 varying float vSoft;
+varying float vTurn;
 #include <fog_pars_vertex>
 void main() {
   vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * mvPosition;
-  gl_PointSize = look.y > 0.0 ? clamp(look.x * projectionMatrix[1][1] * height * 0.5 / max(-mvPosition.z, 0.1), 1.0, height * 0.6) : 0.0;
+  gl_PointSize = look.y > 0.0 ? clamp(look.x * projectionMatrix[1][1] * height * 0.5 / max(-mvPosition.z, 0.1), 1.0, height * 0.5) : 0.0;
   vColor = color;
   // Dust right in front of the lens would hide the road.
   vAlpha = look.y * smoothstep(0.6, 2.5, -mvPosition.z);
-  vSoft = step(0.2, look.x);
+  vSoft = look.w;
+  vTurn = look.z;
   #include <fog_vertex>
 }`;
 
@@ -206,12 +299,20 @@ const PARTICLE_FRAGMENT = `
 varying vec3 vColor;
 varying float vAlpha;
 varying float vSoft;
+varying float vTurn;
 #include <fog_pars_fragment>
 void main() {
-  float d = length(gl_PointCoord - 0.5) * 2.0;
-  float alpha = vAlpha * mix(step(d, 0.9), exp(-3.0 * d * d) * smoothstep(1.0, 0.7, d), vSoft);
+  vec2 p = (gl_PointCoord - 0.5) * 2.0;
+  p = mat2(cos(vTurn), -sin(vTurn), sin(vTurn), cos(vTurn)) * p;
+  float d = length(p);
+  // Clouds have uneven edges; stones are angular, with a lighter side.
+  float angle = atan(p.y, p.x);
+  float uneven = d * (1.0 + 0.16 * sin(angle * 3.0) + 0.1 * sin(angle * 5.0 + 1.7));
+  float cloud = exp(-3.0 * uneven * uneven) * smoothstep(1.0, 0.65, d);
+  float stone = step(max(abs(p.x) + 0.35 * p.y, abs(p.y) * 1.25 + 0.3 * abs(p.x)), 0.68);
+  float alpha = vAlpha * mix(stone, cloud, vSoft);
   if (alpha < 0.004) discard;
-  gl_FragColor = vec4(vColor, alpha);
+  gl_FragColor = vec4(vColor * mix(0.75 + 0.5 * step(0.0, p.x + p.y), 1.0, vSoft), alpha);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   #include <fog_fragment>

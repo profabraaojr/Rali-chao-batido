@@ -1,10 +1,13 @@
 import { clamp, ramp } from '../core/vec';
+import { EngineHeat } from './heat';
 import { fullThrottleTorque, type VehicleSpec } from './spec';
 
 const RPM_TO_RAD = Math.PI / 30;
 
 /** Pause between automatic shifts, in seconds. Avoids hunting between two gears. */
 const AUTO_SHIFT_PAUSE = 0.5;
+
+const PRESSURE_DROP_SECONDS = 0.25;
 
 /**
  * Engine, automatic clutch, gearbox and limited slip differentials: one for each driven axle and,
@@ -18,13 +21,21 @@ export class Drivetrain {
   #shiftTimer = 0;
   #sinceShift = AUTO_SHIFT_PAUSE;
   #fuelCut = false;
+  #pressure = 0;
+  readonly heat: EngineHeat;
 
   constructor(private readonly spec: VehicleSpec) {
     this.#engineSpeed = spec.engine.idleRpm * RPM_TO_RAD;
+    this.heat = new EngineHeat(spec);
   }
 
   get rpm(): number {
     return this.#engineSpeed / RPM_TO_RAD;
+  }
+
+  /** Pressure of the turbo, from 0 to 1. Always 0 in the engines without extra pressure. */
+  get boost(): number {
+    return this.spec.engine.turbo.boost > 0 ? this.#pressure : 0;
   }
 
   get shifting(): boolean {
@@ -42,6 +53,8 @@ export class Drivetrain {
     this.#shiftTimer = 0;
     this.#sinceShift = AUTO_SHIFT_PAUSE;
     this.#fuelCut = false;
+    this.#pressure = 0;
+    this.heat.reset();
   }
 
   shiftTo(gear: number): void {
@@ -93,16 +106,22 @@ export class Drivetrain {
     const idle = clamp((engine.idleRpm + 100 - this.rpm) / 200, 0, 1) * 0.6;
     const opening = this.#fuelCut || this.shifting ? 0 : Math.max(throttle, idle);
     const friction = engine.frictionTorque * (0.35 + 0.65 * (this.rpm / engine.limiterRpm));
-    const engineTorque =
-      opening * fullThrottleTorque(engine.torqueCurve, this.rpm) - (1 - opening) * friction;
+    this.#updatePressure(dt, opening);
+    const combustion =
+      opening *
+      fullThrottleTorque(engine.torqueCurve, this.rpm) *
+      (1 + engine.turbo.boost * this.#pressure) *
+      this.heat.strength;
+    this.heat.add(combustion * this.#engineSpeed * dt);
+    const engineTorque = combustion - (1 - opening) * friction;
 
     // The driver slips the clutch at low speed, as in a standing start.
     const biteEnd = 2000 + 1200 * throttle;
-    const bite = Math.max(
-      ramp(this.rpm, 1000, biteEnd) * (throttle > 0.02 ? 1 : 0),
-      ramp(gearboxSpeed / RPM_TO_RAD, 900, 2200),
-    );
-    const capacity = this.shifting ? 0 : transmission.clutchTorque * bite;
+    const slipping = throttle > 0.02 ? ramp(this.rpm, 1000, biteEnd) : 0;
+    const closed = ramp(gearboxSpeed / RPM_TO_RAD, 900, 2200);
+    const capacity = this.shifting
+      ? 0
+      : Math.max(transmission.launchTorque * slipping, transmission.clutchTorque * closed);
     const shares = [transmission.frontShare, 1 - transmission.frontShare];
     const shareSquares = shares.reduce((sum, share) => sum + share * share, 0);
     const wheelSideInertia = (2 * wheel.inertia) / shareSquares / (ratio * ratio);
@@ -118,18 +137,28 @@ export class Drivetrain {
     const [fl = 0, fr = 0, rl = 0, rr = 0] = speeds;
     let toRear = 0;
     if (shares.every((share) => share > 0) && !openCenter) {
-      const limit = transmission.centerPreload + transmission.centerLock * Math.abs(total);
+      const { preload, lock } = transmission.centerDifferential;
+      const limit = preload + lock * Math.abs(total);
       toRear = clamp((((fl + fr - rl - rr) / 2) * wheel.inertia) / dt, -limit, limit);
     }
     return shares.flatMap((share, axle) => {
       if (share === 0) return [0, 0];
       const torque = total * share + (axle === 0 ? -toRear : toRear);
-      const limit =
-        transmission.differentialPreload + transmission.differentialLock * Math.abs(torque);
+      const { preload, lock } =
+        axle === 0 ? transmission.frontDifferential : transmission.rearDifferential;
+      const limit = preload + lock * Math.abs(torque);
       const difference = axle === 0 ? fl - fr : rl - rr;
       const transfer = clamp((difference * wheel.inertia) / (2 * dt), -limit, limit);
       return [torque / 2 - transfer, torque / 2 + transfer];
     });
+  }
+
+  /** The pressure follows the throttle and the engine speed late, and drops when lifting off. */
+  #updatePressure(dt: number, opening: number): void {
+    const { fullRpm, spoolSeconds } = this.spec.engine.turbo;
+    const target = opening * ramp(this.rpm, 0.45 * fullRpm, fullRpm);
+    const seconds = target > this.#pressure ? spoolSeconds : PRESSURE_DROP_SECONDS;
+    this.#pressure += (target - this.#pressure) * Math.min(1, dt / seconds);
   }
 
   #ratioOf(gear: number): number {

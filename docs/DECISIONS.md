@@ -122,3 +122,9 @@ Mudanças futuras devem citar o número da decisão, o motivo e as consequência
 72. Efeitos de terra estendidos ao Tiziu, o que encerra a restrição da decisão 65.
 73. Começar o jogo leva direto à corrida; a garagem deixa de ser o menu principal. O dinheiro compra carros, peças e aparência. Tração, diferenciais e peças entram no acerto.
 74. O perfil fica só no navegador do jogador, sem conta nem envio de dados.
+
+## R. Missão visual (30/12/2026)
+75. Peças e pneus entram primeiro no campo de provas; as corridas usam o carro original até a garagem.
+76. Técnicas de acabamento 1 a 4 aprovadas: vegetação variada, neblina, chão molhado e partículas.
+77. Identidade visual da logo oficial aprovada (fase 2). A logo tem licença própria.
+78. Autorizadas mudanças na física recomendadas pela missão, o que encerra a restrição das técnicas.

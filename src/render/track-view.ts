@@ -4,6 +4,8 @@ import type { Plant } from '../track/scenery';
 import type { Course, Stage } from '../track/stage';
 import { CELL_SIZE, roadSurface, type Terrain } from '../track/terrain';
 import { label } from './proving-ground-view';
+import { createVegetation } from './vegetation';
+import { WET_COLOR, WET_REFLECTION, WET_ROUGHNESS } from './wet-ground';
 
 /** Range of the distances stored in the road mask, in metres. */
 const MASK_RANGE = 8;
@@ -15,21 +17,22 @@ const DETAIL_DISTANCE = 190;
 /** Hills drawn beyond the grid, without collision. */
 const HORIZON = 900;
 const HORIZON_CELL = 30;
-/** Plants are drawn in groups, so that those behind the camera cost nothing. */
-const PLANT_REGION = 180;
+/** Posts are drawn in groups, so that those behind the camera cost nothing. */
+const POST_REGION = 180;
 
 /** Provisional image of a stage. Definitive materials and objects arrive in stage 4. */
 export function createTrackView(
   stage: Stage,
   words: { start: string; finish: string; split: string },
+  sky: number,
 ): THREE.Group {
   const { course } = stage;
   const group = new THREE.Group();
-  const ground = groundMaterial(course);
+  const ground = groundMaterial(course, sky);
   group.add(
     ...terrainChunks(course.terrain, ground),
     horizon(course.terrain, ground),
-    ...plants(course),
+    ...createVegetation(course),
     ...buildings(course),
     ...posts(course),
   );
@@ -79,13 +82,16 @@ function roadMask({ track, terrain }: Course): THREE.DataTexture {
 }
 
 /** Paints road, wheel tracks and pasture from the mask, so that the edges stay sharp. */
-function groundMaterial(course: Course): THREE.MeshStandardMaterial {
+function groundMaterial(course: Course, sky: number): THREE.MeshStandardMaterial {
   const { originX, originZ, columns, rows } = course.terrain;
+  const wet = course.track.weather === 'rain';
   // The textures live in the material so that they are freed together with it.
   const material = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.95 }), {
     roadMask: roadMask(course),
     speckle: speckle(),
   });
+  // Otherwise a wet track could receive the program of a dry one.
+  material.customProgramCacheKey = () => (wet ? 'wet ground' : 'dry ground');
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
       roadMask: { value: material.roadMask },
@@ -96,6 +102,7 @@ function groundMaterial(course: Course): THREE.MeshStandardMaterial {
       gravel: { value: new THREE.Color(0x8f8577) },
       grass: { value: new THREE.Color(0x77803a) },
       dryGrass: { value: new THREE.Color(0xa08a4a) },
+      sky: { value: new THREE.Color(sky) },
     });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec2 vGround;')
@@ -129,8 +136,14 @@ function groundMaterial(course: Course): THREE.MeshStandardMaterial {
         vec3 field = mix(grass, dryGrass, coarse) * (0.65 + 0.5 * fine);
         // Bare earth shows beside the road, where the ditches are.
         field = mix(dirt * 0.85, field, smoothstep(0.5, 4.5, edge + (fine - 0.5) * 2.0));
-        diffuseColor.rgb = mix(field, roadColor, road);`,
+        diffuseColor.rgb = mix(field, roadColor, road);
+        ${wet ? WET_COLOR : ''}`,
       );
+    if (!wet) return;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 sky;')
+      .replace('#include <roughnessmap_fragment>', `$&${WET_ROUGHNESS}`)
+      .replace('#include <opaque_fragment>', `${WET_REFLECTION}\n$&`);
   };
   return material;
 }
@@ -285,11 +298,10 @@ function instances(
   items: readonly Plant[],
   geometry: THREE.BufferGeometry,
   material: THREE.Material,
-  castShadow: boolean,
 ): THREE.InstancedMesh[] {
   const regions = new Map<string, Plant[]>();
   for (const item of items) {
-    const key = `${Math.floor(item.x / PLANT_REGION)},${Math.floor(item.z / PLANT_REGION)}`;
+    const key = `${Math.floor(item.x / POST_REGION)},${Math.floor(item.z / POST_REGION)}`;
     const region = regions.get(key);
     if (region) region.push(item);
     else regions.set(key, [item]);
@@ -301,34 +313,9 @@ function instances(
       matrix.makeScale(scale, scale, scale).setPosition(x, y, z);
       mesh.setMatrixAt(i, matrix);
     });
-    mesh.castShadow = castShadow;
     mesh.computeBoundingSphere();
     return mesh;
   });
-}
-
-function plants({ scenery }: Course): THREE.InstancedMesh[] {
-  const matte = (color: number) => new THREE.MeshLambertMaterial({ color, flatShading: true });
-  return [
-    ...instances(
-      scenery.trees,
-      new THREE.CylinderGeometry(0.16, 0.24, 3.4, 6).translate(0, 1.5, 0),
-      matte(0x5b4331),
-      true,
-    ),
-    ...instances(
-      scenery.trees,
-      new THREE.IcosahedronGeometry(2.1, 1).scale(1, 0.75, 1).translate(0, 4.1, 0),
-      matte(0x4c6430),
-      true,
-    ),
-    ...instances(
-      scenery.bushes,
-      new THREE.IcosahedronGeometry(0.6, 0).scale(1, 0.7, 1).translate(0, 0.25, 0),
-      matte(0x6f7a35),
-      false,
-    ),
-  ];
 }
 
 function posts({ scenery }: Course): THREE.InstancedMesh[] {
@@ -336,7 +323,6 @@ function posts({ scenery }: Course): THREE.InstancedMesh[] {
     scenery.posts.map((post) => ({ ...post, scale: 1 })),
     new THREE.BoxGeometry(0.12, 1.3, 0.12).translate(0, 0.6, 0),
     new THREE.MeshLambertMaterial({ color: 0x8d7a66 }),
-    false,
   );
 }
 

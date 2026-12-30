@@ -6,6 +6,13 @@ export const GRAVITY = 9.81;
 
 const GROUND_HALF_THICKNESS = 0.5;
 
+/** Starting it again would leave the worlds that already exist without their memory. */
+let started: Promise<void> | undefined;
+const startRapier = () => {
+  started ??= RAPIER.init();
+  return started;
+};
+
 /** Solid with constant side profile, extruded along X. See terrain/proving-ground.ts. */
 interface PrismShape {
   x: number;
@@ -19,7 +26,7 @@ export async function createPhysicsWorld(
   groundHalfSize: number,
   prisms: readonly PrismShape[] = [],
 ): Promise<RAPIER.World> {
-  await RAPIER.init();
+  await startRapier();
   const world = new RAPIER.World({ x: 0, y: -GRAVITY, z: 0 });
   world.timestep = STEP_SECONDS;
   world.createCollider(
@@ -73,7 +80,7 @@ export async function createTerrainWorld(
   trees: readonly { x: number; y: number; z: number; scale: number }[],
   buildings: readonly BoxShape[],
 ): Promise<RAPIER.World> {
-  await RAPIER.init();
+  await startRapier();
   const world = new RAPIER.World({ x: 0, y: -GRAVITY, z: 0 });
   world.timestep = STEP_SECONDS;
 

@@ -1,12 +1,32 @@
 import { compareWithExample } from '../core/validate';
 import { clamp } from '../core/vec';
+import { SURFACE_NAMES, type SurfaceName } from '../terrain/surfaces';
 
 export interface AxleSuspension {
+  travel: number;
+  /** Compression that the spring needs to carry the load of the wheel. Defines its rate. */
+  staticCompression: number;
+  /** Ride height above the original, in metres, from the seat of the spring. */
+  lift: number;
   /** Damper rates, in N·s/m. */
   compressionDamping: number;
   reboundDamping: number;
   /** Force per metre of difference between the two sides, in N/m. */
   antiRollBar: number;
+}
+
+/** Limited slip differential: constant part (N·m) and part proportional to the torque. */
+export interface Differential {
+  preload: number;
+  lock: number;
+}
+
+/** What a tyre changes on one surface, as factors of the original tyre. */
+export interface TireOnSurface {
+  grip: number;
+  rollingResistance: number;
+  /** Slip of the peak force. Less slip answers sooner; more slip forgives more. */
+  peakSlip: number;
 }
 
 /** Vehicle data in SI units, loaded from content/vehicles. Forward is +Z and left is +X. */
@@ -27,11 +47,10 @@ export interface VehicleSpec {
     loadSensitivity: number;
     /** Distance the tyre rolls until the force builds up, in metres. */
     relaxationLength: number;
+    /** Surfaces that are not listed behave as with the original tyre. */
+    surfaces?: Partial<Record<SurfaceName, TireOnSurface>>;
   };
   suspension: {
-    travel: number;
-    /** Compression at rest. Defines the spring rate from the load of each wheel. */
-    staticCompression: number;
     front: AxleSuspension;
     rear: AxleSuspension;
   };
@@ -43,6 +62,16 @@ export interface VehicleSpec {
     /** Engine braking torque at the limiter. */
     frictionTorque: number;
     inertia: number;
+    turbo: {
+      /** Torque added to the curve at full pressure, as a fraction of it. */
+      boost: number;
+      /** Time constant of the pressure, with the engine at `fullRpm` or more. */
+      spoolSeconds: number;
+      /** Lowest engine speed that gives full pressure. */
+      fullRpm: number;
+    };
+    /** Heat stored per degree (J/K) and lost per degree at speed (W/K). */
+    cooling: { heatCapacity: number; conductance: number };
   };
   transmission: {
     gears: number[];
@@ -50,17 +79,26 @@ export interface VehicleSpec {
     final: number;
     efficiency: number;
     clutchTorque: number;
+    /** Highest torque that the driver lets through while slipping the clutch at the start. */
+    launchTorque: number;
     shiftSeconds: number;
-    /** Limited slip differential: constant part (N·m) and part proportional to the torque. */
-    differentialPreload: number;
-    differentialLock: number;
     /** Part of the torque sent to the front axle: 1 is front wheel drive, 0 is rear wheel drive. */
     frontShare: number;
-    /** Centre differential of the cars that drive both axles, with the same two parts. */
-    centerPreload: number;
-    centerLock: number;
+    frontDifferential: Differential;
+    /** Only used by the cars that drive both axles. */
+    centerDifferential: Differential;
+    rearDifferential: Differential;
   };
-  brakes: { torque: number; frontShare: number; handbrakeTorque: number };
+  brakes: {
+    torque: number;
+    frontShare: number;
+    handbrakeTorque: number;
+    /** Of all the discs together: heat stored per degree (J/K) and lost per degree (W/K). */
+    heatCapacity: number;
+    conductance: number;
+    /** The pads lose strength above this temperature, in °C. */
+    fadeTemperature: number;
+  };
   steering: { lockDegrees: number; highSpeedDegrees: number };
   aerodynamics: { dragArea: number };
 }
@@ -71,11 +109,14 @@ const FREE_NUMBERS = new Set([
   'tire.loadSensitivity',
   'suspension.front.antiRollBar',
   'suspension.rear.antiRollBar',
-  'transmission.differentialPreload',
-  'transmission.differentialLock',
+  'suspension.front.lift',
+  'suspension.rear.lift',
+  'engine.turbo.boost',
   'transmission.frontShare',
-  'transmission.centerPreload',
-  'transmission.centerLock',
+  ...['front', 'center', 'rear'].flatMap((place) => [
+    `transmission.${place}Differential.preload`,
+    `transmission.${place}Differential.lock`,
+  ]),
 ]);
 
 /** Checks external vehicle data and returns an independent copy. Throws listing every problem. */
@@ -97,8 +138,18 @@ export function parseVehicleSpec(data: unknown): VehicleSpec {
     ) {
       problems.push('engine.torqueCurve: expected increasing rpm and torque of 0 or more');
     }
-    if (spec.suspension.staticCompression >= spec.suspension.travel) {
-      problems.push('suspension.staticCompression: expected less than the travel');
+    for (const axle of ['front', 'rear'] as const) {
+      const { staticCompression, lift, travel } = spec.suspension[axle];
+      const rest = staticCompression - lift;
+      if (rest <= 0 || rest >= travel) {
+        problems.push(`suspension.${axle}: expected to rest inside the travel`);
+      }
+    }
+    for (const [surface, tire] of Object.entries(spec.tire.surfaces ?? {})) {
+      if (!SURFACE_NAMES.includes(surface as SurfaceName)) {
+        problems.push(`tire.surfaces.${surface}: unknown surface`);
+      }
+      compareWithExample(tire, NEUTRAL_TIRE, new Set(), problems, `tire.surfaces.${surface}`);
     }
     const { frontShare } = spec.transmission;
     if (frontShare < 0 || frontShare > 1) {
@@ -126,7 +177,21 @@ export function fullThrottleTorque(curve: VehicleSpec['engine']['torqueCurve'], 
   return previous[1];
 }
 
-const axle: AxleSuspension = { compressionDamping: 1, reboundDamping: 1, antiRollBar: 1 };
+const NEUTRAL_TIRE: TireOnSurface = { grip: 1, rollingResistance: 1, peakSlip: 1 };
+
+/** Factors of the tyre on a surface. */
+export const tireOn = ({ tire }: VehicleSpec, surface: SurfaceName): TireOnSurface =>
+  tire.surfaces?.[surface] ?? NEUTRAL_TIRE;
+
+const axle: AxleSuspension = {
+  travel: 1,
+  staticCompression: 1,
+  lift: 0,
+  compressionDamping: 1,
+  reboundDamping: 1,
+  antiRollBar: 1,
+};
+const differential: Differential = { preload: 0, lock: 0 };
 
 /** Only the structure matters here. */
 const EXAMPLE: VehicleSpec = {
@@ -139,22 +204,37 @@ const EXAMPLE: VehicleSpec = {
   trackWidth: 1,
   wheel: { radius: 1, width: 1, inertia: 1 },
   tire: { grip: 1, loadSensitivity: 0, relaxationLength: 1 },
-  suspension: { travel: 1, staticCompression: 1, front: axle, rear: axle },
-  engine: { torqueCurve: [], idleRpm: 1, limiterRpm: 1, frictionTorque: 1, inertia: 1 },
+  suspension: { front: axle, rear: axle },
+  engine: {
+    torqueCurve: [],
+    idleRpm: 1,
+    limiterRpm: 1,
+    frictionTorque: 1,
+    inertia: 1,
+    turbo: { boost: 0, spoolSeconds: 1, fullRpm: 1 },
+    cooling: { heatCapacity: 1, conductance: 1 },
+  },
   transmission: {
     gears: [],
     reverse: 1,
     final: 1,
     efficiency: 1,
     clutchTorque: 1,
+    launchTorque: 1,
     shiftSeconds: 1,
-    differentialPreload: 0,
-    differentialLock: 0,
     frontShare: 0,
-    centerPreload: 0,
-    centerLock: 0,
+    frontDifferential: differential,
+    centerDifferential: differential,
+    rearDifferential: differential,
   },
-  brakes: { torque: 1, frontShare: 1, handbrakeTorque: 1 },
+  brakes: {
+    torque: 1,
+    frontShare: 1,
+    handbrakeTorque: 1,
+    heatCapacity: 1,
+    conductance: 1,
+    fadeTemperature: 1,
+  },
   steering: { lockDegrees: 1, highSpeedDegrees: 1 },
   aerodynamics: { dragArea: 1 },
 };

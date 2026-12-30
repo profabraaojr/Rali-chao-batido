@@ -83,12 +83,12 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
     { car = chosen, ready = play } = {},
   ): Promise<void> {
     closeActivity();
-    menu.show('Chão Batido', [element('p', text.loading)]);
+    menu.show('Chão Batido', [element('p', text.loading)], [], false, 'full');
     // Two frames guarantee that the message is drawn before the work blocks the page.
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     try {
       activity = await create(await load(car));
-      view.show(activity.scenery);
+      view.show(activity.scenery, activity.atmosphere);
       clock = createClock();
       ready();
     } catch (error) {
@@ -156,11 +156,11 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
         {
           label: text.menu.provingGround,
           action: () =>
-            open((car) =>
-              ProvingGround.create(structuredClone(chosen.spec), car, camera, roots, text, locale),
-            ),
+            open((car) => ProvingGround.create(chosen, car, camera, roots, text, locale)),
         },
       ],
+      false,
+      'full',
     );
   }
 

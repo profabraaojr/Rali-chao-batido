@@ -75,6 +75,39 @@ test('changes and restores the tuning, and hides the panels', async ({ page }) =
   await expect(page.getByRole('table')).toBeHidden();
 });
 
+test('installs parts, adjusts them and goes back to the original car', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const problems = await open(page);
+  const panel = page.locator('.preparation');
+  await expect(panel.getByRole('status')).toHaveText('120 cv · 150 N·m · 980 kg');
+
+  await panel.getByText('Motor', { exact: true }).click();
+  await panel.getByRole('combobox', { name: 'Turbo' }).selectOption('Nível 3');
+  await expect(panel.getByRole('status')).toHaveText(/^1[3-6]\d cv · 1\d\d N·m · 1000 kg$/);
+
+  await panel.getByText('Tração e diferenciais').click();
+  const center = panel.getByRole('combobox', { name: 'Diferencial central' });
+  await expect(center).toBeDisabled();
+  await panel.getByRole('combobox', { name: 'Conversão de tração' }).selectOption('4x4');
+  await expect(panel.getByRole('status')).toContainText('1075 kg');
+  const share = panel.getByRole('slider', { name: 'Torque na dianteira' });
+  await expect(share).toBeDisabled();
+  await center.selectOption('Competição');
+  await share.fill('0.4');
+  await expect(share).toHaveValue('0.4');
+  await page.screenshot({ path: test.info().outputPath('preparation.png') });
+
+  await page.keyboard.down('KeyW');
+  await expect.poll(() => speed(page), SLOW).toBeGreaterThan(10);
+  await page.keyboard.up('KeyW');
+  await expect(page.getByTestId('engine-temperature')).toHaveText(/^9\d °C$/);
+
+  await panel.getByRole('button', { name: 'Voltar ao original' }).click();
+  await expect(panel.getByRole('status')).toHaveText('120 cv · 150 N·m · 980 kg');
+  await expect(share).toBeDisabled();
+  expect(problems).toEqual([]);
+});
+
 test('follows the window size', async ({ page }) => {
   await open(page);
   await page.setViewportSize({ width: 700, height: 900 });

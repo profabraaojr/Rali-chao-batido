@@ -74,6 +74,7 @@ tipos, compilação e abertura no navegador.
 
 - Código: [MIT](LICENSE).
 - Arte, som, textos e dados de pistas, em `content/`: [CC BY 4.0](LICENSE-CC-BY-4.0.txt), com crédito a "Chão Batido".
+- Logo, em `content/brand/`: [licença própria](content/brand/LICENSE.md).
 - Dependências: [lista completa](docs/DEPENDENCIES.md). Skills de terceiros: [registro](docs/third-party/README.md).
 
 O desenvolvimento conta com assistência de inteligência artificial (Claude Code), sob direção e aprovação do criador.

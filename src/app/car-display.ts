@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { CarAssets } from '../assets/car-assets';
 import type { CarCamera } from '../camera/car-camera';
-import { DrivingEffects } from '../render/driving-effects';
+import { type Air, DrivingEffects } from '../render/driving-effects';
 import { VehicleView } from '../render/vehicle-view';
 import { interpolate } from '../vehicle/interpolate';
 import type { Vehicle, VehicleState } from '../vehicle/vehicle';
@@ -22,11 +22,12 @@ export class CarDisplay {
     private readonly assets: CarAssets,
     private readonly camera: CarCamera,
     private readonly groundAt?: (x: number, z: number) => number,
+    air?: Air,
   ) {
     this.#previous = this.#current = vehicle.state();
     this.view = new VehicleView(assets.model, this.#current, vehicle.spec);
     this.scenery.add(this.view.group);
-    this.#effects = new DrivingEffects(vehicle.spec.wheel);
+    this.#effects = new DrivingEffects(vehicle.spec.wheel, air);
     this.scenery.add(this.#effects.group);
     camera.mounts = assets.files.cameras;
     camera.cut();

@@ -21,6 +21,9 @@ interface Setting {
 /** Highest point of the torque curve, used as the measure of engine strength. */
 const peakTorque = (spec: VehicleSpec) => Math.max(...spec.engine.torqueCurve.map(([, t]) => t));
 
+const drivenDifferential = ({ transmission }: VehicleSpec) =>
+  transmission.frontShare > 0 ? transmission.frontDifferential : transmission.rearDifferential;
+
 function settings(original: VehicleSpec): Setting[] {
   return [
     {
@@ -128,9 +131,10 @@ function settings(original: VehicleSpec): Setting[] {
       max: 100,
       step: 5,
       unit: '%',
-      read: (s) => s.transmission.differentialLock * 100,
+      read: (s) => drivenDifferential(s).lock * 100,
       write: (s, v) => {
-        s.transmission.differentialLock = v / 100;
+        s.transmission.frontDifferential.lock = v / 100;
+        s.transmission.rearDifferential.lock = v / 100;
       },
     },
   ];

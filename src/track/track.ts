@@ -55,13 +55,36 @@ export interface Track {
   splits: { forward: number[]; reverse: number[] };
   /** Warnings of the co-driver for each direction, in order. */
   notes: { forward: PaceNote[]; reverse: PaceNote[] };
+  /** Light and fog. Day when it is missing. See render/atmosphere.ts. */
+  timeOfDay?: TimeOfDay;
+  /**
+   * Only the image. The grip comes from the surfaces, and a muddy road needs `wetDirt`.
+   * Dry when it is missing.
+   */
+  weather?: Weather;
   terrain: { seed: number; hillHeight: number; hillSize: number };
   /** Objects per hectare, away from the road. */
-  vegetation: { seed: number; trees: number; bushes: number };
+  vegetation: {
+    seed: number;
+    trees: number;
+    bushes: number;
+    /** Species and how they fill the sides of the road. Cerrado when it is missing. */
+    kind?: VegetationKind;
+  };
   /** Parts of the road with fences on both sides. */
   fences: { from: number; to: number }[];
   buildings: Building[];
 }
+
+/** Plants of each kind of place. See render/vegetation.ts. */
+export const VEGETATION_KINDS = ['cerrado', 'cane', 'forest'] as const;
+export type VegetationKind = (typeof VEGETATION_KINDS)[number];
+
+export const TIMES_OF_DAY = ['morning', 'day', 'evening'] as const;
+export type TimeOfDay = (typeof TIMES_OF_DAY)[number];
+
+export const WEATHERS = ['dry', 'rain'] as const;
+export type Weather = (typeof WEATHERS)[number];
 
 export type Direction = 'forward' | 'reverse';
 
@@ -122,6 +145,17 @@ export function parseTrack(data: unknown): Track {
     }
     if (track.points.some(({ width }) => width > MAX_WIDTH)) {
       problems.push(`points: expected at most ${MAX_WIDTH} m of width`);
+    }
+    const { timeOfDay, weather } = track;
+    if (weather !== undefined && !WEATHERS.includes(weather)) {
+      problems.push(`weather: unknown "${weather}"`);
+    }
+    if (timeOfDay !== undefined && !TIMES_OF_DAY.includes(timeOfDay)) {
+      problems.push(`timeOfDay: unknown "${timeOfDay}"`);
+    }
+    const { kind } = track.vegetation;
+    if (kind !== undefined && !VEGETATION_KINDS.includes(kind)) {
+      problems.push(`vegetation.kind: unknown "${kind}"`);
     }
     for (const kind of ['trees', 'bushes'] as const) {
       const density = track.vegetation[kind];
