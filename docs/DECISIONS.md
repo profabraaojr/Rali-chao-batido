@@ -128,3 +128,4 @@ Mudanças futuras devem citar o número da decisão, o motivo e as consequência
 76. Técnicas de acabamento 1 a 4 aprovadas: vegetação variada, neblina, chão molhado e partículas.
 77. Identidade visual da logo oficial aprovada (fase 2). A logo tem licença própria.
 78. Autorizadas mudanças na física recomendadas pela missão, o que encerra a restrição das técnicas.
+79. Olaria com curvas mais abertas e bermas mais altas, a pedido do responsável; substitui o traçado da decisão 54.

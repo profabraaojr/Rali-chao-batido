@@ -66,8 +66,8 @@ describe('Path', () => {
 describe('Olaria', () => {
   const { path, terrain, scenery } = course;
 
-  it('has about 3.2 km between the lines', () => {
-    expect(Math.abs(new Stage(course, 'forward').length - 3200)).toBeLessThan(60);
+  it('has about 3.1 km between the lines', () => {
+    expect(Math.abs(new Stage(course, 'forward').length - 3070)).toBeLessThan(60);
   });
 
   it('keeps gentle slopes, open curves and distant parts apart', () => {

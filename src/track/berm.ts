@@ -2,19 +2,19 @@ import { ramp } from '../core/vec';
 import type { Path } from './path';
 
 /** Curves wider than the first radius have no berm; tighter than the second, the full one. In m. */
-const FIRST_RADIUS = 150;
-const FULL_RADIUS = 70;
+const FIRST_RADIUS = 220;
+const FULL_RADIUS = 100;
 /** Half length of the average that makes each berm grow and end gradually, in metres. */
 const SMOOTHING = 22;
 
 /** Height of the crest above the road edge, and how far from the edge it is and ends. In m. */
-export const CREST = 0.5;
-const CREST_AT = 3;
-const END_AT = 8;
-/** Slope across the road in the curve, which raises its outer side: three degrees. */
-export const CROSS_SLOPE = 0.052;
+export const CREST = 1.1;
+const CREST_AT = 4.5;
+const END_AT = 10;
+/** Slope across the road in the curve, which raises its outer side: four and a half degrees. */
+export const CROSS_SLOPE = 0.08;
 /** Earth beside the outer edge that still counts as road, at full strength. */
-export const SHOULDER = 1.8;
+export const SHOULDER = 2.4;
 
 /**
  * Where the sharp curves are. One value for each sample of the road, from -1 to 1: the size is the

@@ -53,3 +53,21 @@ berma).
 - Os melhores tempos anteriores ficam guardados e marcados como "física anterior".
 - O traçado da Olaria não mudou. O terreno ao lado das curvas fechadas, sim.
 - Não testado com volante ou gamepad físico. A sensação precisa da sua avaliação no celular.
+
+## Curvas mais abertas e bermas mais altas (30/12/2026)
+
+A pedido do responsável, depois de jogar. **Muda o traçado aprovado da Olaria.**
+
+| Parâmetro | Antes | Depois |
+|---|---|---|
+| Raio mínimo | 52 m | 76 m |
+| Largura nas curvas | 6,6 m | até 9,2 m |
+| Comprimento entre largada e chegada | 3,23 km | 3,07 km |
+| Crista da berma | 0,5 m, a 3 m da borda, até 8 m | 1,1 m, a 4,5 m, até 10 m |
+| Inclinação transversal | 3° | 4,5° |
+| Acostamento que conta como pista | 1,8 m | 2,4 m |
+| Raio a partir do qual há berma | 150 m (completa em 70 m) | 220 m (completa em 100 m) |
+
+Parciais, cercas e avisos do navegador foram recalculados. Os melhores tempos feitos no traçado
+anterior continuam guardados, mas não são comparáveis.
+

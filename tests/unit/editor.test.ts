@@ -17,7 +17,7 @@ describe('checkCourse', () => {
   it('approves Olaria', () => {
     const { summary, findings } = checkCourse(course);
     expect(findings).toEqual([]);
-    expect(summary.length).toBeCloseTo(3231, 0);
+    expect(summary.length).toBeCloseTo(3068, 0);
   });
 
   it('finds a steep crest, a building on the road and wrong notes', () => {

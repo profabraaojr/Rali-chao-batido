@@ -17,7 +17,7 @@ export interface StageKey {
   /** Times on a wet road are apart. Missing on a dry one. */
   weather?: 'rain';
   /** Version of the physics of the cars. Missing for the first one; see PHYSICS. */
-  physics?: typeof PHYSICS;
+  physics?: number;
 }
 
 export interface StageRecord extends StageKey {
@@ -41,7 +41,7 @@ export interface Profile {
 /** Goes up whenever the format changes. Older files are then converted in `parseProfile`. */
 export const PROFILE_VERSION = 1;
 /** Goes up when a change makes old times unfair to compare with new ones. */
-export const PHYSICS = 2;
+export const PHYSICS = 3;
 
 export const createProfile = (): Profile => ({
   version: PROFILE_VERSION,
@@ -112,7 +112,8 @@ function parseRecord(data: unknown, index: number): StageRecord {
     (direction !== 'forward' && direction !== 'reverse') ||
     (preparation !== 'original' && preparation !== 'prepared') ||
     (weather !== undefined && weather !== 'rain') ||
-    (physics !== undefined && physics !== PHYSICS) ||
+    (physics !== undefined &&
+      !(typeof physics === 'number' && physics >= 2 && physics <= PHYSICS)) ||
     typeof finished !== 'number' ||
     !Number.isSafeInteger(finished) ||
     finished < 1
@@ -125,7 +126,7 @@ function parseRecord(data: unknown, index: number): StageRecord {
     car,
     preparation,
     ...(weather === 'rain' ? { weather } : {}),
-    ...(physics === PHYSICS ? { physics } : {}),
+    ...(typeof physics === 'number' ? { physics } : {}),
     finished,
     best: best === null ? null : parseAttempt(best, `${place}.best`),
   };

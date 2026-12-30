@@ -1,4 +1,4 @@
-import type { Profile } from '../game/profile';
+import { PHYSICS, type Profile } from '../game/profile';
 import type { ProfileStatus } from '../storage/profile-store';
 import { element } from './dom';
 import { formatTime } from './format';
@@ -35,7 +35,7 @@ export function profileContent(
           `${track}, ${text.menu[direction]}${weather ? ` (${words.rain})` : ''}`,
           element(
             'small',
-            `${carName(car)}${preparation === 'prepared' ? `, ${words.prepared}` : ''}${physics ? '' : `, ${words.oldPhysics}`}`,
+            `${carName(car)}${preparation === 'prepared' ? `, ${words.prepared}` : ''}${physics === PHYSICS ? '' : `, ${words.oldPhysics}`}`,
           ),
         ),
         element('td', finished.toLocaleString(locale)),

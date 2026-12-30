@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createRandom } from '../core/random';
+import { CREST, crestShape, SHOULDER } from '../track/berm';
 import type { Plant } from '../track/scenery';
 import type { Course, Stage } from '../track/stage';
 import { CELL_SIZE, roadSurface, type Terrain } from '../track/terrain';
@@ -63,7 +64,18 @@ function speckle(): THREE.Texture {
   return texture;
 }
 
-/** Texture with distance from the centre line, distance from the edge and share of gravel. */
+/** Height of the earth heaped at a cell beside a sharp curve, from 0 to 1. */
+function heap({ lateral, distance, edge, berm }: Terrain, i: number): number {
+  const strength = berm(distance[i] ?? 0);
+  if ((lateral[i] ?? 0) * strength <= 0) return 0;
+  const size = Math.abs(strength);
+  return (size * crestShape((edge[i] ?? MASK_RANGE) + size * SHOULDER)) / CREST;
+}
+
+/**
+ * Texture with distance from the centre line, distance from the edge, share of gravel and height
+ * of the berm.
+ */
 function roadMask({ track, terrain }: Course): THREE.DataTexture {
   const { columns, rows, edge, lateral, distance } = terrain;
   const data = new Uint8Array(columns * rows * 4);
@@ -73,7 +85,7 @@ function roadMask({ track, terrain }: Course): THREE.DataTexture {
     data[i * 4] = pack(lateral[i] ?? 0);
     data[i * 4 + 1] = pack(edge[i] ?? MASK_RANGE);
     data[i * 4 + 2] = roadSurface(track, distance[i] ?? 0) === 'gravel' ? 255 : 0;
-    data[i * 4 + 3] = 255;
+    data[i * 4 + 3] = Math.round(255 * Math.min(1, heap(terrain, i)));
   }
   const texture = new THREE.DataTexture(data, columns, rows);
   texture.magFilter = texture.minFilter = THREE.LinearFilter;
@@ -124,8 +136,8 @@ function groundMaterial(course: Course, sky: number): THREE.MeshStandardMaterial
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
-        vec3 mask = texture2D(
-          roadMask, ((vGround - gridOrigin) / ${CELL_SIZE.toFixed(1)} + 0.5) / gridSize).rgb;
+        vec4 mask = texture2D(
+          roadMask, ((vGround - gridOrigin) / ${CELL_SIZE.toFixed(1)} + 0.5) / gridSize);
         float side = (mask.r - 0.5) * ${(MASK_RANGE * 2).toFixed(1)};
         float edge = (mask.g - 0.5) * ${(MASK_RANGE * 2).toFixed(1)};
         float fine = texture2D(speckle, vGround / 9.0).r;
@@ -137,6 +149,12 @@ function groundMaterial(course: Course, sky: number): THREE.MeshStandardMaterial
         // Bare earth shows beside the road, where the ditches are.
         field = mix(dirt * 0.85, field, smoothstep(0.5, 4.5, edge + (fine - 0.5) * 2.0));
         diffuseColor.rgb = mix(field, roadColor, road);
+        // Berm: loose earth pushed out of the curve, darker, with a dry and pale crest.
+        float mound = smoothstep(0.1, 0.5, mask.a);
+        vec3 loose = dirt * (0.18 + 0.45 * fine);
+        float crest = smoothstep(0.8, 0.96, mask.a + (fine - 0.6) * 0.2);
+        loose = mix(loose, vec3(0.62, 0.36, 0.17) * (0.7 + 0.5 * fine), crest);
+        diffuseColor.rgb = mix(diffuseColor.rgb, loose, mound);
         ${wet ? WET_COLOR : ''}`,
       );
     if (!wet) return;
