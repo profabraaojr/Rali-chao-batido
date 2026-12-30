@@ -9,6 +9,7 @@ import { StageRun } from '../game/stage-run';
 import type { Command } from '../input/driver-input';
 import { type Atmosphere, atmosphereOf } from '../render/atmosphere';
 import { createTrackView } from '../render/track-view';
+import type { Livery } from '../render/vehicle-view';
 import { ASSISTS, type Settings } from '../storage/settings';
 import type { Stage } from '../track/stage';
 import type { Instruments } from '../ui/cluster';
@@ -52,6 +53,7 @@ export class StageRace implements Activity {
     text: Text,
     locale: string,
     private readonly onFinish: (result: RaceResult) => void,
+    livery?: Livery,
   ) {
     this.#moves = run.moves;
     // One point out of five is enough for a small map.
@@ -60,10 +62,14 @@ export class StageRace implements Activity {
       .map(({ x, z }) => [x, z]);
     const { vegetation, timeOfDay, weather } = run.stage.course.track;
     this.atmosphere = atmosphereOf(vegetation.kind, timeOfDay, weather);
-    this.#display = new CarDisplay(run.vehicle, car, camera, run.stage.course.terrain.heightAt, {
-      wet: weather === 'rain',
-      sky: this.atmosphere.sky,
-    });
+    this.#display = new CarDisplay(
+      run.vehicle,
+      car,
+      camera,
+      run.stage.course.terrain.heightAt,
+      { wet: weather === 'rain', sky: this.atmosphere.sky },
+      livery,
+    );
     this.scenery.add(
       createTrackView(run.stage, text.race, this.atmosphere.sky),
       this.#display.scenery,
@@ -85,9 +91,10 @@ export class StageRace implements Activity {
     text: Text,
     locale: string,
     onFinish: (result: RaceResult) => void,
+    livery?: Livery,
   ): Promise<StageRace> {
     const run = await StageRun.create(stage, spec);
-    return new StageRace(run, car, camera, hudRoot, log, text, locale, onFinish);
+    return new StageRace(run, car, camera, hudRoot, log, text, locale, onFinish, livery);
   }
 
   step(controls: Controls): void {

@@ -93,7 +93,8 @@
     "restartRace": "Reiniciar prova",
     "abandon": "Abandonar prova",
     "back": "Voltar",
-    "start": "Largar"
+    "start": "Largar",
+    "tagline": "A emoção do rali brasileiro!"
   },
   "race": {
     "go": "Vai!",
@@ -353,5 +354,49 @@
     "camera": "Trocar câmera",
     "reset": "Voltar à pista",
     "panel": "Painel de preparação"
+  },
+  "paint": {
+    "title": "Pintura",
+    "area": "Parte do carro",
+    "colour": "Cor",
+    "own": "Outra cor",
+    "factory": "De fábrica",
+    "finish": "Acabamento",
+    "decoration": "Decoração",
+    "racing": "De corrida",
+    "plain": "Pintura lisa",
+    "allFactory": "Tudo de fábrica",
+    "apply": "Aplicar pintura",
+    "discard": "Descartar e voltar",
+    "trying": "Pré-visualização. Toque em Aplicar pintura para guardar.",
+    "saved": "Esta é a pintura guardada.",
+    "areas": {
+      "body": "Carroceria",
+      "hood": "Capô",
+      "roof": "Teto",
+      "bumpers": "Para-choques",
+      "mirrors": "Retrovisores",
+      "spoiler": "Aerofólio",
+      "rims": "Rodas",
+      "calipers": "Pinças de freio"
+    },
+    "finishes": {
+      "gloss": "Brilhante",
+      "metallic": "Metálico",
+      "matte": "Fosco",
+      "pearl": "Perolizado"
+    },
+    "colors": {
+      "red": "Vermelho",
+      "blue": "Azul",
+      "yellow": "Amarelo",
+      "orange": "Laranja",
+      "green": "Verde",
+      "white": "Branco",
+      "black": "Preto",
+      "silver": "Prata",
+      "grey": "Cinza",
+      "purple": "Roxo"
+    }
   }
 }

@@ -2,7 +2,8 @@
 
 Vale para os arquivos desta pasta. Criada em 30/12/2026 por decisão do responsável do projeto.
 
-A imagem foi gerada com inteligência artificial a pedido do responsável do projeto.
+A logo e a paisagem de fundo dos menus foram geradas com inteligência artificial a pedido do
+responsável do projeto, e as condições abaixo valem para as duas.
 
 ## Permitido
 

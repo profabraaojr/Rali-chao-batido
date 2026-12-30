@@ -1,10 +1,12 @@
 import type { PadState } from '../input/driver-input';
 import { brandImage } from './brand';
 import { element } from './dom';
+import { type IconName, icon } from './icons';
 
 export interface MenuOption {
   label: string;
   action: () => void;
+  icon?: IconName | undefined;
 }
 
 const PAD_ACCEPT = 0;
@@ -17,7 +19,10 @@ export class Menu {
   readonly #held = new Set<number>();
   #buttons: HTMLButtonElement[] = [];
 
-  constructor(private readonly root: HTMLElement) {
+  constructor(
+    private readonly root: HTMLElement,
+    private readonly tagline: string,
+  ) {
     this.#box.className = 'panel menu';
     this.#box.setAttribute('role', 'dialog');
     this.#box.setAttribute('aria-modal', 'true');
@@ -46,8 +51,9 @@ export class Menu {
     brand: 'full' | 'mark' = 'mark',
     focused = 0,
   ): void {
-    const choices = options.map(({ label, action }) => {
-      const button = element('button', label);
+    const choices = options.map(({ label, action, icon: name }) => {
+      const button = element('button', '', element('span', label), icon('next', 'next'));
+      if (name) button.prepend(icon(name));
       button.type = 'button';
       button.addEventListener('click', action);
       return button;
@@ -62,6 +68,7 @@ export class Menu {
     body.className = 'body';
     this.#box.replaceChildren(head, body);
     this.#box.dataset.brand = brand;
+    if (brand === 'full') body.append(this.#tagline());
     if (arriving) {
       // Runs the entrance again, because the window itself stays on the page.
       this.#box.style.animation = 'none';
@@ -81,6 +88,12 @@ export class Menu {
     this.root.hidden = true;
     // Otherwise a button that no longer exists would keep the keys.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  }
+
+  #tagline(): HTMLParagraphElement {
+    const line = element('p', this.tagline);
+    line.className = 'tagline';
+    return line;
   }
 
   /** Moves and accepts with the gamepad. Call once per frame, also while closed. */

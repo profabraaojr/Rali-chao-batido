@@ -12,6 +12,7 @@ import { CarCamera } from './camera/car-camera';
 import { FixedStepClock } from './core/fixed-step';
 import { FrameRateMeter } from './core/frame-rate';
 import { measureCar } from './game/measure';
+import { factoryPaint, type PaintArea, type PaintJob } from './game/paint';
 import { StageLog } from './game/stage-log';
 import { type Command, connectedPad, DriverInput, listenToKeyboard } from './input/driver-input';
 import { View } from './render/view';
@@ -22,7 +23,9 @@ import { type Direction, parseTrack, type Track } from './track/track';
 import { element } from './ui/dom';
 import { garagePanel } from './ui/garage-panel';
 import { controlsHelp } from './ui/help';
+import { type IconName, icon } from './ui/icons';
 import { Menu, type MenuOption } from './ui/menu';
+import { paintContent } from './ui/paint-panel';
 import { profileContent, profileWarning } from './ui/profile-panel';
 import { resultContent } from './ui/result';
 import { selectText } from './ui/text';
@@ -38,7 +41,7 @@ function find<T extends HTMLElement>(id: string): T {
 
 const { locale, text } = selectText(navigator.language);
 document.documentElement.lang = locale;
-const menu = new Menu(find('menu'));
+const menu = new Menu(find('menu'), text.menu.tagline);
 
 function showError(error: unknown, explanation = text.startError): void {
   console.error(error);
@@ -126,6 +129,8 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   const preparationOf = (car: CatalogCar): Preparation =>
     profile.current.preparations?.[car.id] ?? originalCar();
   const specOf = (car: CatalogCar) => prepare(car.id, car.spec, preparationOf(car));
+  const paintOf = (car: CatalogCar): PaintJob => profile.current.paints?.[car.id] ?? factoryPaint();
+  const liveryOf = (car: CatalogCar, job = paintOf(car)) => ({ zones: car.zones, job });
 
   function race(direction: Direction): void {
     const finish = (result: RaceResult) => showResult(direction, result);
@@ -153,6 +158,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
         text,
         locale,
         finish,
+        liveryOf(chosen),
       );
     });
   }
@@ -160,6 +166,13 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   function restart(): void {
     activity?.command('restart');
     play();
+  }
+
+  /** A line of the start screen, with its drawing. */
+  function note(name: IconName, content: string): HTMLParagraphElement {
+    const line = element('p', '', icon(name), element('span', content));
+    line.className = 'note';
+    return line;
   }
 
   function showStart(): void {
@@ -171,23 +184,38 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
       'Chão Batido',
       [
         ...profileWarning(profile.status, text),
-        element('p', text.menu.subtitle),
-        element('p', `${words.time}: ${words[time]}. ${words.weather}: ${words[weather]}.`),
+        note('flag', text.menu.subtitle),
+        note('clock', `${words.time}: ${words[time]}. ${words.weather}: ${words[weather]}.`),
       ],
       [
         {
           label: `${text.menu.race}: ${track.name}, ${text.menu[direction]}`,
           action: () => race(direction),
+          icon: 'road',
         },
-        { label: text.menu.setup, action: () => showSetup() },
-        { label: `${text.menu.garage}: ${chosen.spec.name}`, action: () => showGarage(chosen) },
-        { label: text.menu.settings, action: () => showSettings(showStart) },
-        { label: text.menu.profile, action: () => showProfile() },
+        { label: text.menu.setup, action: () => showSetup(), icon: 'flag' },
+        {
+          label: `${text.menu.garage}: ${chosen.spec.name}`,
+          action: () => showGarage(chosen),
+          icon: 'garage',
+        },
+        { label: text.menu.settings, action: () => showSettings(showStart), icon: 'sliders' },
+        { label: text.menu.profile, action: () => showProfile(), icon: 'person' },
         {
           label: text.menu.provingGround,
+          icon: 'cone',
           action: () =>
             open((car) =>
-              ProvingGround.create(chosen, car, camera, roots, text, locale, preparationOf(chosen)),
+              ProvingGround.create(
+                chosen,
+                car,
+                camera,
+                roots,
+                text,
+                locale,
+                preparationOf(chosen),
+                liveryOf(chosen),
+              ),
             ),
         },
       ],
@@ -404,10 +432,54 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   /** One car on show at a time. Looking at a car does not choose it. */
   function showGarage(shown: CatalogCar): void {
     const ready = () => showGarageHome(shown);
-    open((car) => new Garage(car, specOf(shown), camera.camera, canvas, text), {
+    open((car) => new Garage(car, specOf(shown), camera.camera, canvas, text, liveryOf(shown)), {
       car: shown,
       ready,
     });
+  }
+
+  /** Colours are tried on the car and only kept when the player says so. */
+  function showPaint(shown: CatalogCar, job: PaintJob, area: PaintArea = 'body', focus = ''): void {
+    const words = text.paint;
+    const saved = JSON.stringify(paintOf(shown));
+    const changed = JSON.stringify(job) !== saved;
+    const leave = () => {
+      if (activity instanceof Garage) activity.setSpec(specOf(shown), liveryOf(shown));
+      showGarageHome(shown);
+    };
+    back = leave;
+    menu.show(
+      words.title,
+      [
+        ...paintContent({
+          areas: shown.zones.areas,
+          area,
+          job,
+          text,
+          change: (next, nextArea, key) => {
+            if (activity instanceof Garage) {
+              activity.setSpec(specOf(shown), liveryOf(shown, next));
+            }
+            showPaint(shown, next, nextArea, key);
+          },
+        }),
+        element('p', changed ? words.trying : words.saved),
+      ],
+      [
+        {
+          label: words.apply,
+          action: () => {
+            profile.update((data) => {
+              data.paints = { ...data.paints, [shown.id]: job };
+            });
+            showPaint(shown, job, area);
+          },
+        },
+        { label: changed ? words.discard : text.garage.backToGarage, action: leave },
+      ],
+      true,
+    );
+    if (focus) document.querySelector<HTMLElement>(`#menu [data-key="${focus}"]`)?.focus();
   }
 
   function showGarageHome(shown: CatalogCar, focused = 0): void {
@@ -433,6 +505,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
       ],
       [
         ...categories,
+        { label: text.paint.title, action: () => showPaint(shown, paintOf(shown)) },
         { label: words.performance, action: () => showPerformance(shown) },
         { label: words.confirm, action: confirm },
         { label: words.back, action: showStart },
@@ -529,11 +602,11 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
       text.menu.pause,
       [],
       [
-        { label: text.menu.resume, action: play },
-        { label: text.menu.restartRace, action: restart },
-        { label: text.menu.settings, action: () => showSettings(showPause) },
-        { label: text.menu.controls, action: showControls },
-        { label: text.menu.abandon, action: showStart },
+        { label: text.menu.resume, action: play, icon: 'play' },
+        { label: text.menu.restartRace, action: restart, icon: 'again' },
+        { label: text.menu.settings, action: () => showSettings(showPause), icon: 'sliders' },
+        { label: text.menu.controls, action: showControls, icon: 'keys' },
+        { label: text.menu.abandon, action: showStart, icon: 'exit' },
       ],
     );
   }
@@ -598,6 +671,8 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
     const { dataset } = document.body;
     dataset.touch = String(visible);
     dataset.fps = String(settings.current.fps);
+    // Before anything is loaded, the menus stand in front of the landscape.
+    dataset.home = String(activity === null);
     dataset.driving = activity instanceof ProvingGround ? 'ground' : 'race';
     dataset.gears = String(ASSISTS[assist].automatic === false);
   }

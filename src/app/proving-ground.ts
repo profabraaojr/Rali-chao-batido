@@ -7,6 +7,7 @@ import type { Command } from '../input/driver-input';
 import { createPhysicsWorld, groundHeight } from '../physics/world';
 import { type Atmosphere, OPEN_AIR } from '../render/atmosphere';
 import { createProvingGroundView } from '../render/proving-ground-view';
+import type { Livery } from '../render/vehicle-view';
 import { disposeTree } from '../render/view';
 import { ASSISTS, type Settings } from '../storage/settings';
 import {
@@ -67,9 +68,10 @@ export class ProvingGround implements Activity {
     private readonly text: Text,
     private readonly locale: string,
     preparation: Preparation,
+    private readonly livery: Livery,
   ) {
     this.#vehicle = new Vehicle(world, prepare(id, spec, preparation), surfaceAt);
-    this.#display = new CarDisplay(this.#vehicle, car, camera);
+    this.#display = new CarDisplay(this.#vehicle, car, camera, undefined, undefined, livery);
     this.scenery.add(
       createProvingGroundView(text.surfaces, text.places, this.atmosphere.sky),
       this.#display.scenery,
@@ -101,9 +103,10 @@ export class ProvingGround implements Activity {
     text: Text,
     locale: string,
     preparation: Preparation,
+    livery: Livery,
   ): Promise<ProvingGround> {
     const world = await createPhysicsWorld(HALF_SIZE, [...PRISMS, ...TRUNKS]);
-    return new ProvingGround(world, chosen, car, camera, roots, text, locale, preparation);
+    return new ProvingGround(world, chosen, car, camera, roots, text, locale, preparation, livery);
   }
 
   apply({ assist }: Settings): void {
@@ -172,7 +175,14 @@ export class ProvingGround implements Activity {
     disposeTree(this.#display.scenery);
     this.#vehicle = new Vehicle(this.world, spec, surfaceAt);
     Object.assign(this.#vehicle.assists, assists);
-    this.#display = new CarDisplay(this.#vehicle, this.car, this.camera);
+    this.#display = new CarDisplay(
+      this.#vehicle,
+      this.car,
+      this.camera,
+      undefined,
+      undefined,
+      this.livery,
+    );
     this.scenery.add(this.#display.scenery);
     this.#createTuning();
     this.#moveTo({ x: position.x, z: position.z, heading });

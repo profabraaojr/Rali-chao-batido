@@ -93,7 +93,8 @@
     "restartRace": "Restart stage",
     "abandon": "Abandon stage",
     "back": "Back",
-    "start": "Start"
+    "start": "Start",
+    "tagline": "The thrill of Brazilian rally!"
   },
   "race": {
     "go": "Go!",
@@ -353,5 +354,49 @@
     "camera": "Change camera",
     "reset": "Back to road",
     "panel": "Preparation panel"
+  },
+  "paint": {
+    "title": "Paint",
+    "area": "Part of the car",
+    "colour": "Colour",
+    "own": "Another colour",
+    "factory": "Factory",
+    "finish": "Finish",
+    "decoration": "Decoration",
+    "racing": "Racing",
+    "plain": "Plain paint",
+    "allFactory": "All factory",
+    "apply": "Apply paint",
+    "discard": "Discard and go back",
+    "trying": "Preview. Choose Apply paint to keep it.",
+    "saved": "This is the saved paint.",
+    "areas": {
+      "body": "Body",
+      "hood": "Bonnet",
+      "roof": "Roof",
+      "bumpers": "Bumpers",
+      "mirrors": "Mirrors",
+      "spoiler": "Wing",
+      "rims": "Wheels",
+      "calipers": "Brake calipers"
+    },
+    "finishes": {
+      "gloss": "Gloss",
+      "metallic": "Metallic",
+      "matte": "Matte",
+      "pearl": "Pearl"
+    },
+    "colors": {
+      "red": "Red",
+      "blue": "Blue",
+      "yellow": "Yellow",
+      "orange": "Orange",
+      "green": "Green",
+      "white": "White",
+      "black": "Black",
+      "silver": "Silver",
+      "grey": "Grey",
+      "purple": "Purple"
+    }
   }
 }

@@ -12,5 +12,6 @@ restante de `content/`.
 | `logo.webp` | Emblema completo: início e carregamento |
 | `wordmark.webp` | Só o letreiro e as bandeiras: demais janelas e corrida |
 | `icon-64.png`, `icon-192.png` | Ícone da aba e de atalho |
+| `menu-background.webp` | Paisagem de fundo dos menus, também gerada por IA |
 
 Cores da interface, em `src/ui/style.css`: preto, amarelo, laranja, branco e cinza metálico.

@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import type { CabinModel, CarModel, GearPart } from '../assets/car-model';
+import type { PaintJob } from '../game/paint';
 import type { VehicleSpec } from '../vehicle/spec';
 import type { VehicleState, WheelState } from '../vehicle/vehicle';
 import { BodyDirt } from './body-dirt';
 import { CabinView } from './cabin-view';
+import { applyPaint, type PaintZones } from './paint-job';
 
 /** Distance, in metres, from which each level of detail is used. */
 const LEVEL_DISTANCES = [0, 22, 70];
@@ -14,6 +16,12 @@ const LINKS: Partial<Record<GearPart, { hub: [number, number]; chassis: [number,
   arm: { hub: [-0.09, -0.1], chassis: [-0.42, -0.06] },
   shaft: { hub: [-0.05, 0], chassis: [-0.55, 0] },
 };
+
+/** The paint chosen for a car, and what its model lets be painted. */
+export interface Livery {
+  zones: PaintZones;
+  job: PaintJob;
+}
 
 /** Image of one car, which follows the state of the simulation. */
 export class VehicleView {
@@ -33,6 +41,7 @@ export class VehicleView {
     model: CarModel,
     initial: VehicleState,
     private readonly spec: VehicleSpec,
+    paint?: Livery,
   ) {
     const body = levels(model.bodies);
     this.#interior = nearOnly(model.interior.clone());
@@ -58,6 +67,8 @@ export class VehicleView {
     this.setHeadlamps(true);
     this.group.add(...this.#corners.map((corner) => corner.group));
     this.update(initial);
+    // Last, so that it also reaches the materials that were copied above.
+    if (paint) applyPaint(this.group, paint.zones, paint.job);
   }
 
   setHeadlamps(on: boolean): void {

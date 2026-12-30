@@ -1325,3 +1325,180 @@ body[data-touch="true"] .frame-rate {
     left: 12rem;
   }
 }
+
+/* Paint shop: groups of small buttons. */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.375rem;
+}
+
+.choices button[aria-pressed="true"] {
+  border-color: var(--yellow);
+  background: #4a3608;
+}
+
+.choices button.swatch {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 2px solid var(--metal-dark);
+}
+
+.choices button.swatch[aria-pressed="true"] {
+  border-color: var(--yellow);
+  outline: 2px solid var(--white);
+}
+
+.own {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.own input {
+  width: 3rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--metal-dark);
+  background: none;
+}
+
+/*
+ * Start screen and menus, after the concept of the author: the Cerrado at sunset behind, a panel
+ * with a metal frame, choices with drawings and a light on the chosen one.
+ */
+body[data-home="true"] #menu {
+  background:
+    linear-gradient(rgb(13 10 8 / 25%), rgb(13 10 8 / 45%)),
+    url("../../content/brand/menu-background.webp") center / cover no-repeat,
+    var(--black);
+}
+
+#menu:not(.beside) .menu {
+  border: 2px solid #8d949c;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, rgb(38 34 30 / 96%), rgb(13 10 8 / 96%) 55%), var(--black);
+  box-shadow:
+    0 0 0 4px rgb(13 10 8 / 85%),
+    0 1.5rem 3rem rgb(0 0 0 / 60%);
+}
+
+/* Yellow corners of the frame. */
+#menu:not(.beside) .menu::after {
+  content: "";
+  position: absolute;
+  inset: 0.375rem;
+  border-radius: 0.75rem;
+  background:
+    linear-gradient(135deg, var(--yellow) 0.75rem, transparent 0) top left / 2.5rem 2.5rem no-repeat,
+    linear-gradient(315deg, var(--yellow) 0.75rem, transparent 0) bottom right / 2.5rem 2.5rem
+    no-repeat;
+  pointer-events: none;
+}
+
+.options button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.options button > span {
+  flex: 1;
+}
+
+.options .icon,
+.note .icon {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  fill: currentcolor;
+}
+
+.options .next {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: var(--yellow);
+}
+
+.beside .options .next,
+.beside .options .icon {
+  display: none;
+}
+
+.options button:focus,
+.options button:hover {
+  border-color: var(--yellow);
+  background: linear-gradient(90deg, #7a4300, #2a1a08 70%);
+  box-shadow:
+    0 0 0.75rem rgb(255 150 0 / 65%),
+    inset 0 0 0.75rem rgb(255 150 0 / 35%);
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.note .icon {
+  fill: var(--yellow);
+}
+
+.tagline {
+  color: var(--yellow);
+  font-family: "Segoe Script", "Brush Script MT", "Snell Roundhand", cursive;
+  font-size: 1.125rem;
+  font-style: italic;
+  text-align: right;
+}
+
+.menu[data-brand="full"] .brand-full {
+  border-radius: 0.75rem;
+}
+
+/* Telephones lying down have little height. */
+@media (max-height: 480px) {
+  .menu[data-brand="full"] .note {
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+  }
+
+  .menu[data-brand="full"] .note .icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .menu[data-brand="full"] .tagline {
+    display: none;
+  }
+
+  .menu[data-brand="full"] .options .icon {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+}
+
+/* On a large screen the panel has room to breathe, as in the concept. */
+@media (min-width: 1100px) and (min-height: 640px) {
+  .menu[data-brand="full"]:has(button) {
+    grid-template-columns: minmax(0, 28rem) minmax(0, 28rem);
+    gap: 2rem;
+    max-width: 62rem;
+  }
+
+  .menu[data-brand="full"]:has(button) .brand-full {
+    width: 100%;
+  }
+
+  .menu[data-brand="full"] .options {
+    gap: 0.625rem;
+  }
+
+  .menu[data-brand="full"] .options button {
+    padding-block: 0.75rem;
+    font-size: 1.25rem;
+  }
+}

@@ -1,5 +1,6 @@
 import type { Direction } from '../track/track';
 import { findProblems, type Preparation } from '../vehicle/preparation';
+import { type PaintJob, parsePaint } from './paint';
 
 export interface Attempt {
   time: number;
@@ -31,6 +32,8 @@ export interface Profile {
   stages: StageRecord[];
   /** What is installed in each car, by its name. Missing while nothing was ever installed. */
   preparations?: Record<string, Preparation>;
+  /** Paint of each car, by its name. Missing while nothing was ever painted. */
+  paints?: Record<string, PaintJob>;
 }
 
 /** Goes up whenever the format changes. Older files are then converted in `parseProfile`. */
@@ -62,7 +65,20 @@ export function parseProfile(data: unknown): Profile {
     }
   });
   const preparations = parsePreparations((data as Record<string, unknown>).preparations);
-  return { version, car, stages: parsed, ...(preparations ? { preparations } : {}) };
+  const { paints } = data as Record<string, unknown>;
+  return {
+    version,
+    car,
+    stages: parsed,
+    ...(preparations ? { preparations } : {}),
+    ...(typeof paints === 'object' && paints !== null
+      ? {
+          paints: Object.fromEntries(
+            Object.entries(paints).map(([name, job]) => [name, parsePaint(job)]),
+          ),
+        }
+      : {}),
+  };
 }
 
 /** A preparation that the game no longer understands is dropped; the times are kept. */

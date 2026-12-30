@@ -115,3 +115,21 @@ próprio; volante entre as setas, que acompanha o carro; pedais com formato de p
 em faixas nos cantos; mapa pequeno à direita. Posição e pontos não aparecem porque o jogo ainda não
 tem adversários nem pontuação.
 
+## Fase 5, pintura (30/12/2026)
+
+**Feito:** dez cores e cor livre; acabamentos brilhante, metálico, fosco e perolizado; carroceria,
+capô, teto, rodas e pinças nos dois carros; para-choques, retrovisores e aerofólio no RX-01; pintura
+de corrida ou lisa; pré-visualização, aplicar ou descartar; gravação no perfil e uso nas corridas.
+Os modelos do Blender não mudaram.
+
+**Testado:** testes de lógica e de navegador nos dois carros.
+
+**Pendente:** adesivos, modelos de roda, para-choques e aerofólios diferentes e luzes pedem
+modelagem. No Tiziu, para-choques e retrovisores não são separados. Sem custo até existir a economia.
+
+## Menu novo (30/12/2026)
+
+Aplicado o conceito enviado pelo responsável, com a paisagem do Cerrado ao pôr do sol como fundo,
+botões com desenho e seta, brilho na opção escolhida, moldura metálica e frase de rodapé. O carro da
+arte continua não sendo um dos carros do jogo.
+

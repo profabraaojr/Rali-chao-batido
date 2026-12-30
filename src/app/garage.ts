@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { CarAssets } from '../assets/car-assets';
 import { type Atmosphere, STUDIO } from '../render/atmosphere';
-import { VehicleView } from '../render/vehicle-view';
+import { type Livery, VehicleView } from '../render/vehicle-view';
 import { disposeTree } from '../render/view';
 import { element } from '../ui/dom';
 import type { Text } from '../ui/text';
@@ -54,13 +54,14 @@ export class Garage implements Activity {
     private readonly camera: THREE.PerspectiveCamera,
     canvas: HTMLCanvasElement,
     text: Text,
+    private livery: Livery,
   ) {
     const floor = new THREE.Mesh(
       new THREE.CircleGeometry(60, 48).rotateX(-Math.PI / 2),
       new THREE.MeshStandardMaterial({ color: 0x57504a, roughness: 0.75 }),
     );
     floor.receiveShadow = true;
-    this.#car = new VehicleView(assets.model, restState(spec), spec);
+    this.#car = new VehicleView(assets.model, restState(spec), spec, this.livery);
     this.scenery.add(floor, ...workshop(), this.#car.group);
     this.#buildToolbar(text);
 
@@ -104,13 +105,18 @@ export class Garage implements Activity {
   }
 
   /** Shows the car with other data, after a change in the workshop. */
-  setSpec(spec: VehicleSpec): void {
+  setSpec(spec: VehicleSpec, livery = this.livery): void {
     this.spec = spec;
+    this.livery = livery;
     this.scenery.remove(this.#car.group);
     disposeTree(this.#car.group);
-    this.#car = new VehicleView(this.assets.model, restState(spec), spec);
+    this.#car = new VehicleView(this.assets.model, restState(spec), spec, livery);
     this.scenery.add(this.#car.group);
-    if (this.#view === 'cockpit') this.look('cockpit');
+    this.#car.setInside(this.#view === 'cockpit');
+    if (this.#view !== 'cockpit') return;
+    const zoom = this.#zoom;
+    this.look('cockpit');
+    this.#zoom = zoom;
   }
 
   look(view: GarageView): void {
