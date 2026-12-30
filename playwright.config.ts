@@ -8,7 +8,8 @@ export default defineConfig({
   timeout: 90_000,
   expect: { timeout: 20_000 },
   fullyParallel: true,
-  workers: 2,
+  // The machine of the repository has no graphics card; two pages at once starve each other.
+  workers: process.env.CI ? 1 : 2,
   forbidOnly: !!process.env.CI,
   use: {
     baseURL: 'http://127.0.0.1:4173',
