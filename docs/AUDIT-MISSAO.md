@@ -140,3 +140,11 @@ A pedido do responsável: a janela lateral saiu, porque cortava o carro. O carro
 ficha fica ao lado (acima, em tela em pé) e carros, categorias, peças e cores correm em faixas que
 rolam para os lados. O facho do farol não é desenhado na garagem. Testado em 844x390, 1280x720 e
 390x844; não testado em iPhone.
+
+## Som e abertura (30/12/2026)
+
+Som sintetizado, com volumes por categoria (`SOM.md`). Abertura com carros dirigidos pelo computador,
+quatro tomadas de câmera, logo e "Pressione Start", aceitando Enter, espaço, clique, toque e os botões
+A e Start do controle; pode ser desligada nas configurações. Não há saltos nem filme gravado: é a
+própria simulação.
+

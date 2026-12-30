@@ -2,6 +2,12 @@ import { defineConfig } from '@playwright/test';
 
 const executablePath = process.env.CHROMIUM_PATH;
 
+// The tests go straight to the menu; the opening has a test of its own.
+const skipIntro = [4173, 4174].map((port) => ({
+  origin: `http://127.0.0.1:${port}`,
+  localStorage: [{ name: 'chao-batido.settings', value: '{"intro":false}' }],
+}));
+
 export default defineConfig({
   testDir: 'tests/browser',
   // Without a graphics card the page runs slowly, so waits are longer than usual.
@@ -14,6 +20,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4173',
     locale: 'pt-BR',
+    storageState: { cookies: [], origins: skipIntro },
     actionTimeout: 30_000,
     launchOptions: executablePath ? { executablePath } : {},
   },

@@ -97,7 +97,8 @@
     "start": "Start",
     "tagline": "The thrill of Brazilian rally!",
     "driver": "Driver",
-    "audio": "Audio"
+    "audio": "Audio",
+    "press": "Press Start to play"
   },
   "race": {
     "go": "Go!",
@@ -340,7 +341,8 @@
     "auto": "automatic",
     "fps": "Show FPS",
     "top": "from above",
-    "track": "Track"
+    "track": "Track",
+    "intro": "Opening film"
   },
   "notes": {
     "beginner": "Automatic gearbox, antilock, traction and stability control.",

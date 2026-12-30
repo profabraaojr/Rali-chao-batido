@@ -1,5 +1,6 @@
 import './ui/style.css';
 import type { Activity } from './app/activity';
+import { Attract } from './app/attract';
 import { CARS, type CatalogCar, findCar } from './app/car-catalog';
 import { loadDraft } from './app/draft';
 import type { Field } from './app/field';
@@ -55,6 +56,7 @@ import { paintContent } from './ui/paint-panel';
 import { nameField, profileContent, profileWarning } from './ui/profile-panel';
 import { resultContent } from './ui/result';
 import { selectText } from './ui/text';
+import { TitleScreen } from './ui/title';
 import { TouchControls } from './ui/touch-controls';
 import { CATEGORIES, type Category, performanceTable, workshopContent } from './ui/workshop-panel';
 import { isOriginal, originalCar, type Preparation, prepare } from './vehicle/preparation';
@@ -124,6 +126,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   let chosen = findCar(profile.current.car);
   const loadedCars = new Map<string, CarAssets>();
   let activity: Activity | null = null;
+  let title: TitleScreen | null = null;
   const championshipChoice: { difficulty: Difficulty; grid: (typeof GRIDS)[number] } = {
     difficulty: 'medium',
     grid: 6,
@@ -532,7 +535,16 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   function showSettings(parent: () => void, focused = 0): void {
     back = parent;
     const words = text.settings;
-    const { camera: mode, assist, hud: level, shake, lens, touch: buttons, fps } = settings.current;
+    const {
+      camera: mode,
+      assist,
+      hud: level,
+      shake,
+      lens,
+      touch: buttons,
+      fps,
+      intro,
+    } = settings.current;
     const again = (index: number) => () => showSettings(parent, index);
     const onOff = (on: boolean) => (on ? words.on : words.off);
     menu.show(
@@ -594,6 +606,14 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
             s.fps = !fps;
           },
           again(6),
+        ),
+        choice(
+          words.intro,
+          onOff(intro),
+          (s) => {
+            s.intro = !intro;
+          },
+          again(7),
         ),
         { label: text.menu.audio, action: () => showAudio(() => showSettings(parent)) },
         { label: text.menu.back, action: parent },
@@ -883,6 +903,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   }
 
   function handle(command: Command): void {
+    if (title) return;
     if (menu.open && command === 'pause') back?.();
     else if (!activity) return;
     else if (menu.open) {
@@ -919,6 +940,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
     const visible =
       activity !== null &&
       !(activity instanceof Garage) &&
+      !(activity instanceof Attract) &&
       !menu.open &&
       (wanted === 'on' || (wanted === 'auto' && finger));
     touch.show(visible);
@@ -939,6 +961,35 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   let last = performance.now();
   let slowed = false;
 
+  /** The opening, with its film behind as soon as it is ready. */
+  function showTitle(): void {
+    title = new TitleScreen(text.menu.press, () => {
+      title = null;
+      showStart();
+    });
+    const entry = findTrack('sao-jeronimo');
+    load(chosen).then(async (assets) => {
+      if (!title) return;
+      const film = await Attract.create(
+        new Stage(courseOf(entry.track), 'forward'),
+        specOf(chosen),
+        assets,
+        liveryOf(chosen),
+        camera.camera,
+        text,
+      );
+      // The player may have started while it was being made.
+      if (!title) {
+        film.dispose();
+        return;
+      }
+      activity = film;
+      view.show(film.scenery, film.atmosphere);
+      clock = createClock();
+      title.reveal();
+    }, showError);
+  }
+
   function frame(): void {
     requestAnimationFrame(frame);
     const now = performance.now();
@@ -946,10 +997,11 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
     last = now;
 
     const pad = connectedPad();
+    title?.updatePad(pad);
     menu.updatePad(pad);
     input.updatePad(pad);
     showTouch();
-    sound.update(activity?.sound?.(throttle) ?? null, menu.open);
+    sound.update(activity?.sound?.(throttle) ?? null, menu.open || title !== null);
     // Written for the tests, which cannot hear.
     frames += 1;
     if (frames % 8 === 0) {
@@ -978,6 +1030,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   }
 
   if (direction === 'forward' || direction === 'reverse') race(direction);
+  else if (settings.current.intro && !draft) showTitle();
   else showStart();
   requestAnimationFrame(frame);
 }

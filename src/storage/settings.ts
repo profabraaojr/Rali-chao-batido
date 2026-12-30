@@ -16,6 +16,8 @@ export interface Settings {
   touch: 'auto' | 'on' | 'off';
   /** Frames per second on the screen. */
   fps: boolean;
+  /** Film of the opening, before the menu. */
+  intro: boolean;
   /** Volume of each kind of sound, in per cent. */
   volumes: Volumes;
   race: { track: string; direction: Direction; time: TimeOfDay; weather: Weather };
@@ -58,6 +60,7 @@ export const defaultSettings = (reducedMotion = false): Settings => ({
   lens: true,
   touch: 'auto',
   fps: false,
+  intro: true,
   volumes: { engine: 75, effects: 75, ambient: 75, music: 50, interface: 75 },
   race: { track: 'olaria', direction: 'forward', time: 'day', weather: 'dry' },
 });
@@ -86,6 +89,7 @@ export function parseSettings(stored: string | null, fallback = defaultSettings(
     lens: flag(data.lens, fallback.lens),
     touch: one(CHOICES.touch, data.touch, fallback.touch),
     fps: flag(data.fps, fallback.fps),
+    intro: flag(data.intro, fallback.intro),
     volumes: Object.fromEntries(
       SOUNDS.map((name) => {
         const stored = (data.volumes as Record<string, unknown> | undefined)?.[name];
