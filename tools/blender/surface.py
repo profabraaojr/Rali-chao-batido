@@ -314,8 +314,9 @@ class Body:
         l, z = corner(x)
         diagonal = unit(np.stack([np.ones(len(u)), normal[:, 0], normal[:, 1]], axis=1))
         p = self.solve(np.stack([x, l, z], axis=1) - 0.01 * diagonal, diagonal, offset)
+        # The panels on both sides must find the very same points.
         x = p[:, 0]
-        return x, p
+        return x, self.top(np.stack([u, x], axis=1), offset)
 
 
 class Mesh:

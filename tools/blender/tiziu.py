@@ -397,6 +397,8 @@ def build_trim(meshes, body, info):
         end = 1 if front else -1
         u0, u1 = sorted((mark(end * 1.69, 0.222), mark(end * (1.803 if front else 1.787), 0.505)))
         u = body.stations(u0, u1)
+        # The rounded rims end on the corner: a point just past them keeps both halves together.
+        u = np.unique([*u[(u > u0 + 0.02) & (u < u1 - 0.02)], u0, u0 + 0.013, u1 - 0.013, u1])
         offset = 0.048
         lift = lambda points, o, b=body: b.top(points, offset + o)
         x, p = body.seam(u, offset)
@@ -487,7 +489,7 @@ def build_trim(meshes, body, info):
 
 def side_offset(body, points, offset, extra, end):
     """The bumper gets thinner from the corner of the car to the arch."""
-    fade = smoothstep(1.52, 1.655, np.abs(points[:, 0]))
+    fade = smoothstep(1.45, 1.60, np.abs(points[:, 0]))
     thin = body.side(points, 0.016 + extra)
     full = body.side(points, offset + extra)
     return thin + (full - thin) * fade[:, None]
