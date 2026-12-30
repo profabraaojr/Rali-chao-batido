@@ -1,5 +1,6 @@
 import type { CatalogCar } from '../app/car-catalog';
 import { peakPower, peakTorque, ratings } from '../game/car-sheet';
+import type { VehicleSpec } from '../vehicle/spec';
 import { element } from './dom';
 import type { Text } from './text';
 
@@ -7,6 +8,8 @@ import type { Text } from './text';
 export function garagePanel(
   cars: readonly CatalogCar[],
   shown: CatalogCar,
+  /** The car with what is installed. */
+  spec: VehicleSpec,
   text: Text,
   locale: string,
   onShow: (car: CatalogCar) => void,
@@ -27,7 +30,8 @@ export function garagePanel(
     list.append(button);
   }
 
-  const { spec, sheet } = shown;
+  const { sheet } = shown;
+  const original = spec.mass === shown.spec.mass && peakPower(spec) === peakPower(shown.spec);
   const about = words.about[shown.id];
   const { frontShare, gears } = { ...spec.transmission };
   const drive = frontShare === 1 ? 'front' : frontShare === 0 ? 'rear' : 'all';
@@ -41,9 +45,14 @@ export function garagePanel(
     [words.drive, words.drives[drive]],
     [words.gearbox, `${gears.length} ${about.gearbox}`],
     [words.weight, number(spec.mass, 'kg')],
-    [words.topSpeed, number(sheet.topSpeed, 'km/h')],
-    [words.zeroToHundred, number(sheet.zeroToHundred, 's', 1)],
   ];
+  // The measured numbers of the sheet are of the original car.
+  if (original) {
+    rows.push(
+      [words.topSpeed, number(sheet.topSpeed, 'km/h')],
+      [words.zeroToHundred, number(sheet.zeroToHundred, 's', 1)],
+    );
+  }
   const data = element(
     'dl',
     '',

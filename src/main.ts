@@ -11,6 +11,7 @@ import { CarAssets } from './assets/car-assets';
 import { CarCamera } from './camera/car-camera';
 import { FixedStepClock } from './core/fixed-step';
 import { FrameRateMeter } from './core/frame-rate';
+import { measureCar } from './game/measure';
 import { StageLog } from './game/stage-log';
 import { type Command, connectedPad, DriverInput, listenToKeyboard } from './input/driver-input';
 import { View } from './render/view';
@@ -26,6 +27,8 @@ import { profileContent, profileWarning } from './ui/profile-panel';
 import { resultContent } from './ui/result';
 import { selectText } from './ui/text';
 import { TouchControls } from './ui/touch-controls';
+import { CATEGORIES, type Category, performanceTable, workshopContent } from './ui/workshop-panel';
+import { isOriginal, originalCar, type Preparation, prepare } from './vehicle/preparation';
 
 function find<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -119,6 +122,11 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
     activity?.setVisible(true);
   }
 
+  /** What is installed in a car. */
+  const preparationOf = (car: CatalogCar): Preparation =>
+    profile.current.preparations?.[car.id] ?? originalCar();
+  const specOf = (car: CatalogCar) => prepare(car.id, car.spec, preparationOf(car));
+
   function race(direction: Direction): void {
     const finish = (result: RaceResult) => showResult(direction, result);
     settings.update(({ race }) => {
@@ -131,7 +139,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
       const ready = draft ? course : { ...course, track: { ...track, timeOfDay, weather } };
       return StageRace.create(
         new Stage(ready, direction),
-        structuredClone(chosen.spec),
+        specOf(chosen),
         car,
         camera,
         hud,
@@ -139,7 +147,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
           track: track.name,
           direction,
           car: chosen.id,
-          preparation: 'original',
+          preparation: isOriginal(preparationOf(chosen)) ? 'original' : 'prepared',
           ...(ready.track.weather === 'rain' ? { weather: 'rain' as const } : {}),
         }),
         text,
@@ -178,7 +186,9 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
         {
           label: text.menu.provingGround,
           action: () =>
-            open((car) => ProvingGround.create(chosen, car, camera, roots, text, locale)),
+            open((car) =>
+              ProvingGround.create(chosen, car, camera, roots, text, locale, preparationOf(chosen)),
+            ),
         },
       ],
       false,
@@ -385,7 +395,16 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
 
   /** One car on show at a time. Looking at a car does not choose it. */
   function showGarage(shown: CatalogCar): void {
+    const ready = () => showGarageHome(shown);
+    open((car) => new Garage(car, specOf(shown), camera.camera, canvas, text), {
+      car: shown,
+      ready,
+    });
+  }
+
+  function showGarageHome(shown: CatalogCar, focused = 0): void {
     back = showStart;
+    const words = text.garage;
     const confirm = () => {
       chosen = shown;
       profile.update((data) => {
@@ -393,17 +412,107 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
       });
       showStart();
     };
-    const ready = () =>
+    const prepared = !isOriginal(preparationOf(shown));
+    const categories = CATEGORIES.map((category) => ({
+      label: text.preparation.categories[category],
+      action: () => showWorkshop(shown, category),
+    }));
+    menu.show(
+      words.title,
+      [
+        ...garagePanel(CARS, shown, specOf(shown), text, locale, showGarage),
+        ...(prepared ? [element('p', words.preparedNote)] : []),
+      ],
+      [
+        ...categories,
+        { label: words.performance, action: () => showPerformance(shown) },
+        { label: words.confirm, action: confirm },
+        { label: words.back, action: showStart },
+      ],
+      true,
+      'mark',
+      focused,
+    );
+  }
+
+  /** Saves what was installed and shows the car with it. */
+  function install(shown: CatalogCar, preparation: Preparation): void {
+    profile.update((data) => {
+      data.preparations = { ...data.preparations, [shown.id]: preparation };
+    });
+    if (activity instanceof Garage) activity.setSpec(specOf(shown));
+  }
+
+  function showWorkshop(shown: CatalogCar, category: Category, focus = ''): void {
+    const home = () => showGarageHome(shown);
+    back = home;
+    const content = workshopContent(category, {
+      carId: shown.id,
+      original: shown.spec,
+      preparation: preparationOf(shown),
+      text,
+      locale,
+      change: (preparation, key) => {
+        install(shown, preparation);
+        showWorkshop(shown, category, key);
+      },
+    });
+    menu.show(
+      text.preparation.categories[category],
+      content,
+      [
+        { label: text.garage.backToGarage, action: home },
+        {
+          label: text.preparation.reset,
+          action: () => {
+            install(shown, originalCar());
+            showWorkshop(shown, category);
+          },
+        },
+      ],
+      true,
+    );
+    // The control that was used keeps the focus, or its neighbour when it has no more levels.
+    if (!focus) return;
+    const control = (key: string) =>
+      document.querySelector<HTMLButtonElement>(`#menu [data-key="${key}"]:not(:disabled)`);
+    const other = focus.endsWith('-up')
+      ? focus.replace(/-up$/, '-down')
+      : focus.replace(/-down$/, '-up');
+    (control(focus) ?? control(other))?.focus();
+  }
+
+  function showPerformance(shown: CatalogCar): void {
+    const home = () => showGarageHome(shown);
+    back = home;
+    const spec = specOf(shown);
+    const original = { spec: shown.spec, sheet: shown.sheet };
+    const prepared = !isOriginal(preparationOf(shown));
+    const show = (sheet: typeof shown.sheet | null) =>
       menu.show(
-        text.garage.title,
-        garagePanel(CARS, shown, text, locale, showGarage),
+        text.garage.performance,
         [
-          { label: text.garage.confirm, action: confirm },
-          { label: text.garage.back, action: showStart },
+          performanceTable(text, locale, original, { spec, sheet }),
+          element('p', sheet ? text.garage.measured : text.garage.measuring),
         ],
+        [{ label: text.garage.backToGarage, action: home }],
         true,
       );
-    open((car) => new Garage(car, shown.spec, camera.camera, canvas), { car: shown, ready });
+    if (!prepared) {
+      show(shown.sheet);
+      return;
+    }
+    show(null);
+    // A frame first, so that the message is seen while the simulation works.
+    const stillHere = () => back === home;
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (!stillHere()) return;
+        measureCar(spec).then((sheet) => {
+          if (stillHere()) show(sheet);
+        }, showError);
+      }),
+    );
   }
 
   function showPause(): void {

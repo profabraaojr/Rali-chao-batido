@@ -156,6 +156,63 @@
         "engine": "2.0 turbo, inline 4 cylinders",
         "gearbox": "speeds, sequential"
       }
+    },
+    "backToGarage": "Back to garage",
+    "performance": "Performance",
+    "preparedNote": "Prepared car: its times are kept apart from those of the original.",
+    "level": "Level",
+    "of": "of",
+    "cost": "No cost for now.",
+    "nextLevel": "Next level",
+    "install": "install the next level",
+    "remove": "remove one level",
+    "doesNotFit": "Does not apply: this axle is not driven.",
+    "adjust": "Adjustments",
+    "aboutAdjust": "They apply to this car in the garage, in races and on the proving ground.",
+    "aboutConversion": "Changes the axles that push the car. Each conversion changes weight and balance.",
+    "originalCar": "Original",
+    "presentCar": "Present",
+    "braking": "Braking from 100 km/h on dirt",
+    "measuring": "Measuring in the simulation…",
+    "measured": "Values measured in the simulation itself.",
+    "zoomIn": "Closer",
+    "zoomOut": "Farther",
+    "viewsName": "Views of the car",
+    "views": {
+      "front": "Front",
+      "rear": "Rear",
+      "left": "Left side",
+      "right": "Right side",
+      "wheel": "Wheel",
+      "cockpit": "Cockpit"
+    },
+    "about_parts": {
+      "internals": "Stronger inner parts: more torque and higher revs.",
+      "intake": "Freer air intake: gain at high revs.",
+      "exhaust": "Freer, lighter exhaust: gain up high and a quicker turbo.",
+      "turbo": "Compresses the air. Higher levels give more power but fill later.",
+      "ecu": "Electronic tune: quicker turbo and a small gain.",
+      "flywheel": "The engine gains and loses revs faster.",
+      "cooling": "Bigger radiator: a prepared engine keeps its power when hot.",
+      "gearbox": "Quicker shifts and closer gears.",
+      "clutch": "Takes more torque and engages sooner.",
+      "frontDifferential": "Shares the power better between the front wheels when one slips.",
+      "centerDifferential": "Controls the split between the axles with four wheel drive.",
+      "rearDifferential": "Shares the power better between the rear wheels when one slips.",
+      "suspension": "More travel and firmness: softer landings. Allows height and stiffness.",
+      "bars": "Less body roll in curves.",
+      "discs": "Heat less in repeated braking.",
+      "calipers": "More braking force. Allows the balance to be set.",
+      "pads": "Stand higher temperatures without fading.",
+      "handbrake": "Locks the rear wheels sooner."
+    },
+    "about_tires": {
+      "original": "Standard tyre, balanced.",
+      "packed": "Best on dry packed dirt.",
+      "gravel": "Best on gravel; worse on asphalt.",
+      "mud": "Best in mud; much worse on asphalt.",
+      "mixed": "A little better everywhere.",
+      "sport": "Much better on asphalt; poor on loose ground."
     }
   },
   "profile": {
@@ -176,11 +233,12 @@
     "recovered": "The saved profile was damaged. The previous copy was recovered, and the last change may be lost.",
     "lost": "The saved profile could not be read, and a new one was created.",
     "unsaved": "This browser does not allow saving. Progress lasts until the page is closed; export it to a file.",
-    "rain": "rain"
+    "rain": "rain",
+    "prepared": "prepared"
   },
   "preparation": {
     "title": "Preparation",
-    "note": "The parts only work on the proving ground. Races use the original car.",
+    "note": "Try things here. Races use what is installed in the garage.",
     "original": "Original",
     "competition": "Competition",
     "level": "Level",

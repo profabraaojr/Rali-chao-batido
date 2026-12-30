@@ -156,6 +156,63 @@
         "engine": "2.0 turbo, 4 cilindros em linha",
         "gearbox": "marchas, sequencial"
       }
+    },
+    "backToGarage": "Voltar à garagem",
+    "performance": "Desempenho",
+    "preparedNote": "Carro preparado: os tempos ficam separados dos do carro original.",
+    "level": "Nível",
+    "of": "de",
+    "cost": "Sem custo por enquanto.",
+    "nextLevel": "Próximo nível",
+    "install": "instalar o próximo nível",
+    "remove": "retirar um nível",
+    "doesNotFit": "Não se aplica: não há tração neste eixo.",
+    "adjust": "Regulagens",
+    "aboutAdjust": "Valem para este carro, na garagem, nas corridas e no campo de provas.",
+    "aboutConversion": "Muda os eixos que empurram o carro. Cada conversão altera o peso e o equilíbrio.",
+    "originalCar": "Original",
+    "presentCar": "Atual",
+    "braking": "Freada de 100 km/h na terra",
+    "measuring": "Medindo na simulação…",
+    "measured": "Valores medidos na própria simulação.",
+    "zoomIn": "Aproximar",
+    "zoomOut": "Afastar",
+    "viewsName": "Vistas do carro",
+    "views": {
+      "front": "Frente",
+      "rear": "Traseira",
+      "left": "Lado esq.",
+      "right": "Lado dir.",
+      "wheel": "Roda",
+      "cockpit": "Cockpit"
+    },
+    "about_parts": {
+      "internals": "Peças internas mais resistentes: mais torque e giro mais alto.",
+      "intake": "Entrada de ar mais livre: ganho nas rotações altas.",
+      "exhaust": "Escape mais livre e leve: ganho em alta e turbo mais rápido.",
+      "turbo": "Comprime o ar. Níveis maiores dão mais força, mas demoram mais a encher.",
+      "ecu": "Ajuste eletrônico: resposta mais rápida do turbo e pequeno ganho.",
+      "flywheel": "Motor sobe e desce de giro mais depressa.",
+      "cooling": "Radiador maior: o motor preparado não perde força por calor.",
+      "gearbox": "Trocas mais rápidas e marchas mais próximas.",
+      "clutch": "Aguenta mais torque e engata mais rápido.",
+      "frontDifferential": "Divide melhor a força entre as rodas da frente quando uma escorrega.",
+      "centerDifferential": "Controla a divisão entre os eixos no 4x4.",
+      "rearDifferential": "Divide melhor a força entre as rodas de trás quando uma escorrega.",
+      "suspension": "Mais curso e firmeza: aterrissagens mais suaves. Permite regular altura e rigidez.",
+      "bars": "Menos inclinação nas curvas.",
+      "discs": "Aquecem menos em freadas seguidas.",
+      "calipers": "Mais força de frenagem. Permite regular a distribuição.",
+      "pads": "Suportam temperaturas mais altas sem perder força.",
+      "handbrake": "Trava as rodas traseiras mais depressa."
+    },
+    "about_tires": {
+      "original": "Pneu de série, equilibrado.",
+      "packed": "Melhor na terra batida seca.",
+      "gravel": "Melhor no cascalho; pior no asfalto.",
+      "mud": "Melhor na lama; bem pior no asfalto.",
+      "mixed": "Um pouco melhor em todos os pisos.",
+      "sport": "Muito melhor no asfalto; ruim em piso solto."
     }
   },
   "profile": {
@@ -176,11 +233,12 @@
     "recovered": "O perfil salvo estava danificado. A cópia anterior foi recuperada, e a última mudança pode ter se perdido.",
     "lost": "O perfil salvo não pôde ser lido, e um novo foi criado.",
     "unsaved": "Este navegador não permite salvar. O progresso dura até a página ser fechada; exporte para um arquivo.",
-    "rain": "chuva"
+    "rain": "chuva",
+    "prepared": "preparado"
   },
   "preparation": {
     "title": "Preparação",
-    "note": "As peças valem só no campo de provas. As corridas usam o carro original.",
+    "note": "Aqui você experimenta. As corridas usam o que está instalado na garagem.",
     "original": "Original",
     "competition": "Competição",
     "level": "Nível",

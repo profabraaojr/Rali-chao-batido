@@ -215,6 +215,13 @@ export const ADJUSTMENT_IDS = Object.keys(data.adjustments) as AdjustmentId[];
 export const LIMITS = data.adjustments as Readonly<Record<AdjustmentId, Adjustment>>;
 const CONVERSIONS = data.conversions as Record<string, Partial<Record<Conversion, Effects>>>;
 
+/** Nothing is installed or adjusted. */
+export const isOriginal = ({ parts, conversion, tires, adjustments }: Preparation): boolean =>
+  !conversion &&
+  !tires &&
+  Object.keys(adjustments).length === 0 &&
+  Object.values(parts).every((level) => !level);
+
 export const originalCar = (): Preparation => ({ parts: {}, adjustments: {} });
 
 /** Conversions that exist for a car. */
@@ -289,7 +296,10 @@ function apply(spec: VehicleSpec, effects: Effects): void {
   }
 }
 
-function findProblems(carId: string, { parts, conversion, tires, adjustments }: Preparation) {
+export function findProblems(
+  carId: string,
+  { parts, conversion, tires, adjustments }: Preparation,
+) {
   const problems: string[] = [];
   for (const [id, level] of Object.entries(parts)) {
     const highest = PARTS[id as PartId]?.levels.length;

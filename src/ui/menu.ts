@@ -72,7 +72,9 @@ export class Menu {
     this.#buttons = [...this.#box.querySelectorAll('button')];
     this.root.classList.toggle('beside', beside);
     this.root.hidden = false;
-    choices[focused]?.focus();
+    // A window that just opened starts at its top, even when its first choice is far below.
+    choices[focused]?.focus({ preventScroll: beside && focused === 0 });
+    if (beside && focused === 0) this.#box.scrollTop = 0;
   }
 
   hide(): void {

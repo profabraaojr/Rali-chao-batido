@@ -89,3 +89,19 @@ marcas, placas, oficina e painel fechado por padrão no celular.
 640x360 e 390x844. Não testado aqui em iPhone: este ambiente só tem o Chromium.
 
 **Falta da fase 7:** volante virtual, giroscópio, ajuste de tamanho e posição e vibração.
+
+## Fase 4, garagem e edição (30/12/2026)
+
+**Feito:** garagem com vistas de frente, traseira, lados, roda e cockpit, aproximação por botão, roda do
+mouse ou pinça, iluminação de oficina; categorias de motor, transmissão, tração e diferenciais,
+suspensão, freios e pneus, com descrição, nível, efeito do próximo nível e regulagens; desempenho do
+carro original e do atual medido na simulação; preparação salva no perfil, usada nas corridas, com
+tempos separados. O campo de provas parte do que está na garagem.
+
+**Testado:** 263 testes de lógica e 32 de navegador, em computador e em celular simulado.
+
+**Parcial:** as peças não têm custo até existir a economia (campeonatos). No modelo 3D só a altura da
+carroceria muda de forma visível. Os tempos de carros preparados não são separados entre preparações
+diferentes. Capô e portas não abrem.
+
+**Fica para a fase 5:** pintura, rodas, carroceria, adesivos e luzes.

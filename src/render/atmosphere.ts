@@ -74,5 +74,13 @@ export function atmosphereOf(
 /** Proving ground: clear day, seen up to the mountains. */
 export const OPEN_AIR: Atmosphere = { ...LIGHT.day, sky: 0xbcd2e2, fog: [250, 1500] };
 
-/** Open view of the garage. */
+/** Workshop: dark walls around and strong lamps on the car. */
+export const STUDIO: Atmosphere = {
+  sky: 0x1b1512,
+  fog: [18, 70],
+  sun: { color: 0xfff4e4, intensity: 3.2, direction: [30, 55, 40] },
+  ambient: { above: 0xfff1dd, below: 0x4a3426, intensity: 1.8 },
+};
+
+/** Open view. */
 export const CLEAR: Atmosphere = { ...LIGHT.day, fog: [150, 900] };

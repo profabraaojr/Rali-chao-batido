@@ -1,6 +1,10 @@
 import * as THREE from 'three';
 import type { CarAssets } from '../assets/car-assets';
+import { type Atmosphere, STUDIO } from '../render/atmosphere';
 import { VehicleView } from '../render/vehicle-view';
+import { disposeTree } from '../render/view';
+import { element } from '../ui/dom';
+import type { Text } from '../ui/text';
 import type { VehicleSpec } from '../vehicle/spec';
 import { restState } from '../vehicle/vehicle';
 import type { Activity } from './activity';
@@ -12,10 +16,32 @@ const DRAG = 0.008;
 const IDLE_TURN = 0.25;
 /** Screens wider than this have the panel beside the car. The style sheet uses the same number. */
 const WIDE_SCREEN = 800;
+const NEAREST = 0.55;
+const FARTHEST = 1.6;
 
-/** The car on show, which the player turns by dragging. The menu holds the choices. */
+/** Ready views: angle around the car, height of the eye, distance and what is looked at. */
+const VIEWS = {
+  free: null,
+  front: { angle: 0, height: 0.12, distance: 6, target: TARGET },
+  rear: { angle: Math.PI, height: 0.16, distance: 6, target: TARGET },
+  left: { angle: Math.PI / 2, height: 0.08, distance: 6.2, target: TARGET },
+  right: { angle: -Math.PI / 2, height: 0.08, distance: 6.2, target: TARGET },
+  wheel: { angle: 1.15, height: 0.08, distance: 2.6, target: new THREE.Vector3(0.75, 0.35, 1.2) },
+  cockpit: null,
+} as const;
+export type GarageView = keyof typeof VIEWS;
+
+/** The car on show, which the player turns and brings closer. The menu holds the choices. */
 export class Garage implements Activity {
   readonly scenery = new THREE.Group();
+  readonly atmosphere: Atmosphere = STUDIO;
+  /** Buttons of the views, over the scene. */
+  readonly #toolbar = element('div');
+  #car: VehicleView;
+  #view: GarageView = 'free';
+  #zoom = 1;
+  /** Fingers on the screen, to bring the car closer with two of them. */
+  readonly #points = new Map<number, { x: number; y: number }>();
   readonly #events = new AbortController();
   #angle = 0.62;
   #height = 0.2;
@@ -23,17 +49,20 @@ export class Garage implements Activity {
   #last = performance.now();
 
   constructor(
-    car: CarAssets,
-    spec: VehicleSpec,
+    private readonly assets: CarAssets,
+    private spec: VehicleSpec,
     private readonly camera: THREE.PerspectiveCamera,
     canvas: HTMLCanvasElement,
+    text: Text,
   ) {
     const floor = new THREE.Mesh(
       new THREE.CircleGeometry(60, 48).rotateX(-Math.PI / 2),
-      new THREE.MeshStandardMaterial({ color: 0x9c5a38, roughness: 1 }),
+      new THREE.MeshStandardMaterial({ color: 0x57504a, roughness: 0.75 }),
     );
     floor.receiveShadow = true;
-    this.scenery.add(floor, new VehicleView(car.model, restState(spec), spec).group);
+    this.#car = new VehicleView(assets.model, restState(spec), spec);
+    this.scenery.add(floor, ...workshop(), this.#car.group);
+    this.#buildToolbar(text);
 
     const { signal } = this.#events;
     canvas.addEventListener(
@@ -41,18 +70,114 @@ export class Garage implements Activity {
       (event) => {
         this.#idle = false;
         canvas.setPointerCapture(event.pointerId);
+        this.#points.set(event.pointerId, { x: event.clientX, y: event.clientY });
       },
       { signal },
     );
     canvas.addEventListener(
       'pointermove',
       (event) => {
-        if (!canvas.hasPointerCapture(event.pointerId)) return;
-        this.#angle -= event.movementX * DRAG;
-        this.#height = THREE.MathUtils.clamp(this.#height + event.movementY * DRAG, 0.05, 1.2);
+        const last = this.#points.get(event.pointerId);
+        if (!last) return;
+        const now = { x: event.clientX, y: event.clientY };
+        const other = [...this.#points].find(([id]) => id !== event.pointerId)?.[1];
+        this.#points.set(event.pointerId, now);
+        if (other) {
+          const spread = (p: { x: number; y: number }) => Math.hypot(p.x - other.x, p.y - other.y);
+          this.#closer(spread(last) / Math.max(spread(now), 1));
+          return;
+        }
+        // Turning leaves a ready view.
+        if (this.#view !== 'free' && this.#view !== 'cockpit') this.#leaveView();
+        this.#angle -= (now.x - last.x) * DRAG;
+        this.#height = THREE.MathUtils.clamp(this.#height + (now.y - last.y) * DRAG, 0.05, 1.2);
       },
       { signal },
     );
+    for (const end of ['pointerup', 'pointercancel'] as const) {
+      canvas.addEventListener(end, (event) => this.#points.delete(event.pointerId), { signal });
+    }
+    canvas.addEventListener('wheel', (event) => this.#closer(event.deltaY > 0 ? 1.1 : 1 / 1.1), {
+      signal,
+      passive: true,
+    });
+  }
+
+  /** Shows the car with other data, after a change in the workshop. */
+  setSpec(spec: VehicleSpec): void {
+    this.spec = spec;
+    this.scenery.remove(this.#car.group);
+    disposeTree(this.#car.group);
+    this.#car = new VehicleView(this.assets.model, restState(spec), spec);
+    this.scenery.add(this.#car.group);
+    if (this.#view === 'cockpit') this.look('cockpit');
+  }
+
+  look(view: GarageView): void {
+    this.#view = view;
+    this.#idle = false;
+    this.#zoom = 1;
+    for (const button of this.#toolbar.querySelectorAll('button[data-view]')) {
+      button.setAttribute('aria-pressed', String((button as HTMLElement).dataset.view === view));
+    }
+    const ready = VIEWS[view];
+    if (ready) {
+      this.#angle = ready.angle;
+      this.#height = ready.height;
+    }
+    const inside = view === 'cockpit';
+    this.#car.setInside(inside);
+    if (!inside) return;
+    this.#angle = 0;
+    const car = this.#car;
+    this.assets.cabin().then(
+      (cabin) => {
+        if (car !== this.#car) return;
+        car.setCabin(cabin);
+        car.update(restState(this.spec));
+      },
+      (error: unknown) => console.error(error),
+    );
+  }
+
+  #leaveView(): void {
+    this.#view = 'free';
+    for (const button of this.#toolbar.querySelectorAll('button[data-view]')) {
+      button.setAttribute('aria-pressed', 'false');
+    }
+  }
+
+  #closer(factor: number): void {
+    this.#zoom = THREE.MathUtils.clamp(this.#zoom * factor, NEAREST, FARTHEST);
+  }
+
+  #buildToolbar(text: Text): void {
+    const words = text.garage;
+    const button = (label: string, run: () => void, name = label) => {
+      const node = element('button', label);
+      node.type = 'button';
+      node.setAttribute('aria-label', name);
+      node.addEventListener('click', () => {
+        run();
+        node.blur();
+      });
+      return node;
+    };
+    for (const view of Object.keys(VIEWS) as GarageView[]) {
+      if (view === 'free') continue;
+      const node = button(words.views[view], () => this.look(view));
+      node.dataset.view = view;
+      node.setAttribute('aria-pressed', 'false');
+      this.#toolbar.append(node);
+    }
+    this.#toolbar.append(
+      button('+', () => this.#closer(1 / 1.2), words.zoomIn),
+      button('−', () => this.#closer(1.2), words.zoomOut),
+    );
+    this.#toolbar.className = 'views';
+    this.#toolbar.setAttribute('role', 'toolbar');
+    this.#toolbar.setAttribute('aria-label', words.viewsName);
+    document.body.append(this.#toolbar);
   }
 
   step(): void {}
@@ -66,15 +191,26 @@ export class Garage implements Activity {
     const wide = width >= WIDE_SCREEN;
     // Narrow views need more distance to hold the whole car.
     const free = wide ? (width - 400) / height : width / (height * 0.45);
-    const distance = DISTANCE * Math.max(1, 1.35 / free) * (wide ? 1 : 1.7);
+    const ready = VIEWS[this.#view];
+    const target = ready?.target ?? TARGET;
+    const fit = Math.max(1, 1.35 / free) * (wide ? 1 : 1.7);
+    const distance = (ready?.distance ?? DISTANCE) * fit * this.#zoom;
     const flat = Math.cos(this.#height) * distance;
-    this.camera.position.set(
-      TARGET.x + Math.sin(this.#angle) * flat,
-      TARGET.y + Math.sin(this.#height) * distance,
-      TARGET.z + Math.cos(this.#angle) * flat,
-    );
-    this.camera.lookAt(TARGET);
-    this.camera.fov = 40;
+    if (this.#view === 'cockpit') {
+      // The eye of the driver; dragging turns the head.
+      const [x, y, z] = this.assets.files.cameras.cockpit;
+      this.camera.position.set(x, y, z);
+      this.camera.lookAt(x + Math.sin(this.#angle), y - 0.1, z + Math.cos(this.#angle));
+      this.camera.fov = 70 * this.#zoom;
+    } else {
+      this.camera.position.set(
+        target.x + Math.sin(this.#angle) * flat,
+        target.y + Math.sin(this.#height) * distance,
+        target.z + Math.cos(this.#angle) * flat,
+      );
+      this.camera.lookAt(target);
+      this.camera.fov = 40;
+    }
     // Centres the car in the area that the panel leaves free.
     this.camera.setViewOffset(
       width,
@@ -93,6 +229,17 @@ export class Garage implements Activity {
 
   dispose(): void {
     this.#events.abort();
+    this.#toolbar.remove();
     this.camera.clearViewOffset();
   }
+}
+
+/** Mark on the floor, where the car stands. */
+function workshop(): THREE.Object3D[] {
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(3.3, 3.45, 64).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: 0xffc400 }),
+  );
+  ring.position.y = 0.004;
+  return [ring];
 }

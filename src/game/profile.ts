@@ -1,4 +1,5 @@
 import type { Direction } from '../track/track';
+import { findProblems, type Preparation } from '../vehicle/preparation';
 
 export interface Attempt {
   time: number;
@@ -10,8 +11,8 @@ export interface StageKey {
   track: string;
   direction: Direction;
   car: string;
-  /** Cars with parts or adjustments will have times of their own. */
-  preparation: 'original';
+  /** Cars with parts or adjustments have times of their own. */
+  preparation: 'original' | 'prepared';
   /** Times on a wet road are apart. Missing on a dry one. */
   weather?: 'rain';
 }
@@ -28,6 +29,8 @@ export interface Profile {
   version: typeof PROFILE_VERSION;
   car: string | null;
   stages: StageRecord[];
+  /** What is installed in each car, by its name. Missing while nothing was ever installed. */
+  preparations?: Record<string, Preparation>;
 }
 
 /** Goes up whenever the format changes. Older files are then converted in `parseProfile`. */
@@ -58,7 +61,22 @@ export function parseProfile(data: unknown): Profile {
       throw new Error(`profile.stages[${index}]: repeated`);
     }
   });
-  return { version, car, stages: parsed };
+  const preparations = parsePreparations((data as Record<string, unknown>).preparations);
+  return { version, car, stages: parsed, ...(preparations ? { preparations } : {}) };
+}
+
+/** A preparation that the game no longer understands is dropped; the times are kept. */
+function parsePreparations(data: unknown): Record<string, Preparation> | undefined {
+  if (typeof data !== 'object' || data === null) return undefined;
+  const valid = Object.entries(data).filter(([car, value]) => {
+    const preparation = value as Partial<Preparation> | null;
+    return (
+      typeof preparation?.parts === 'object' &&
+      typeof preparation.adjustments === 'object' &&
+      findProblems(car, preparation as Preparation).length === 0
+    );
+  });
+  return Object.fromEntries(valid) as Record<string, Preparation>;
 }
 
 function parseRecord(data: unknown, index: number): StageRecord {
@@ -68,7 +86,7 @@ function parseRecord(data: unknown, index: number): StageRecord {
     typeof track !== 'string' ||
     typeof car !== 'string' ||
     (direction !== 'forward' && direction !== 'reverse') ||
-    preparation !== 'original' ||
+    (preparation !== 'original' && preparation !== 'prepared') ||
     (weather !== undefined && weather !== 'rain') ||
     typeof finished !== 'number' ||
     !Number.isSafeInteger(finished) ||

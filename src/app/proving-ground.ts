@@ -24,6 +24,7 @@ import { createPreparationPanel } from '../ui/preparation-panel';
 import type { Text } from '../ui/text';
 import { createTuningPanel } from '../ui/tuning-panel';
 import { WheelPanel } from '../ui/wheel-panel';
+import { type Preparation, prepare } from '../vehicle/preparation';
 import type { VehicleSpec } from '../vehicle/spec';
 import { type Controls, Vehicle } from '../vehicle/vehicle';
 import type { Activity, FrameStatus } from './activity';
@@ -65,8 +66,9 @@ export class ProvingGround implements Activity {
     private readonly roots: PanelRoots,
     private readonly text: Text,
     private readonly locale: string,
+    preparation: Preparation,
   ) {
-    this.#vehicle = new Vehicle(world, structuredClone(spec), surfaceAt);
+    this.#vehicle = new Vehicle(world, prepare(id, spec, preparation), surfaceAt);
     this.#display = new CarDisplay(this.#vehicle, car, camera);
     this.scenery.add(
       createProvingGroundView(text.surfaces, text.places, this.atmosphere.sky),
@@ -76,8 +78,14 @@ export class ProvingGround implements Activity {
       this.#moveTo(place),
     );
     this.#wheelPanel = new WheelPanel(roots.wheels, text);
-    createPreparationPanel(roots.tuning, text, locale, id, spec, (prepared) =>
-      this.#replaceCar(prepared),
+    createPreparationPanel(
+      roots.tuning,
+      text,
+      locale,
+      id,
+      spec,
+      (prepared) => this.#replaceCar(prepared),
+      preparation,
     );
     roots.tuning.append(this.#tuning);
     this.#createTuning();
@@ -92,9 +100,10 @@ export class ProvingGround implements Activity {
     roots: PanelRoots,
     text: Text,
     locale: string,
+    preparation: Preparation,
   ): Promise<ProvingGround> {
     const world = await createPhysicsWorld(HALF_SIZE, [...PRISMS, ...TRUNKS]);
-    return new ProvingGround(world, chosen, car, camera, roots, text, locale);
+    return new ProvingGround(world, chosen, car, camera, roots, text, locale, preparation);
   }
 
   apply({ assist }: Settings): void {

@@ -492,9 +492,11 @@ export class Vehicle {
 }
 
 /** Car standing on level ground, for when nothing is simulated. */
-export function restState({ wheelbase, trackWidth, wheel, engine }: VehicleSpec): VehicleState {
+export function restState(spec: VehicleSpec): VehicleState {
+  const { wheelbase, trackWidth, wheel, engine, suspension } = spec;
+  const lift = (suspension.front.lift + suspension.rear.lift) / 2;
   return {
-    position: { x: 0, y: 0, z: 0 },
+    position: { x: 0, y: lift, z: 0 },
     rotation: { x: 0, y: 0, z: 0, w: 1 },
     velocity: { x: 0, y: 0, z: 0 },
     forwardSpeed: 0,
@@ -507,7 +509,8 @@ export function restState({ wheelbase, trackWidth, wheel, engine }: VehicleSpec)
     wheels: [0, 1, 2, 3].map((index) => ({
       position: {
         x: ((index % 2 === 0 ? 1 : -1) * trackWidth) / 2,
-        y: wheel.radius,
+        // The wheels stay on the ground while the body goes up or down.
+        y: wheel.radius - (index < 2 ? suspension.front.lift : suspension.rear.lift),
         z: ((index < 2 ? 1 : -1) * wheelbase) / 2,
       },
       spin: 0,

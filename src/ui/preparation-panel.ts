@@ -27,9 +27,10 @@ export function createPreparationPanel(
   carId: string,
   original: VehicleSpec,
   onChange: (spec: VehicleSpec) => void,
+  initial = originalCar(),
 ): void {
   const words = text.preparation;
-  let preparation = originalCar();
+  let preparation = structuredClone(initial);
   const refreshers: ((spec: VehicleSpec) => void)[] = [];
   const summary = element('p');
   summary.setAttribute('role', 'status');
@@ -174,5 +175,5 @@ export function createPreparationPanel(
   );
   section.className = 'preparation';
   root.append(section);
-  show(original);
+  show(prepare(carId, original, preparation));
 }
