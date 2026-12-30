@@ -1,24 +1,27 @@
 import './ui/style.css';
 import olaria from '../content/tracks/olaria.json';
 import type { Activity } from './app/activity';
-import { CARS, type CatalogCar, loadChosenCar, saveChosenCar } from './app/car-catalog';
+import { CARS, type CatalogCar, findCar } from './app/car-catalog';
 import { loadDraft } from './app/draft';
 import { Garage } from './app/garage';
+import { chooseProfileFile, downloadProfile } from './app/profile-file';
 import { ProvingGround } from './app/proving-ground';
 import { type RaceResult, StageRace } from './app/stage-race';
 import { CarAssets } from './assets/car-assets';
 import { CarCamera } from './camera/car-camera';
 import { FixedStepClock } from './core/fixed-step';
 import { FrameRateMeter } from './core/frame-rate';
-import { SessionBest } from './game/session-best';
+import { StageLog } from './game/stage-log';
 import { type Command, connectedPad, DriverInput, listenToKeyboard } from './input/driver-input';
 import { View } from './render/view';
+import { browserStorage, ProfileStore } from './storage/profile-store';
 import { buildCourse, type Course, Stage } from './track/stage';
 import { type Direction, parseTrack, type Track } from './track/track';
 import { element } from './ui/dom';
 import { garagePanel } from './ui/garage-panel';
 import { controlsHelp } from './ui/help';
 import { Menu } from './ui/menu';
+import { profileContent, profileWarning } from './ui/profile-panel';
 import { resultContent } from './ui/result';
 import { selectText } from './ui/text';
 
@@ -40,21 +43,23 @@ function showError(error: unknown, explanation = text.startError): void {
 }
 
 /** Olaria, or the track of the editor when the address asks for it: ?track=draft&direction=forward */
-function chooseTrack(address: URLSearchParams): Track {
+function chooseTrack(address: URLSearchParams): { track: Track; draft: boolean } {
   const draft = address.get('track') === 'draft' ? loadDraft() : null;
-  return draft ?? parseTrack(olaria);
+  return { track: draft ?? parseTrack(olaria), draft: draft !== null };
 }
 
-function start(track: Track, direction: string | null): void {
+function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: string | null): void {
   const camera = new CarCamera();
   const canvas = find<HTMLCanvasElement>('scene');
   const view = new View(canvas, camera.camera);
-  const best = new SessionBest();
+  const profile = new ProfileStore(browserStorage());
+  // A track under construction must not leave times in the profile.
+  const results = draft ? new ProfileStore(null) : profile;
   const roots = { drive: find('drive'), wheels: find('wheels'), tuning: find('tuning') };
   const hud = find('hud');
 
   let course: Course | null = null;
-  let chosen = loadChosenCar();
+  let chosen = findCar(profile.current.car);
   const loadedCars = new Map<string, CarAssets>();
   let activity: Activity | null = null;
   let clock = createClock();
@@ -67,7 +72,7 @@ function start(track: Track, direction: string | null): void {
 
   /** Reads the files of a car the first time that it is needed. */
   async function load({ id, files }: CatalogCar): Promise<CarAssets> {
-    const car = loadedCars.get(id) ?? (await CarAssets.load(id, files));
+    const car = loadedCars.get(id) ?? (await CarAssets.load(files));
     loadedCars.set(id, car);
     return car;
   }
@@ -115,7 +120,12 @@ function start(track: Track, direction: string | null): void {
         car,
         camera,
         hud,
-        best,
+        new StageLog(results, {
+          track: track.name,
+          direction,
+          car: chosen.id,
+          preparation: 'original',
+        }),
         text,
         locale,
         finish,
@@ -132,11 +142,17 @@ function start(track: Track, direction: string | null): void {
     closeActivity();
     menu.show(
       'Chão Batido',
-      [element('p', text.menu.subtitle), element('p', text.menu.choose), controlsHelp(text)],
+      [
+        ...profileWarning(profile.status, text),
+        element('p', text.menu.subtitle),
+        element('p', text.menu.choose),
+        controlsHelp(text),
+      ],
       [
         { label: `${track.name}, ${text.menu.forward}`, action: () => race('forward') },
         { label: `${track.name}, ${text.menu.reverse}`, action: () => race('reverse') },
         { label: `${text.menu.garage}: ${chosen.spec.name}`, action: () => showGarage(chosen) },
+        { label: text.menu.profile, action: () => showProfile() },
         {
           label: text.menu.provingGround,
           action: () =>
@@ -148,11 +164,73 @@ function start(track: Track, direction: string | null): void {
     );
   }
 
+  const listResults = (data = profile.current) =>
+    profileContent(
+      data,
+      profile.status,
+      (id) => CARS.find((car) => car.id === id)?.spec.name ?? id,
+      text,
+      locale,
+    );
+
+  function showProfile(note?: string): void {
+    const words = text.profile;
+    menu.show(
+      words.title,
+      [...listResults(), ...(note ? [element('p', note)] : [])],
+      [
+        { label: words.back, action: showStart },
+        { label: words.export, action: () => downloadProfile(profile.current) },
+        { label: words.import, action: importProfile },
+        { label: words.erase, action: confirmErase },
+      ],
+    );
+  }
+
+  function importProfile(): void {
+    const words = text.profile;
+    chooseProfileFile().then(
+      (chosenProfile) =>
+        menu.show(
+          words.title,
+          [element('p', words.confirmImport), ...listResults(chosenProfile)],
+          [
+            { label: words.cancel, action: () => showProfile() },
+            {
+              label: words.replace,
+              action: () => changeProfile(() => profile.replace(chosenProfile)),
+            },
+          ],
+        ),
+      () => showProfile(words.badFile),
+    );
+  }
+
+  function confirmErase(): void {
+    const words = text.profile;
+    menu.show(
+      words.title,
+      [element('p', words.confirmErase)],
+      [
+        { label: words.cancel, action: () => showProfile() },
+        { label: words.erase, action: () => changeProfile(() => profile.erase()) },
+      ],
+    );
+  }
+
+  function changeProfile(change: () => void): void {
+    change();
+    chosen = findCar(profile.current.car);
+    showProfile();
+  }
+
   /** One car on show at a time. Looking at a car does not choose it. */
   function showGarage(shown: CatalogCar): void {
     const confirm = () => {
       chosen = shown;
-      saveChosenCar(shown);
+      profile.update((data) => {
+        data.car = shown.id;
+      });
       showStart();
     };
     const ready = () =>
@@ -250,13 +328,13 @@ function start(track: Track, direction: string | null): void {
 
 try {
   const address = new URLSearchParams(location.search);
-  let track: Track | null = null;
+  let choice: ReturnType<typeof chooseTrack> | null = null;
   try {
-    track = chooseTrack(address);
+    choice = chooseTrack(address);
   } catch (error) {
     showError(error, text.trackError);
   }
-  if (track) start(track, address.get('direction'));
+  if (choice) start(choice, address.get('direction'));
 } catch (error) {
   showError(error);
 }

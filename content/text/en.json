@@ -83,7 +83,8 @@
     "otherWay": "Race the other way",
     "forward": "forward",
     "reverse": "reverse",
-    "garage": "Garage"
+    "garage": "Garage",
+    "profile": "Profile"
   },
   "race": {
     "go": "Go!",
@@ -100,8 +101,8 @@
     "time": "Time",
     "difference": "Difference",
     "total": "Total",
-    "best": "Best time of this session",
-    "first": "First time without penalties in this session",
+    "best": "New best time",
+    "first": "First time without penalties",
     "notClean": "Attempts with penalties do not count as the best time.",
     "progress": "Progress along the stage"
   },
@@ -146,5 +147,24 @@
         "gearbox": "speeds, sequential"
       }
     }
+  },
+  "profile": {
+    "title": "Profile",
+    "empty": "No race completed yet.",
+    "stage": "Stage",
+    "races": "Races",
+    "best": "Best time",
+    "export": "Export to a file",
+    "import": "Import from a file",
+    "erase": "Erase profile",
+    "back": "Back",
+    "confirmImport": "The file has these results. Importing replaces the current profile.",
+    "replace": "Replace profile",
+    "confirmErase": "All results and the chosen car will be erased from this browser. This cannot be undone.",
+    "cancel": "Cancel",
+    "badFile": "The file is not a profile of this game. Nothing changed.",
+    "recovered": "The saved profile was damaged. The previous copy was recovered, and the last change may be lost.",
+    "lost": "The saved profile could not be read, and a new one was created.",
+    "unsaved": "This browser does not allow saving. Progress lasts until the page is closed; export it to a file."
   }
 }

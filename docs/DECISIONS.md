@@ -112,3 +112,13 @@ Mudanças futuras devem citar o número da decisão, o motivo e as consequência
 64. A ficha da garagem mostra resultados da simulação. Um teste impede que ela prometa o que o carro não faz.
 65. Efeitos de terra restritos ao RX-01, porque o Tiziu já está aprovado. Estendê-los exige autorização.
 66. Melhor tempo separado por carro.
+
+## Q. Evolução do jogo (30/12/2026)
+67. Plano de 11 módulos aprovado, descrito em `AUDIT.md`, com início pelo perfil e salvamento. Ele substitui a ordem das etapas 3 a 8 do roadmap.
+68. Adversários por tempo e fantasmas visíveis. Carros disputando aparecem só na abertura.
+69. Serra, sertão e Patagônia adiados para depois da versão 1.0. As pistas da 1.0 se concentram em Mato Grosso.
+70. O RX-01 ocupa o lugar do Acauã.
+71. Melhores tempos separados entre carro original e carro preparado.
+72. Efeitos de terra estendidos ao Tiziu, o que encerra a restrição da decisão 65.
+73. Começar o jogo leva direto à corrida; a garagem deixa de ser o menu principal. O dinheiro compra carros, peças e aparência. Tração, diferenciais e peças entram no acerto.
+74. O perfil fica só no navegador do jogador, sem conta nem envio de dados.

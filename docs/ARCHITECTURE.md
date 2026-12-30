@@ -29,7 +29,10 @@ comandos → simulação (120 Hz) → estado → imagem, som e interface (a cada
 | `src/track/notes.ts` | Rascunho das notas do copiloto a partir da geometria |
 | `src/game/race.ts` | Contagem, parciais, penalidades e chegada |
 | `src/game/stage-run.ts` | Corrida completa sem imagem: mundo, carro e regras |
-| `src/game/session-best.ts` | Melhor tempo enquanto a página está aberta |
+| `src/game/profile.ts` | Formato e conferência do perfil do jogador |
+| `src/game/stage-log.ts` | Corridas concluídas e melhor tempo de um carro em um percurso |
+| `src/storage/profile-store.ts` | Gravação do perfil no navegador, com cópia de segurança |
+| `src/app/profile-file.ts`, `src/ui/profile-panel.ts` | Exportação, importação e tela do perfil |
 | `src/vehicle/spec.ts` | Formato e validação dos dados do veículo |
 | `src/vehicle/tire.ts` | Força do pneu |
 | `src/vehicle/drivetrain.ts` | Motor, embreagem, câmbio e diferencial |
@@ -38,7 +41,7 @@ comandos → simulação (120 Hz) → estado → imagem, som e interface (a cada
 | `src/input/driver-input.ts` | Teclado e gamepad |
 | `src/camera/car-camera.ts` | Câmeras |
 | `src/assets/` | Leitura do carro e, só na câmera interna, da cabine |
-| `src/app/car-catalog.ts` | Carros disponíveis e carro escolhido, guardado no navegador |
+| `src/app/car-catalog.ts` | Carros disponíveis |
 | `src/app/garage.ts`, `src/ui/garage-panel.ts` | Garagem: carro em exposição e ficha |
 | `src/game/car-sheet.ts` | Potência, torque e indicadores, conferidos por teste contra a simulação |
 | `src/render/driving-effects.ts`, `body-dirt.ts` | Poeira, torrões, marcas de pneu e sujeira |
@@ -61,7 +64,7 @@ Cada pasta é criada quando recebe código. Não há módulos vazios no reposit�
 | `audio/` | Som | 3 |
 | `render/` | Luz, materiais, partículas e os 12 recursos gráficos | 4 |
 | `ai/` | Piloto virtual | 5 |
-| `storage/`, `settings/` | Salvamento e opções | 6 |
+| `settings/` | Opções | 6 |
 
 O multiplayer em tempo real está fora do projeto (decisão 10).
 
@@ -148,6 +151,18 @@ carroceria; temperatura e desgaste do pneu ausentes; relevo fino das superfície
 
 ## Limitação conhecida
 O Rapier vem embutido no pacote principal, que tem cerca de 1,8 MB comprimidos. O valor cabe na meta de 25 MB até a garagem.
+
+## Perfil do jogador
+
+O perfil guarda só o que pertence ao jogador e se refere aos carros pelo nome. Os dados originais ficam em `content/vehicles/` e nunca
+são gravados nem alterados; a corrida recebe uma cópia deles.
+
+- Cada gravação relê o perfil antes, para não apagar o que outra aba salvou, e guarda a versão anterior como cópia de segurança.
+- Um perfil que não pode ser lido, por dano ou por ser de um jogo mais novo, é guardado à parte. O jogo abre com a cópia anterior.
+- Se o navegador recusa a gravação, o progresso continua na memória e o jogador é avisado.
+- Pistas em teste no editor usam um perfil temporário.
+- O campo `version` cresce quando o formato muda, e `parseProfile` converte os arquivos anteriores. Dinheiro, peças e ajustes entram
+  assim, junto com os módulos que os usam.
 
 ## Modelagem dos veículos
 

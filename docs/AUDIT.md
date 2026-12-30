@@ -1,7 +1,7 @@
 # Auditoria e plano da evolução do jogo
 
 Feita em 30/12/2026, com o RX-01 já integrado, para a missão "Evolução completa do jogo Rali Chão Batido". Nenhum código do jogo foi
-alterado durante a auditoria. **O plano aguarda aprovação.**
+alterado durante a auditoria. **Plano aprovado em 30/12/2026, com as cinco recomendações da seção 6.**
 
 ## 1. Situação de cada sistema
 

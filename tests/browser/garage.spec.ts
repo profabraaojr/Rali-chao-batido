@@ -66,7 +66,10 @@ test('chooses the RX-01, remembers it and races with it', async ({ page }) => {
 });
 
 test('goes back to the Tiziu', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('chao-batido-car', 'rx-01'));
+  await page.addInitScript(() => {
+    // As left by the version before the profile.
+    localStorage.setItem('chao-batido-car', 'rx-01');
+  });
   await page.goto('/');
   await page.getByRole('button', { name: /^Garagem/ }).click();
   await page.getByRole('button', { name: 'Tiziu' }).click();

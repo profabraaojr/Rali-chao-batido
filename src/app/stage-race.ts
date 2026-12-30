@@ -3,7 +3,8 @@ import type { CarAssets } from '../assets/car-assets';
 import type { CarCamera } from '../camera/car-camera';
 import { STEP_SECONDS } from '../core/fixed-step';
 import type { Vec3 } from '../core/vec';
-import type { Attempt, Outcome, SessionBest } from '../game/session-best';
+import type { Attempt } from '../game/profile';
+import type { Outcome, StageLog } from '../game/stage-log';
 import { StageRun } from '../game/stage-run';
 import type { Command } from '../input/driver-input';
 import { createTrackView } from '../render/track-view';
@@ -36,10 +37,10 @@ export class StageRace implements Activity {
 
   private constructor(
     private readonly run: StageRun,
-    private readonly car: CarAssets,
+    car: CarAssets,
     private readonly camera: CarCamera,
     private readonly hudRoot: HTMLElement,
-    private readonly best: SessionBest,
+    private readonly log: StageLog,
     text: Text,
     locale: string,
     private readonly onFinish: (result: RaceResult) => void,
@@ -57,13 +58,13 @@ export class StageRace implements Activity {
     car: CarAssets,
     camera: CarCamera,
     hudRoot: HTMLElement,
-    best: SessionBest,
+    log: StageLog,
     text: Text,
     locale: string,
     onFinish: (result: RaceResult) => void,
   ): Promise<StageRace> {
     const run = await StageRun.create(stage, spec);
-    return new StageRace(run, car, camera, hudRoot, best, text, locale, onFinish);
+    return new StageRace(run, car, camera, hudRoot, log, text, locale, onFinish);
   }
 
   step(controls: Controls): void {
@@ -86,7 +87,7 @@ export class StageRace implements Activity {
       car: shown,
       stuck,
       share: this.run.location().progress / stage.length,
-      best: this.best.get(this.#bestKey),
+      best: this.log.best,
       elapsedSeconds,
     });
     return shown.position;
@@ -121,11 +122,6 @@ export class StageRace implements Activity {
     this.run.dispose();
   }
 
-  /** Each car has its own best times. */
-  get #bestKey(): string {
-    return `${this.car.id} ${this.run.stage.direction}`;
-  }
-
   #followMoves(): void {
     if (this.#moves === this.run.moves) return;
     this.#moves = this.run.moves;
@@ -134,8 +130,8 @@ export class StageRace implements Activity {
 
   #showResult(): void {
     const { race } = this.run;
-    const best = this.best.get(this.#bestKey);
-    const outcome = this.best.record(this.#bestKey, race);
+    const { best } = this.log;
+    const outcome = this.log.finish(race);
     this.onFinish({
       attempt: { time: race.time, splitTimes: race.splitTimes },
       penalties: race.penalties,

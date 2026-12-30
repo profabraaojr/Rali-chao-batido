@@ -99,5 +99,11 @@ test('finishes a short stage, shows sectors and compares the next attempt', asyn
   await expect(result).toContainText('Reposicionamento: +5,000 s');
   await expect(result).toContainText('não contam como melhor tempo');
   await page.screenshot({ path: test.info().outputPath('result.png') });
+
+  // Both races are in the profile after the page is opened again, and only the clean time.
+  await page.reload();
+  await page.getByRole('button', { name: 'Perfil' }).click();
+  const row = page.getByRole('row', { name: 'Test, sentido direto Tiziu' });
+  await expect(row.getByRole('cell')).toHaveText(['2', /^0:\d\d,\d{3}$/]);
   expect(problems).toEqual([]);
 });

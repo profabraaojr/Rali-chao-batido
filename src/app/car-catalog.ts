@@ -31,7 +31,6 @@ export const CARS: readonly [CatalogCar, ...CatalogCar[]] = [
       model: tiziuModel,
       cabin: tiziuCabin,
       cameras: { hood: [0, 1.22, 0.55], bumper: [0, 0.6, 1.95], cockpit: [0.36, 1.1, -0.24] },
-      effects: false,
     },
   },
   {
@@ -43,28 +42,10 @@ export const CARS: readonly [CatalogCar, ...CatalogCar[]] = [
       model: rx01Model,
       cabin: rx01Cabin,
       cameras: { hood: [0, 1.3, 0.98], bumper: [0, 0.66, 2.06], cockpit: [0.36, 1.185, -0.15] },
-      effects: true,
     },
   },
 ];
 
-const STORAGE_KEY = 'chao-batido-car';
-
-/** The car chosen in the last visit, or the first one. */
-export function loadChosenCar(): CatalogCar {
-  try {
-    const id = localStorage.getItem(STORAGE_KEY);
-    return CARS.find((car) => car.id === id) ?? CARS[0];
-  } catch {
-    // The browser may forbid storage; the game works without it.
-    return CARS[0];
-  }
-}
-
-export function saveChosenCar({ id }: CatalogCar): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, id);
-  } catch {
-    // The choice lasts until the page is closed.
-  }
-}
+/** The first car takes the place of one that does not exist. */
+export const findCar = (id: string | null): CatalogCar =>
+  CARS.find((car) => car.id === id) ?? CARS[0];

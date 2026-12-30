@@ -1,5 +1,6 @@
+import type { Attempt } from '../game/profile';
 import type { Penalty } from '../game/race';
-import { type Attempt, type Outcome, sectorTimes } from '../game/session-best';
+import { type Outcome, sectorTimes } from '../game/stage-log';
 import { element } from './dom';
 import { formatDifference, formatTime } from './format';
 import type { Text } from './text';

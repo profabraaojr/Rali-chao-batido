@@ -12,11 +12,13 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as
 - Scripts do Blender que geram o carro (`tools/blender/`).
 - Chão Batido RX-01: modelo próprio com cabine e painel digital, 320 cv, seis marchas e tração integral. Detalhes em `docs/RX-01.md`.
 - Garagem com o carro em 3D, ficha técnica, indicadores e escolha lembrada entre visitas.
-- Poeira, torrões, marcas de pneu, sujeira na carroceria e faróis com liga e desliga, por enquanto só no RX-01.
+- Poeira, torrões, marcas de pneu e sujeira na carroceria nos dois carros. Faróis com liga e desliga no RX-01.
+- Perfil salvo no navegador: carro escolhido, corridas concluídas e melhores tempos, com cópia de segurança, exportação, importação
+  e recuperação de dados danificados.
 
 ### Alterado
 - O carro provisório deu lugar ao Tiziu. A física não mudou.
-- O melhor tempo da sessão passou a ser separado por carro.
+- O melhor tempo passou a ser separado por carro e a durar entre visitas.
 
 ## [0.3.0] - 2026-12-29
 

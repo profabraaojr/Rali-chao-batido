@@ -8,6 +8,9 @@ calibração, não medições.
 
 ---
 
+> Alterado em 30/12/2026 pelas decisões 67 a 74 de [DECISIONS](DECISIONS.md): entrada direta na corrida, compra com dinheiro virtual, foco em
+> Mato Grosso, RX-01 no lugar do Acauã e acerto ampliado. Onde houver diferença, valem as decisões.
+
 ## 1. Visão geral
 
 Chão Batido é um jogo de rali em 3D para navegador, gratuito e de código aberto. O jogador percorre sozinho um trecho fechado

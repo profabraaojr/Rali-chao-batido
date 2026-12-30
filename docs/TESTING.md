@@ -53,7 +53,8 @@ O piloto de teste é cauteloso e serve só para conferir a pista. Não é o pilo
 - Chão da colisão igual ao da imagem, com tolerância de 1 cm, em 3.000 pontos da Olaria.
 - Piloto de teste completa a Olaria nos dois sentidos, sem penalidade.
 - Tempo de parcial idêntico a 30, 60 e 144 quadros por segundo.
-- Contagem, parciais, chegada, corte, reposicionamento e melhor tempo da sessão.
+- Contagem, parciais, chegada, corte, reposicionamento e melhor tempo.
+- Perfil: gravação, duas abas, cópia de segurança, dados danificados, navegador que recusa gravar, exportação, importação e exclusão.
 - No navegador: contagem, pausa sem alterar o tempo, repetição, resultado por setor e comparação entre tentativas.
 - Notas: grau por raio, uma nota por curva, espelhamento entre sentidos, salto, e correspondência com as curvas da Olaria.
 - Editor: desenhar, mover, desfazer, exportar, recuperar o rascunho, recusar arquivo inválido, percorrer com o piloto de teste e abrir no jogo.

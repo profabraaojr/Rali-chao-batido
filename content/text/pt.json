@@ -83,7 +83,8 @@
     "otherWay": "Correr no outro sentido",
     "forward": "sentido direto",
     "reverse": "sentido inverso",
-    "garage": "Garagem"
+    "garage": "Garagem",
+    "profile": "Perfil"
   },
   "race": {
     "go": "Vai!",
@@ -100,8 +101,8 @@
     "time": "Tempo",
     "difference": "Diferença",
     "total": "Total",
-    "best": "Melhor tempo desta sessão",
-    "first": "Primeiro tempo sem penalidade desta sessão",
+    "best": "Novo melhor tempo",
+    "first": "Primeiro tempo sem penalidade",
     "notClean": "Tentativas com penalidade não contam como melhor tempo.",
     "progress": "Progresso no percurso"
   },
@@ -146,5 +147,24 @@
         "gearbox": "marchas, sequencial"
       }
     }
+  },
+  "profile": {
+    "title": "Perfil",
+    "empty": "Nenhuma corrida concluída ainda.",
+    "stage": "Percurso",
+    "races": "Corridas",
+    "best": "Melhor tempo",
+    "export": "Exportar para um arquivo",
+    "import": "Importar de um arquivo",
+    "erase": "Apagar perfil",
+    "back": "Voltar",
+    "confirmImport": "O arquivo tem estes resultados. Importar substitui o perfil atual.",
+    "replace": "Substituir perfil",
+    "confirmErase": "Todos os resultados e a escolha do carro serão apagados deste navegador. Não há como desfazer.",
+    "cancel": "Cancelar",
+    "badFile": "O arquivo não é um perfil deste jogo. Nada mudou.",
+    "recovered": "O perfil salvo estava danificado. A cópia anterior foi recuperada, e a última mudança pode ter se perdido.",
+    "lost": "O perfil salvo não pôde ser lido, e um novo foi criado.",
+    "unsaved": "Este navegador não permite salvar. O progresso dura até a página ser fechada; exporte para um arquivo."
   }
 }

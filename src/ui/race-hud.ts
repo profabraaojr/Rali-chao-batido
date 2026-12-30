@@ -1,5 +1,5 @@
+import type { Attempt } from '../game/profile';
 import type { Race } from '../game/race';
-import type { Attempt } from '../game/session-best';
 import type { VehicleState } from '../vehicle/vehicle';
 import { element } from './dom';
 import { formatDifference, formatTime } from './format';

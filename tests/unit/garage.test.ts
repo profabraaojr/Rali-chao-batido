@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CARS, loadChosenCar, saveChosenCar } from '../../src/app/car-catalog';
+import { describe, expect, it } from 'vitest';
+import { CARS, findCar } from '../../src/app/car-catalog';
 import { peakPower, peakTorque, ratings } from '../../src/game/car-sheet';
 import { createCar } from '../support/drive';
 
@@ -50,28 +50,8 @@ describe('catalogue', () => {
   });
 });
 
-describe('chosen car', () => {
-  afterEach(() => vi.unstubAllGlobals());
-
-  it('is remembered, and falls back to the first car', () => {
-    const stored = new Map<string, string>();
-    vi.stubGlobal('localStorage', {
-      getItem: (key: string) => stored.get(key) ?? null,
-      setItem: (key: string, value: string) => stored.set(key, value),
-    });
-    expect(loadChosenCar().id).toBe('tiziu');
-    saveChosenCar(CARS[1] ?? CARS[0]);
-    expect(loadChosenCar().id).toBe('rx-01');
-    for (const key of stored.keys()) stored.set(key, 'unknown');
-    expect(loadChosenCar().id).toBe('tiziu');
-  });
-
-  it('works when the browser forbids storage', () => {
-    const forbid = () => {
-      throw new Error('forbidden');
-    };
-    vi.stubGlobal('localStorage', { getItem: forbid, setItem: forbid });
-    expect(loadChosenCar().id).toBe('tiziu');
-    expect(() => saveChosenCar(CARS[0])).not.toThrow();
-  });
+it('uses the first car in place of one that does not exist', () => {
+  expect(findCar('rx-01').id).toBe('rx-01');
+  expect(findCar('unknown').id).toBe('tiziu');
+  expect(findCar(null).id).toBe('tiziu');
 });

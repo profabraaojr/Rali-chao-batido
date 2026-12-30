@@ -1,8 +1,23 @@
 # Roadmap
 
-Etapas 0, 1 e 2 concluídas e aprovadas em 29/12/2026. Etapa atual: **3, aprovada em 30/12/2026**. A parte A (exterior) está
-aprovada, a parte B (interior e câmeras) aguarda aprovação e a parte C (som) ainda não começou. O RX-01,
-pedido em 30/12/2026, está integrado com garagem, tração integral e efeitos, antecipados das etapas 4, 5 e 6.
+Etapas 0, 1 e 2 concluídas em 29/12/2026. Desde 30/12/2026, o trabalho segue os 11 módulos aprovados em [AUDIT](AUDIT.md), que
+substituem a ordem das etapas 3 a 8 abaixo. O exterior do Tiziu está aprovado, e o RX-01 está integrado.
+
+| Módulo | Situação |
+| --- | --- |
+| 1. Perfil e salvamento | Entregue, aguarda aprovação |
+| 2. Preparação mecânica | A seguir |
+| 3. Garagem | Planejado |
+| 4. Som | Planejado; começa por uma amostra do motor |
+| 5. Cerrado | Planejado |
+| 6. Abertura e pausa | Planejado |
+| 7. Eventos e economia | Planejado |
+| 8. Personalização visual | Planejado |
+| 9. Pistas novas | Planejado |
+| 10. Adversários por tempo e fantasmas | Planejado |
+| 11. Fechamento | Planejado |
+
+## Etapas originais
 
 Cada etapa segue: proposta, aprovação, implementação, testes, desempenho, apresentação e nova aprovação. O jogo permanece executável
 em todas.

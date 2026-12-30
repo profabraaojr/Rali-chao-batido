@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STEP_SECONDS } from '../../src/core/fixed-step';
 import { COUNTDOWN_SECONDS, Race } from '../../src/game/race';
-import { SessionBest, sectorTimes } from '../../src/game/session-best';
 
 const LENGTH = 1000;
 const SPLITS = [250, 500, 750];
@@ -100,34 +99,5 @@ describe('Race', () => {
     drive(5, 30, 20);
     race.reposition({ progress: 0, beyondEdge: 0 });
     expect(race.time).toBe(time);
-  });
-});
-
-describe('SessionBest', () => {
-  const finish = (speed: number, wideJump = false) => {
-    const { race, drive, jump } = create();
-    drive(COUNTDOWN_SECONDS, 0);
-    drive(5, speed);
-    if (wideJump) {
-      jump(400, 10);
-      jump(401);
-    }
-    drive(100, speed);
-    return race;
-  };
-
-  it('keeps only the fastest clean attempt of each stage', () => {
-    const best = new SessionBest();
-    expect(best.record('a', finish(20))).toBe('first');
-    expect(best.record('a', finish(18))).toBe('slower');
-    expect(best.record('a', finish(40, true))).toBe('penalised');
-    expect(best.record('a', finish(25))).toBe('best');
-    expect(best.get('a')?.time).toBeCloseTo((LENGTH + 3) / 25, 6);
-    expect(best.get('b')).toBeUndefined();
-  });
-
-  it('splits the time into four sectors', () => {
-    const sectors = sectorTimes({ time: 100, splitTimes: [20, 50, 80] });
-    expect(sectors).toEqual([20, 30, 30, 20]);
   });
 });

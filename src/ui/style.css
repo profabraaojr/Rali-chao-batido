@@ -300,6 +300,12 @@ input {
   font-weight: 700;
 }
 
+.menu th small {
+  display: block;
+  color: #d9b99a;
+  font-weight: 400;
+}
+
 .menu details {
   margin-top: 0.75rem;
 }

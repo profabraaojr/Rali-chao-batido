@@ -1,0 +1,100 @@
+import type { Direction } from '../track/track';
+
+export interface Attempt {
+  time: number;
+  splitTimes: readonly number[];
+}
+
+/** What tells the best times apart. */
+export interface StageKey {
+  track: string;
+  direction: Direction;
+  car: string;
+  /** Cars with parts or adjustments will have times of their own. */
+  preparation: 'original';
+}
+
+export interface StageRecord extends StageKey {
+  /** Races completed, with or without penalties. */
+  finished: number;
+  /** Fastest race without penalties. */
+  best: Attempt | null;
+}
+
+/** Everything that belongs to the player. The data of the cars is not here, only their names. */
+export interface Profile {
+  version: typeof PROFILE_VERSION;
+  car: string | null;
+  stages: StageRecord[];
+}
+
+/** Goes up whenever the format changes. Older files are then converted in `parseProfile`. */
+export const PROFILE_VERSION = 1;
+
+export const createProfile = (): Profile => ({
+  version: PROFILE_VERSION,
+  car: null,
+  stages: [],
+});
+
+export const sameStage = (a: StageKey, b: StageKey): boolean =>
+  a.track === b.track &&
+  a.direction === b.direction &&
+  a.car === b.car &&
+  a.preparation === b.preparation;
+
+/** Checks a stored or imported profile. Throws when it is damaged or from a newer game. */
+export function parseProfile(data: unknown): Profile {
+  const { version, car, stages } = object(data, 'profile');
+  if (version !== PROFILE_VERSION) throw new Error(`Unknown profile version: ${version}`);
+  if (car !== null && typeof car !== 'string') throw new Error('profile.car: expected a name');
+  if (!Array.isArray(stages)) throw new Error('profile.stages: expected a list');
+  const parsed = stages.map(parseRecord);
+  parsed.forEach((record, index) => {
+    if (parsed.findIndex((other) => sameStage(other, record)) !== index) {
+      throw new Error(`profile.stages[${index}]: repeated`);
+    }
+  });
+  return { version, car, stages: parsed };
+}
+
+function parseRecord(data: unknown, index: number): StageRecord {
+  const place = `profile.stages[${index}]`;
+  const { track, direction, car, preparation, finished, best } = object(data, place);
+  if (
+    typeof track !== 'string' ||
+    typeof car !== 'string' ||
+    (direction !== 'forward' && direction !== 'reverse') ||
+    preparation !== 'original' ||
+    typeof finished !== 'number' ||
+    !Number.isSafeInteger(finished) ||
+    finished < 1
+  ) {
+    throw new Error(`${place}: invalid`);
+  }
+  return {
+    track,
+    direction,
+    car,
+    preparation,
+    finished,
+    best: best === null ? null : parseAttempt(best, `${place}.best`),
+  };
+}
+
+function parseAttempt(data: unknown, place: string): Attempt {
+  const { time, splitTimes } = object(data, place);
+  if (!Array.isArray(splitTimes)) throw new Error(`${place}: expected partial times`);
+  const marks: unknown[] = [0, ...splitTimes, time];
+  const growing = marks.every(
+    (mark, i) =>
+      typeof mark === 'number' && Number.isFinite(mark) && (i === 0 || mark > Number(marks[i - 1])),
+  );
+  if (!growing) throw new Error(`${place}: times must grow`);
+  return { time: Number(time), splitTimes: splitTimes.map(Number) };
+}
+
+function object(data: unknown, place: string): Record<string, unknown> {
+  if (typeof data !== 'object' || data === null) throw new Error(`${place}: expected an object`);
+  return data as Record<string, unknown>;
+}
