@@ -8,5 +8,5 @@ import { parseVehicleSpec } from '../../src/vehicle/spec';
 /** Built once per test file, because it does not change. */
 export const course = buildCourse(parseTrack(olaria));
 
-export const createRun = (direction: Direction = 'forward') =>
-  StageRun.create(new Stage(course, direction), parseVehicleSpec(tiziu));
+export const createRun = (direction: Direction = 'forward', data: unknown = tiziu) =>
+  StageRun.create(new Stage(course, direction), parseVehicleSpec(data));

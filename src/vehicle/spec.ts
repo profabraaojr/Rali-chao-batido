@@ -54,6 +54,11 @@ export interface VehicleSpec {
     /** Limited slip differential: constant part (N·m) and part proportional to the torque. */
     differentialPreload: number;
     differentialLock: number;
+    /** Part of the torque sent to the front axle: 1 is front wheel drive, 0 is rear wheel drive. */
+    frontShare: number;
+    /** Centre differential of the cars that drive both axles, with the same two parts. */
+    centerPreload: number;
+    centerLock: number;
   };
   brakes: { torque: number; frontShare: number; handbrakeTorque: number };
   steering: { lockDegrees: number; highSpeedDegrees: number };
@@ -68,6 +73,9 @@ const FREE_NUMBERS = new Set([
   'suspension.rear.antiRollBar',
   'transmission.differentialPreload',
   'transmission.differentialLock',
+  'transmission.frontShare',
+  'transmission.centerPreload',
+  'transmission.centerLock',
 ]);
 
 /** Checks external vehicle data and returns an independent copy. Throws listing every problem. */
@@ -91,6 +99,10 @@ export function parseVehicleSpec(data: unknown): VehicleSpec {
     }
     if (spec.suspension.staticCompression >= spec.suspension.travel) {
       problems.push('suspension.staticCompression: expected less than the travel');
+    }
+    const { frontShare } = spec.transmission;
+    if (frontShare < 0 || frontShare > 1) {
+      problems.push('transmission.frontShare: expected a value from 0 to 1');
     }
     if (Math.abs(spec.centerOfMass.z) >= spec.wheelbase / 2) {
       problems.push('centerOfMass.z: expected a position between the axles');
@@ -138,6 +150,9 @@ const EXAMPLE: VehicleSpec = {
     shiftSeconds: 1,
     differentialPreload: 0,
     differentialLock: 0,
+    frontShare: 0,
+    centerPreload: 0,
+    centerLock: 0,
   },
   brakes: { torque: 1, frontShare: 1, handbrakeTorque: 1 },
   steering: { lockDegrees: 1, highSpeedDegrees: 1 },

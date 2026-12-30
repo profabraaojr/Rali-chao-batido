@@ -36,7 +36,7 @@ export class StageRace implements Activity {
 
   private constructor(
     private readonly run: StageRun,
-    car: CarAssets,
+    private readonly car: CarAssets,
     private readonly camera: CarCamera,
     private readonly hudRoot: HTMLElement,
     private readonly best: SessionBest,
@@ -46,7 +46,7 @@ export class StageRace implements Activity {
   ) {
     this.#display = new CarDisplay(run.vehicle, car, camera, run.stage.course.terrain.heightAt);
     this.#moves = run.moves;
-    this.scenery.add(createTrackView(run.stage, text.race), this.#display.view.group);
+    this.scenery.add(createTrackView(run.stage, text.race), this.#display.scenery);
     this.#hud = new RaceHud(hudRoot, text, locale);
     this.setVisible(true);
   }
@@ -86,7 +86,7 @@ export class StageRace implements Activity {
       car: shown,
       stuck,
       share: this.run.location().progress / stage.length,
-      best: this.best.get(stage.direction),
+      best: this.best.get(this.#bestKey),
       elapsedSeconds,
     });
     return shown.position;
@@ -98,6 +98,7 @@ export class StageRace implements Activity {
 
   command(command: Command): void {
     if (command === 'camera') this.camera.next();
+    else if (command === 'lights') this.#display.toggleHeadlamps();
     else if (command === 'reset') this.run.reposition();
     else if (command === 'restart') this.restart();
     this.#followMoves();
@@ -120,6 +121,11 @@ export class StageRace implements Activity {
     this.run.dispose();
   }
 
+  /** Each car has its own best times. */
+  get #bestKey(): string {
+    return `${this.car.id} ${this.run.stage.direction}`;
+  }
+
   #followMoves(): void {
     if (this.#moves === this.run.moves) return;
     this.#moves = this.run.moves;
@@ -127,9 +133,9 @@ export class StageRace implements Activity {
   }
 
   #showResult(): void {
-    const { race, stage } = this.run;
-    const best = this.best.get(stage.direction);
-    const outcome = this.best.record(stage.direction, race);
+    const { race } = this.run;
+    const best = this.best.get(this.#bestKey);
+    const outcome = this.best.record(this.#bestKey, race);
     this.onFinish({
       attempt: { time: race.time, splitTimes: race.splitTimes },
       penalties: race.penalties,

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import rx01 from '../../content/vehicles/rx-01.json';
 import { autopilot } from '../../editor/test-driver';
 import { FixedStepClock } from '../../src/core/fixed-step';
 import { createRun } from '../support/course';
@@ -23,6 +24,18 @@ describe('a complete race', () => {
       stage.dispose();
     },
   );
+
+  it('is finished sooner by the RX-01', async () => {
+    const stage = await createRun('forward', rx01);
+    for (let i = 0; i < 120 * 240 && stage.race.phase !== 'finished'; i += 1) {
+      stage.step(autopilot(stage));
+    }
+    expect(stage.race.phase).toBe('finished');
+    expect(stage.race.clean).toBe(true);
+    expect(stage.race.time).toBeGreaterThan(80);
+    expect(stage.race.time).toBeLessThan(160);
+    stage.dispose();
+  });
 
   it('gives the same time at 30, 60 and 144 FPS', async () => {
     const time = async (fps: number) => {

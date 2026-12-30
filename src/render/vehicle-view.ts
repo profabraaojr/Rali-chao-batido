@@ -1,13 +1,12 @@
 import * as THREE from 'three';
 import type { CabinModel, CarModel, GearPart } from '../assets/car-model';
+import type { VehicleSpec } from '../vehicle/spec';
 import type { VehicleState, WheelState } from '../vehicle/vehicle';
+import { BodyDirt } from './body-dirt';
 import { CabinView } from './cabin-view';
 
 /** Distance, in metres, from which each level of detail is used. */
 const LEVEL_DISTANCES = [0, 22, 70];
-
-/** Height of the hubs above the ground in the modelled car. */
-const REST_HEIGHT = 0.305;
 
 /** Ends of the suspension links relative to the hub at rest, for a left wheel. */
 const LINKS: Partial<Record<GearPart, { hub: [number, number]; chassis: [number, number] }>> = {
@@ -25,23 +24,51 @@ export class VehicleView {
   #inside = false;
   readonly #brake: THREE.MeshStandardMaterial[];
   readonly #reverse: THREE.MeshStandardMaterial[];
+  /** Only the cars with lamps of their own have them. */
+  readonly #headlamps: THREE.MeshStandardMaterial[];
+  readonly #beam: THREE.SpotLight | null = null;
+  readonly dirt: BodyDirt;
 
-  constructor(model: CarModel, initial: VehicleState) {
+  constructor(
+    model: CarModel,
+    initial: VehicleState,
+    private readonly spec: VehicleSpec,
+  ) {
     const body = levels(model.bodies);
     this.#interior = nearOnly(model.interior.clone());
     this.group.add(body, this.#interior);
     // Each car switches its own lamps.
     this.#brake = ownMaterial(body, 'brake', 0xff0a04);
     this.#reverse = ownMaterial(body, 'reverse', 0xfff2dc);
-    this.#corners = initial.wheels.map((wheel, index) => new Corner(model, wheel, index < 2));
+    this.#headlamps = ownMaterial(body, 'led', 0xf2f6ff);
+    if (this.#headlamps.length > 0) {
+      this.#beam = createBeam();
+      this.group.add(this.#beam, this.#beam.target);
+    }
+    this.dirt = new BodyDirt([
+      ...ownMaterial(body, 'paint'),
+      ...ownMaterial(body, 'trim'),
+      ...ownMaterial(body, 'carbon'),
+    ]);
+    const { frontShare } = spec.transmission;
+    this.#corners = initial.wheels.map((wheel, index) => {
+      const driven = index < 2 ? frontShare > 0 : frontShare < 1;
+      return new Corner(model, wheel, index < 2, driven, spec.wheel.radius);
+    });
+    this.setHeadlamps(true);
     this.group.add(...this.#corners.map((corner) => corner.group));
     this.update(initial);
+  }
+
+  setHeadlamps(on: boolean): void {
+    for (const material of this.#headlamps) material.emissiveIntensity = on ? 1.6 : 0.06;
+    if (this.#beam) this.#beam.intensity = on ? BEAM_INTENSITY : 0;
   }
 
   /** The detailed cabin arrives later, the first time that the player looks from inside. */
   setCabin(model: CabinModel): void {
     if (this.#cabin) return;
-    this.#cabin = new CabinView(model);
+    this.#cabin = new CabinView(model, this.spec.engine.limiterRpm);
     this.group.add(this.#cabin.group);
     this.setInside(this.#inside);
   }
@@ -77,7 +104,14 @@ class Corner {
   readonly #wheel: THREE.LOD;
   readonly #links: { object: THREE.Object3D; hub: THREE.Vector2; chassis: THREE.Vector2 }[] = [];
 
-  constructor(model: CarModel, { position }: WheelState, front: boolean) {
+  constructor(
+    model: CarModel,
+    { position }: WheelState,
+    front: boolean,
+    driven: boolean,
+    /** Height of the hubs above the ground in the modelled car. */
+    private readonly restHeight: number,
+  ) {
     this.#side = Math.sign(position.x);
     this.group.scale.x = this.#side;
     this.group.position.set(position.x, 0, position.z);
@@ -86,7 +120,7 @@ class Corner {
     // The suspension is too small to be seen from the distance of the second level.
     const near = new THREE.Group();
     this.#hub.add(this.#wheel, nearOnly(model.gear[front ? 'hub_front' : 'hub_rear'].clone()));
-    for (const name of ['spring', 'arm', ...(front ? (['shaft'] as const) : [])] as const) {
+    for (const name of ['spring', 'arm', ...(driven ? (['shaft'] as const) : [])] as const) {
       const ends = LINKS[name];
       if (!ends) continue;
       const object = model.gear[name].clone();
@@ -107,9 +141,9 @@ class Corner {
     this.#wheel.rotation.x = spin;
     for (const { object, hub, chassis } of this.#links) {
       const x = hub.x - chassis.x;
-      const y = position.y + hub.y - (REST_HEIGHT + chassis.y);
+      const y = position.y + hub.y - (this.restHeight + chassis.y);
       const restLength = hub.distanceTo(chassis);
-      object.position.set(chassis.x, REST_HEIGHT + chassis.y, 0);
+      object.position.set(chassis.x, this.restHeight + chassis.y, 0);
       object.rotation.z = Math.atan2(x, -y);
       object.scale.y = Math.hypot(x, y) / restLength;
     }
@@ -124,6 +158,16 @@ function levels(objects: THREE.Object3D[]): THREE.LOD {
   return lod;
 }
 
+const BEAM_INTENSITY = 210;
+
+/** One light stands for the whole row of lamps. By day it is only seen in the shade. */
+function createBeam(): THREE.SpotLight {
+  const beam = new THREE.SpotLight(0xf2f6ff, 0, 80, 0.42, 1);
+  beam.position.set(0, 0.75, 2);
+  beam.target.position.set(0, 0.1, 22);
+  return beam;
+}
+
 function nearOnly(object: THREE.Object3D): THREE.LOD {
   return new THREE.LOD().addLevel(object, 0).addLevel(new THREE.Object3D(), LEVEL_DISTANCES[1]);
 }
@@ -132,7 +176,7 @@ function nearOnly(object: THREE.Object3D): THREE.LOD {
 function ownMaterial(
   root: THREE.Object3D,
   name: string,
-  color: number,
+  color?: number,
 ): THREE.MeshStandardMaterial[] {
   const copies = new Map<THREE.Material, THREE.MeshStandardMaterial>();
   root.traverse((object) => {
@@ -140,7 +184,7 @@ function ownMaterial(
     const { material } = object;
     if (!(material instanceof THREE.MeshStandardMaterial) || material.name !== name) return;
     const copy = copies.get(material) ?? material.clone();
-    copy.emissive.set(color);
+    if (color !== undefined) copy.emissive.set(color);
     copies.set(material, copy);
     object.material = copy;
   });

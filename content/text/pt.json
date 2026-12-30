@@ -14,9 +14,10 @@
     "handbrake": "Freio de mão: Espaço",
     "shift": "Marchas no modo manual: E sobe, Q desce",
     "camera": "Trocar câmera: C",
+    "lights": "Ligar ou desligar os faróis: L",
     "reset": "Desvirar ou reposicionar o carro: R",
     "panel": "Mostrar ou ocultar os painéis do campo de provas: T",
-    "gamepad": "Gamepad: gatilhos, analógico esquerdo, A freio de mão, RB e LB marchas, Y câmera, B (segurar) reposicionar, View repetir, Menu pausar",
+    "gamepad": "Gamepad: gatilhos, analógico esquerdo, A freio de mão, RB e LB marchas, Y câmera, direcional para cima faróis, B (segurar) reposicionar, View repetir, Menu pausar",
     "restart": "Repetir a corrida: Backspace",
     "pause": "Pausar: Esc"
   },
@@ -81,7 +82,8 @@
     "leave": "Sair para o menu",
     "otherWay": "Correr no outro sentido",
     "forward": "sentido direto",
-    "reverse": "sentido inverso"
+    "reverse": "sentido inverso",
+    "garage": "Garagem"
   },
   "race": {
     "go": "Vai!",
@@ -104,5 +106,45 @@
     "progress": "Progresso no percurso"
   },
   "gear": "Marcha",
-  "trackError": "O rascunho do editor não pode ser aberto. Volte ao editor e confira a pista."
+  "trackError": "O rascunho do editor não pode ser aberto. Volte ao editor e confira a pista.",
+  "garage": {
+    "title": "Garagem",
+    "cars": "Carros",
+    "confirm": "Confirmar escolha",
+    "back": "Voltar sem trocar",
+    "turn": "Arraste o carro para girá-lo.",
+    "category": "Categoria",
+    "engine": "Motor",
+    "power": "Potência",
+    "horsepower": "cv",
+    "torque": "Torque",
+    "drive": "Tração",
+    "gearbox": "Câmbio",
+    "weight": "Peso",
+    "topSpeed": "Velocidade máxima",
+    "zeroToHundred": "0 a 100 km/h",
+    "drives": {
+      "front": "Dianteira",
+      "rear": "Traseira",
+      "all": "Integral 4x4"
+    },
+    "ratings": {
+      "acceleration": "Aceleração",
+      "speed": "Velocidade",
+      "braking": "Frenagem",
+      "cornering": "Curvas"
+    },
+    "about": {
+      "tiziu": {
+        "category": "Hatch compacto",
+        "engine": "4 cilindros em linha",
+        "gearbox": "marchas"
+      },
+      "rx-01": {
+        "category": "Rally",
+        "engine": "2.0 turbo, 4 cilindros em linha",
+        "gearbox": "marchas, sequencial"
+      }
+    }
+  }
 }

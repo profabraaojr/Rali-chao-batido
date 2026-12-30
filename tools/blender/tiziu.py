@@ -497,8 +497,8 @@ def build_trim(meshes, body, info):
             cap = np.stack([-1.33 + 0.062 * np.cos(t), 0.755 + 0.045 * np.sin(t)], axis=1)
             panel(meshes, 'paint', lift, normal, cap, offset=0.0015, gap=0, bevel=0.0015, depth=0.004)
         for axle in (FRONT, REAR):
-            liner(meshes, body, info, axle, sign)
-        mirror(meshes, body, sign)
+            liner(meshes, body, axle, sign)
+        mirror(meshes, sign)
         mudflaps(meshes, sign)
 
     floor(meshes)
@@ -521,19 +521,19 @@ def mirror_normal(normal, sign):
     return lambda p: normal(p * [sign, 1, 1]) * [sign, 1, 1]
 
 
-def liner(meshes, body, info, axle, sign):
+def liner(meshes, body, axle, sign, arch=ARCH, height=AXLE_HEIGHT, low=0.215, inside=0.45):
     """Dark tunnel behind the wheel, closed on the inside."""
     angles = np.linspace(-0.25, math.pi + 0.25, 30)
-    ring = np.stack([axle + (ARCH + 0.001) * np.cos(angles), AXLE_HEIGHT + (ARCH + 0.001) * np.sin(angles)], axis=1)
-    ring[:, 1] = np.maximum(ring[:, 1], 0.215)
+    ring = np.stack([axle + (arch + 0.001) * np.cos(angles), height + (arch + 0.001) * np.sin(angles)], axis=1)
+    ring[:, 1] = np.maximum(ring[:, 1], low)
     outer = body.side(ring, -0.012) * [sign, 1, 1]
     inner = outer.copy()
-    inner[:, 0] = sign * 0.45
-    toward = unit(np.stack([np.zeros(30), axle - ring[:, 0], AXLE_HEIGHT - ring[:, 1]], axis=1))
+    inner[:, 0] = sign * inside
+    toward = unit(np.stack([np.zeros(30), axle - ring[:, 0], height - ring[:, 1]], axis=1))
     i = np.arange(29)
     faces = np.concatenate([np.stack([i, i + 1, i + 30], 1), np.stack([i + 1, i + 31, i + 30], 1)])
     meshes['black'].add(np.concatenate([outer, inner]), np.tile(toward, (2, 1)), faces)
-    middle = np.array([[sign * 0.45, axle, AXLE_HEIGHT]])
+    middle = np.array([[sign * inside, axle, height]])
     meshes['black'].add(np.concatenate([inner, middle]), np.tile([sign, 0, 0], (31, 1)), np.stack([i, i + 1, np.full(29, 30)], 1))
 
 
@@ -549,9 +549,9 @@ def floor(meshes):
         slab(s * 0.46, s * 0.70, -1.65, REAR - ARCH + 0.02)
 
 
-def mirror(meshes, body, sign):
+def mirror(meshes, sign, place=(0.885, 0.462, 0.985), shell='plastic'):
     """Door mirror: a rounded shell on a short foot."""
-    center = np.array([sign * 0.885, 0.462, 0.985])
+    center = np.array([sign * place[0], *place[1:]])
     count, rings = (20, 6) if Detail.scale == 1 else (10, 3)
     t = np.linspace(0, 2 * np.pi, count + 1)[:-1]
     square = lambda c: np.sign(c) * np.abs(c) ** 0.55
@@ -568,7 +568,7 @@ def mirror(meshes, body, sign):
         for i in range(count):
             p, q = k * count + i, k * count + (i + 1) % count
             faces += [(p, q, p + count), (q, q + count, p + count)]
-    meshes['plastic'].add(np.concatenate(points) + center, np.concatenate(normals), faces)
+    meshes[shell].add(np.concatenate(points) + center, np.concatenate(normals), faces)
     back = lambda s, d: np.stack([cx * s, np.full(count, d), cz * s], axis=1) + center
     ring = [back(1.0, 0), back(0.93, -0.004), back(0.90, 0.004)]
     i = np.arange(count)
@@ -578,7 +578,7 @@ def mirror(meshes, body, sign):
     for a, b in zip(ring[:-1], ring[1:]):
         meshes['plastic'].add(np.concatenate([a, b]), np.concatenate([down, down]), quads)
     meshes['metal'].add(np.concatenate([ring[2], [center + [0, 0.004, 0]]]), np.tile([0, -1.0, 0], (count + 1, 1)), np.stack([i, j, np.full(count, count)], 1))
-    foot = [np.array([sign * 0.742, 0.462, 0.935]), np.array([sign * 0.79, 0.470, 0.948]), np.array([sign * 0.84, 0.478, 0.966])]
+    foot = [center + [-sign * 0.143, 0, -0.05], center + [-sign * 0.095, 0.008, -0.037], center + [-sign * 0.045, 0.016, -0.019]]
     tube(meshes['plastic'], foot, 0.017)
 
 
@@ -704,14 +704,14 @@ def build_far_wheel(meshes):
     revolve(meshes['rim'], origin, axis, [(0.19, 0.09), (0, 0.055)], angles)
 
 
-def build_hub(meshes, front):
+def build_hub(meshes, front, scale=1.0):
     """Disc and caliper around the centre of a left wheel. They steer, but do not spin."""
     angles = np.linspace(0, 2 * np.pi, 33)[:-1]
-    radius = 0.128 if front else 0.115
+    radius = (0.128 if front else 0.115) * scale
     for s in (1, -1):
         rows = [(radius, 0.0), (radius, 0.009), (0.06, 0.009), (0.058, 0.03 if s > 0 else 0.009), (0, 0.03 if s > 0 else 0.009)]
         revolve(meshes['metal'], np.array([-0.004, 0, 0]), np.array([s, 0, 0.0]), rows, angles)
-    box(meshes['caliper'], [-0.004, -0.095 if front else 0.09, 0.045], [0.056, 0.055, 0.105], bevel=0.008)
+    box(meshes['caliper'], [-0.004, (-0.095 if front else 0.09) * scale, 0.045 * scale], [0.056, 0.055, 0.105], bevel=0.008)
 
 
 # Links between the hub and the chassis: attachment to each, for a left wheel at rest.

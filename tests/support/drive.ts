@@ -12,11 +12,12 @@ type WorldOptions = Parameters<typeof createPhysicsWorld>;
 export async function createCar(
   surface: SurfaceName | ((x: number, z: number) => SurfaceName) = 'packedDirt',
   prisms: WorldOptions[1] = [],
+  data: unknown = tiziu,
 ) {
   const world = await createPhysicsWorld(20_000, prisms);
   const vehicle = new Vehicle(
     world,
-    parseVehicleSpec(tiziu),
+    parseVehicleSpec(data),
     typeof surface === 'string' ? () => surface : surface,
   );
   vehicle.place(0, 0, 0, 0);

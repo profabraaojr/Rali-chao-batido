@@ -38,6 +38,11 @@ comandos → simulação (120 Hz) → estado → imagem, som e interface (a cada
 | `src/input/driver-input.ts` | Teclado e gamepad |
 | `src/camera/car-camera.ts` | Câmeras |
 | `src/assets/` | Leitura do carro e, só na câmera interna, da cabine |
+| `src/app/car-catalog.ts` | Carros disponíveis e carro escolhido, guardado no navegador |
+| `src/app/garage.ts`, `src/ui/garage-panel.ts` | Garagem: carro em exposição e ficha |
+| `src/game/car-sheet.ts` | Potência, torque e indicadores, conferidos por teste contra a simulação |
+| `src/render/driving-effects.ts`, `body-dirt.ts` | Poeira, torrões, marcas de pneu e sujeira |
+| `src/render/digital-dash.ts` | Painel digital |
 | `src/render/` | Renderizador, carro e, ainda provisórios, pista e campo de provas |
 | `src/ui/` | Menus, painel da corrida, resultado, medição, textos e estilo |
 | `src/app/draft.ts` | Passagem do rascunho do editor para o jogo |
@@ -150,3 +155,7 @@ O Rapier vem embutido no pacote principal, que tem cerca de 1,8 MB comprimidos. 
 própria superfície. `tools/blender/tiziu.py` guarda a forma do Tiziu, e `preview.py` gera imagens de conferência:
 `python tools/blender/preview.py PASTA front34 side`. `livery.py` desenha a pintura e `export.py` grava
 `content/vehicles/tiziu.glb` e `tiziu-cabin.glb`, que o jogo lê em `src/assets/car-model.ts` e movimenta em `src/render/vehicle-view.ts`. Exige Python 3.13 com `bpy` 5.3.1. Os scripts não vão para o jogo.
+
+Um carro novo exige dados em `content/vehicles/`, modelo com os mesmos nomes de peças e uma entrada em `src/app/car-catalog.ts`.
+A tração vem de `transmission`: `frontShare` divide o torque entre os eixos, e `centerPreload` e `centerLock` descrevem o diferencial
+central, que o freio de mão desacopla. O RX-01 está descrito em [`RX-01.md`](RX-01.md).

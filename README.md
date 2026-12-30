@@ -34,6 +34,7 @@ Abra o endereço mostrado no terminal, normalmente `http://localhost:5173`.
 | Freio de mão | Espaço | A ou Cruz |
 | Subir e descer marcha (manual) | E e Q | RB e LB |
 | Trocar câmera | C | Y ou Triângulo |
+| Ligar ou desligar faróis (RX-01) | L | Direcional para cima |
 | Desvirar ou voltar à pista (+5 s) | R | B ou Círculo (segurar) |
 | Repetir a corrida | Backspace | View |
 | Pausar | Esc | Menu |
@@ -58,6 +59,7 @@ tipos, compilação e abertura no navegador.
 
 | Documento | Conteúdo |
 |---|---|
+| [RX-01](docs/RX-01.md) | Ficha, arquivos e orçamento do RX-01 |
 | [GDD](docs/GDD.md) | Concepção do jogo |
 | [Decisões](docs/DECISIONS.md) | O que foi aprovado e quando |
 | [Arquitetura](docs/ARCHITECTURE.md) | Módulos e regras do código |

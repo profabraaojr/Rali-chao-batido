@@ -14,9 +14,10 @@
     "handbrake": "Handbrake: Space",
     "shift": "Gears in manual mode: E up, Q down",
     "camera": "Change camera: C",
+    "lights": "Turn the headlamps on or off: L",
     "reset": "Turn the car upright or put it back on the road: R",
     "panel": "Show or hide the proving ground panels: T",
-    "gamepad": "Gamepad: triggers, left stick, A handbrake, RB and LB gears, Y camera, B (hold) put back, View restart, Menu pause",
+    "gamepad": "Gamepad: triggers, left stick, A handbrake, RB and LB gears, Y camera, D-pad up headlamps, B (hold) put back, View restart, Menu pause",
     "restart": "Restart the race: Backspace",
     "pause": "Pause: Esc"
   },
@@ -81,7 +82,8 @@
     "leave": "Leave to the menu",
     "otherWay": "Race the other way",
     "forward": "forward",
-    "reverse": "reverse"
+    "reverse": "reverse",
+    "garage": "Garage"
   },
   "race": {
     "go": "Go!",
@@ -104,5 +106,45 @@
     "progress": "Progress along the stage"
   },
   "gear": "Gear",
-  "trackError": "The draft of the editor cannot be opened. Go back to the editor and check the track."
+  "trackError": "The draft of the editor cannot be opened. Go back to the editor and check the track.",
+  "garage": {
+    "title": "Garage",
+    "cars": "Cars",
+    "confirm": "Confirm choice",
+    "back": "Back without changing",
+    "turn": "Drag the car to turn it.",
+    "category": "Category",
+    "engine": "Engine",
+    "power": "Power",
+    "horsepower": "hp",
+    "torque": "Torque",
+    "drive": "Drive",
+    "gearbox": "Gearbox",
+    "weight": "Weight",
+    "topSpeed": "Top speed",
+    "zeroToHundred": "0 to 100 km/h",
+    "drives": {
+      "front": "Front wheel",
+      "rear": "Rear wheel",
+      "all": "All wheel (4x4)"
+    },
+    "ratings": {
+      "acceleration": "Acceleration",
+      "speed": "Speed",
+      "braking": "Braking",
+      "cornering": "Cornering"
+    },
+    "about": {
+      "tiziu": {
+        "category": "Compact hatch",
+        "engine": "Inline 4 cylinders",
+        "gearbox": "speeds"
+      },
+      "rx-01": {
+        "category": "Rally",
+        "engine": "2.0 turbo, inline 4 cylinders",
+        "gearbox": "speeds, sequential"
+      }
+    }
+  }
 }

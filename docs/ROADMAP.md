@@ -1,8 +1,8 @@
 # Roadmap
 
 Etapas 0, 1 e 2 concluídas e aprovadas em 29/12/2026. Etapa atual: **3, aprovada em 30/12/2026**. A parte A (exterior) está
-aprovada, a parte B (interior e câmeras) aguarda aprovação e a parte C (som) ainda não começou. Em 30/12/2026 foi pedido também o
-RX-01, com garagem, tração integral e efeitos, antecipados das etapas 4, 5 e 6.
+aprovada, a parte B (interior e câmeras) aguarda aprovação e a parte C (som) ainda não começou. O RX-01,
+pedido em 30/12/2026, está integrado com garagem, tração integral e efeitos, antecipados das etapas 4, 5 e 6.
 
 Cada etapa segue: proposta, aprovação, implementação, testes, desempenho, apresentação e nova aprovação. O jogo permanece executável
 em todas.

@@ -49,7 +49,7 @@ export class ProvingGround implements Activity {
   ) {
     this.#vehicle = new Vehicle(world, spec, surfaceAt);
     this.#display = new CarDisplay(this.#vehicle, car, camera);
-    this.scenery.add(createProvingGroundView(text.surfaces), this.#display.view.group);
+    this.scenery.add(createProvingGroundView(text.surfaces), this.#display.scenery);
     this.#drivePanel = new DrivePanel(roots.drive, text, locale, __APP_VERSION__, PLACES, (place) =>
       this.#moveTo(place),
     );
@@ -94,6 +94,7 @@ export class ProvingGround implements Activity {
 
   command(command: Command): void {
     if (command === 'camera') this.camera.next();
+    else if (command === 'lights') this.#display.toggleHeadlamps();
     else if (command === 'reset') this.#turnUpright();
     else if (command === 'restart' && PLACES[0]) this.#moveTo(PLACES[0]);
     else if (command === 'panel') {

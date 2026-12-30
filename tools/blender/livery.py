@@ -126,10 +126,10 @@ def draw_labels(image):
     image[r : r + h, c : c + w] = part
 
 
-def side_uv(p):
+def side_uv(p, along=SIDE_L, height=SIDE_Z):
     row = np.where(p[:, 0] > 0, 0, SIDE_ROWS)
-    v = (p[:, 2] - SIDE_Z[0]) / (SIDE_Z[1] - SIDE_Z[0]) * (SIDE_ROWS - 1) + 0.5 + row
-    u = (p[:, 1] - SIDE_L[0]) / (SIDE_L[1] - SIDE_L[0])
+    v = (p[:, 2] - height[0]) / (height[1] - height[0]) * (SIDE_ROWS - 1) + 0.5 + row
+    u = (p[:, 1] - along[0]) / (along[1] - along[0])
     return np.stack([u, v / SIZE], axis=1)
 
 

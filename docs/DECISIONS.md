@@ -105,3 +105,10 @@ Mudanças futuras devem citar o número da decisão, o motivo e as consequência
 59. Exterior do Tiziu aprovado, com a pintura azul e marfim e o número 27.
 60. Interior em dois níveis: um simples, visto de fora, e uma cabine detalhada em arquivo próprio, carregada apenas na câmera interna.
 61. A imagem "Rali Chão Batido", fornecida pelo responsável do projeto, é o adesivo do vidro traseiro de todos os veículos.
+
+## P. RX-01 (30/12/2026)
+62. RX-01 pedido pelo responsável do projeto, com ficha própria. Os números são parâmetros de balanceamento e foram atingidos na simulação.
+63. Garagem, tração integral, faróis e efeitos de terra antecipados das etapas 4, 5 e 6, no que o RX-01 exige.
+64. A ficha da garagem mostra resultados da simulação. Um teste impede que ela prometa o que o carro não faz.
+65. Efeitos de terra restritos ao RX-01, porque o Tiziu já está aprovado. Estendê-los exige autorização.
+66. Melhor tempo separado por carro.

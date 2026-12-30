@@ -38,7 +38,10 @@
     "clutchTorque": 260,
     "shiftSeconds": 0.22,
     "differentialPreload": 40,
-    "differentialLock": 0.25
+    "differentialLock": 0.25,
+    "frontShare": 1,
+    "centerPreload": 0,
+    "centerLock": 0
   },
   "brakes": { "torque": 3000, "frontShare": 0.66, "handbrakeTorque": 1700 },
   "steering": { "lockDegrees": 36, "highSpeedDegrees": 13 },

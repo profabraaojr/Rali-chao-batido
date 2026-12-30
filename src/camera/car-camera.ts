@@ -10,12 +10,8 @@ const FOLLOWING = {
   chase: { distance: 5.6, height: 2 },
   far: { distance: 8.2, height: 2.9 },
 };
-/** Places of the cameras fixed to the car, in chassis coordinates. */
-const FIXED = {
-  hood: new THREE.Vector3(0, 1.22, 0.55),
-  bumper: new THREE.Vector3(0, 0.6, 1.95),
-  cockpit: new THREE.Vector3(0.36, 1.1, -0.24),
-};
+/** Places of the cameras fixed to a car, in chassis coordinates. */
+export type CameraMounts = Record<'hood' | 'bumper' | 'cockpit', [number, number, number]>;
 /** The driver looks slightly down, so that the dials are in sight. */
 const COCKPIT_PITCH = -0.09;
 const LOOK_HEIGHT = 0.9;
@@ -27,6 +23,8 @@ const TRAVEL_SPEED = 4;
 export class CarCamera {
   readonly camera = new THREE.PerspectiveCamera(60, 1, 0.08, 1500);
   mode: CameraMode = 'chase';
+  /** Of the car on the screen. */
+  mounts: CameraMounts = { hood: [0, 1.2, 0.5], bumper: [0, 0.6, 2], cockpit: [0.36, 1.1, -0.2] };
   #heading: number | null = null;
   #height = 0;
   readonly #rotation = new THREE.Quaternion();
@@ -53,7 +51,10 @@ export class CarCamera {
     this.#forward.set(0, 0, 1).applyQuaternion(this.#rotation);
 
     if (this.mode !== 'chase' && this.mode !== 'far') {
-      this.camera.position.copy(FIXED[this.mode]).applyQuaternion(this.#rotation).add(position);
+      this.camera.position
+        .set(...this.mounts[this.mode])
+        .applyQuaternion(this.#rotation)
+        .add(position);
       this.camera.quaternion.copy(this.#rotation).multiply(HALF_TURN);
       if (this.mode === 'cockpit') this.camera.rotateX(COCKPIT_PITCH);
     } else {

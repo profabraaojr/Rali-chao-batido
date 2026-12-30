@@ -35,7 +35,7 @@ describe('cabin', () => {
       needle_rpm: part(),
       needle_speed: part(),
     };
-    const view = new CabinView(model);
+    const view = new CabinView(model, 7000);
     const wheel = {
       position: { x: 0.7, y: 0.3, z: 1.2 },
       spin: 0,

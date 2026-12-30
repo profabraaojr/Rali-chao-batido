@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { CabinModel } from '../assets/car-model';
 import type { VehicleState } from '../vehicle/vehicle';
+import { DigitalDash } from './digital-dash';
 
 /** Turns of the steering wheel for each turn of the front wheels. */
 const STEERING_RATIO = 8;
@@ -20,22 +21,28 @@ export function needleAngle(dial: keyof typeof DIAL_MAXIMUM, value: number): num
 export class CabinView {
   readonly group = new THREE.Group();
   readonly #steering: Turning;
-  readonly #rpm: Turning;
-  readonly #speed: Turning;
+  readonly #rpm: Turning | null;
+  readonly #speed: Turning | null;
+  readonly #dash: DigitalDash | null;
 
-  constructor(model: CabinModel) {
+  constructor(model: CabinModel, limiterRpm: number) {
     this.#steering = new Turning(model.steering.clone());
-    this.#rpm = new Turning(model.needle_rpm.clone());
-    this.#speed = new Turning(model.needle_speed.clone());
-    const turning = [this.#steering, this.#rpm, this.#speed].map(({ object }) => object);
-    this.group.add(model.cabin.clone(), ...turning);
+    this.#rpm = model.needle_rpm ? new Turning(model.needle_rpm.clone()) : null;
+    this.#speed = model.needle_speed ? new Turning(model.needle_speed.clone()) : null;
+    this.#dash = model.screen ? new DigitalDash(model.screen.clone(), limiterRpm) : null;
+    this.group.add(model.cabin.clone());
+    for (const part of [this.#steering, this.#rpm, this.#speed, this.#dash]) {
+      if (part) this.group.add(part.object);
+    }
   }
 
-  update({ rpm, forwardSpeed, wheels }: VehicleState): void {
+  update(state: VehicleState): void {
+    const { rpm, forwardSpeed, wheels } = state;
     // Positive steering is to the left: counter-clockwise for the driver.
     this.#steering.turn(-(wheels[0]?.steer ?? 0) * STEERING_RATIO);
-    this.#rpm.turn(needleAngle('rpm', rpm));
-    this.#speed.turn(needleAngle('speed', Math.abs(forwardSpeed) * 3.6));
+    this.#rpm?.turn(needleAngle('rpm', rpm));
+    this.#speed?.turn(needleAngle('speed', Math.abs(forwardSpeed) * 3.6));
+    this.#dash?.update(state);
   }
 }
 

@@ -223,7 +223,7 @@ export class Vehicle {
     });
 
     for (let i = 0; i < SUBSTEPS; i += 1) {
-      const drive = this.#driveTorques(pedals.throttle, forwardSpeed);
+      const drive = this.#driveTorques(pedals.throttle, forwardSpeed, controls.handbrake);
       this.#wheels.forEach((wheel, index) => {
         const contact = contacts[index] ?? null;
         const { radius, inertia } = this.spec.wheel;
@@ -415,21 +415,21 @@ export class Vehicle {
     }
   }
 
-  /** Torque on each wheel from the engine. The Tiziu has front wheel drive. */
-  #driveTorques(throttle: number, forwardSpeed: number): number[] {
-    const [left, right] = this.#wheels;
-    if (!left || !right) return [];
+  /** Torque on each wheel from the engine. */
+  #driveTorques(throttle: number, forwardSpeed: number, handbrake: number): number[] {
+    const speeds = this.#wheels.map((wheel) => wheel.angularSpeed);
     let opening = throttle;
     if (this.assists.tractionControl && throttle > 0) {
       const direction = Math.sign(this.drivetrain.ratio);
       const travel = Math.max(Math.abs(forwardSpeed), 2);
       const surplus =
-        ((left.angularSpeed + right.angularSpeed) / 2) * direction * this.spec.wheel.radius -
+        this.drivetrain.outputSpeed(speeds) * direction * this.spec.wheel.radius -
         Math.abs(forwardSpeed);
-      const peak = left.contact ? SURFACES[left.contact.surface].peakSlip : 0.1;
+      const contact = this.#wheels[this.spec.transmission.frontShare > 0 ? 0 : 2]?.contact;
+      const peak = contact ? SURFACES[contact.surface].peakSlip : 0.1;
       opening *= 1 - 0.85 * ramp(surplus / travel / peak, 1, 2.5);
     }
-    return this.drivetrain.drive(SUBSTEP_SECONDS, opening, left.angularSpeed, right.angularSpeed);
+    return this.drivetrain.drive(SUBSTEP_SECONDS, opening, speeds, handbrake > 0.5);
   }
 
   #brakeTorque(wheel: Wheel, brake: number, handbrake: number, rollSpeed: number): number {
@@ -441,6 +441,32 @@ export class Vehicle {
     }
     return foot + (wheel.front ? 0 : (handbrake * handbrakeTorque) / 2);
   }
+}
+
+/** Car standing on level ground, for when nothing is simulated. */
+export function restState({ wheelbase, trackWidth, wheel, engine }: VehicleSpec): VehicleState {
+  return {
+    position: { x: 0, y: 0, z: 0 },
+    rotation: { x: 0, y: 0, z: 0, w: 1 },
+    velocity: { x: 0, y: 0, z: 0 },
+    forwardSpeed: 0,
+    rpm: engine.idleRpm,
+    gear: 1,
+    braking: false,
+    wheels: [0, 1, 2, 3].map((index) => ({
+      position: {
+        x: ((index % 2 === 0 ? 1 : -1) * trackWidth) / 2,
+        y: wheel.radius,
+        z: ((index < 2 ? 1 : -1) * wheelbase) / 2,
+      },
+      spin: 0,
+      steer: 0,
+      load: 0,
+      slipRatio: 0,
+      slipAngle: 0,
+      surface: null,
+    })),
+  };
 }
 
 const conjugate = (q: Quat): Quat => ({ x: -q.x, y: -q.y, z: -q.z, w: q.w });

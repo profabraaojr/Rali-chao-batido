@@ -8,11 +8,12 @@ const LEVELS = [0, 1, 2];
 const GEAR = ['hub_front', 'hub_rear', 'spring', 'arm', 'shaft'] as const;
 export type GearPart = (typeof GEAR)[number];
 
-/** Parts of the cabin that turn. */
-const TURNING = ['steering', 'needle_rpm', 'needle_speed'] as const;
+/** What a cabin may have: needles over printed dials, or a digital display. */
+const INSTRUMENTS = ['needle_rpm', 'needle_speed', 'screen'] as const;
 
 /** Detailed cabin, for the camera at the eyes of the driver. */
-export type CabinModel = Record<'cabin' | (typeof TURNING)[number], THREE.Object3D>;
+export type CabinModel = Record<'cabin' | 'steering', THREE.Object3D> &
+  Partial<Record<(typeof INSTRUMENTS)[number], THREE.Object3D>>;
 
 /** Parts of a car as made by tools/blender/export.py. Shared by every car on the screen. */
 export interface CarModel {
@@ -37,7 +38,9 @@ export async function loadCarModel(url: string): Promise<CarModel> {
 }
 
 export async function loadCabinModel(url: string): Promise<CabinModel> {
-  return collect(['cabin', ...TURNING], await loadParts(url, CABIN_REFLECTION_STRENGTH));
+  const part = await loadParts(url, CABIN_REFLECTION_STRENGTH);
+  const instruments = INSTRUMENTS.filter((name) => part.has(name));
+  return { ...collect(['cabin', 'steering'], part), ...collect(instruments, part) };
 }
 
 function collect<Name extends string>(
@@ -50,11 +53,11 @@ function collect<Name extends string>(
   >;
 }
 
+/** Finds a part of a file by name, or fails. */
+type PartFinder = ((name: string) => THREE.Object3D) & { has(name: string): boolean };
+
 /** Reads a file, prepares its materials and returns a function that finds its parts. */
-async function loadParts(
-  url: string,
-  reflectionStrength: number,
-): Promise<(name: string) => THREE.Object3D> {
+async function loadParts(url: string, reflectionStrength: number): Promise<PartFinder> {
   const { scene } = await new GLTFLoader().loadAsync(url);
   const part = (name: string): THREE.Object3D => {
     const found = scene.getObjectByName(name);
@@ -74,7 +77,7 @@ async function loadParts(
     if (material.transparent) object.castShadow = false;
   });
 
-  return part;
+  return Object.assign(part, { has: (name: string) => scene.getObjectByName(name) !== undefined });
 }
 
 const REFLECTION_STRENGTH = 0.6;

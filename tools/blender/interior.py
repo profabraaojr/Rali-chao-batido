@@ -58,29 +58,31 @@ def extrude(mesh, profile, x0, x1, ends=(True, True)):
         mesh.add(points, np.tile([sign, 0, 0.0], (k + 1, 1)), [(i, (i + 1) % k, k) for i in range(k)])
 
 
-def skins(meshes, body):
+def skins(meshes, body, openings, wall_points, u0, u1, rim=0.024):
     """Inner face of roof, pillars, doors and tail, with openings for the windows."""
     inward = lambda p: -body.gradient(p)
-    mark = body.mark
-    u0, u1 = mark(0.80, 0.915), mark(-1.73, 0.42)
     u = body.stations(u0, u1, step=0.08)
     x, p = body.seam(u, SKIN)
     left = np.stack([u, x], axis=1)
     loop = resample(np.concatenate([left, left[::-1] * [1, -1]]), 0.12)
-    screen, rear, window, quarter = window_outlines(body)
+    screen, rear, window, quarter = openings
     lift = lambda points, offset: body.top(points, SKIN + offset)
-    look = dict(gap=0, bevel=0, depth=-0.024)
+    look = dict(gap=0, bevel=0, depth=-rim)
     panel(meshes, 'lining', lift, inward, loop, holes=[screen, rear], points=body.rows(u0, u1), **look)
 
-    chain = p[:, 1:]
-    t = np.linspace(math.pi - 0.75, -0.1, 11)
-    arch = np.stack([np.maximum(TAIL, REAR + WELL * np.cos(t)), np.maximum(FLOOR, AXLE_HEIGHT + WELL * np.sin(t))], axis=1)
-    wall = np.concatenate([chain, [(TAIL, FLOOR)], arch[1:], [(WALL, FLOOR)]])
+    wall = np.concatenate([p[:, 1:], wall_points])
     for sign in (1, -1):
         flip = np.array([sign, 1, 1])
         lift = lambda points, offset, f=flip: body.side(points, SKIN + offset) * f
         turn = lambda q, f=flip: -body.gradient(q * f) * f
         panel(meshes, 'lining', lift, turn, resample(wall, 0.12), holes=[window, quarter], **look)
+
+
+def tiziu_skins(meshes, body):
+    t = np.linspace(math.pi - 0.75, -0.1, 11)
+    arch = np.stack([np.maximum(TAIL, REAR + WELL * np.cos(t)), np.maximum(FLOOR, AXLE_HEIGHT + WELL * np.sin(t))], axis=1)
+    wall = np.concatenate([[(TAIL, FLOOR)], arch[1:], [(WALL, FLOOR)]])
+    skins(meshes, body, window_outlines(body), wall, body.mark(0.80, 0.915), body.mark(-1.73, 0.42))
 
 
 def shell(meshes, body):
@@ -293,7 +295,7 @@ def controls(meshes, body):
 def build_light(meshes, body):
     """What the windows show from outside."""
     before, Detail.scale = Detail.scale, 3.0
-    skins(meshes, body)
+    tiziu_skins(meshes, body)
     shell(meshes, body)
     cage(meshes, body, 4)
     dashboard(meshes, False)
@@ -306,7 +308,7 @@ def build_light(meshes, body):
 def build_cabin(parts, body):
     """Detailed cabin, for the camera at the eyes of the driver."""
     meshes = parts['cabin']
-    skins(meshes, body)
+    tiziu_skins(meshes, body)
     shell(meshes, body)
     cage(meshes, body, 10)
     dashboard(meshes, True)

@@ -7,8 +7,8 @@ const RPM_TO_RAD = Math.PI / 30;
 const AUTO_SHIFT_PAUSE = 0.5;
 
 /**
- * Engine, automatic clutch, gearbox and limited slip differential.
- * The clutch and the differential are friction couplings: each step applies the torque that would
+ * Engine, automatic clutch, gearbox and limited slip differentials: one for each driven axle and,
+ * when both are driven, one between them. The clutch and the differentials are friction couplings: each step applies the torque that would
  * equalise the two sides, limited by their capacity. This stays stable without a tiny time step.
  */
 export class Drivetrain {
@@ -71,11 +71,20 @@ export class Drivetrain {
     }
   }
 
-  /** Runs one substep and returns the torque on the left and right driven wheels. */
-  drive(dt: number, throttle: number, left: number, right: number): [number, number] {
+  /** Speed at the output of the gearbox, from the speeds of the wheels: front left first. */
+  outputSpeed([fl = 0, fr = 0, rl = 0, rr = 0]: readonly number[]): number {
+    const { frontShare } = this.spec.transmission;
+    return (frontShare * (fl + fr) + (1 - frontShare) * (rl + rr)) / 2;
+  }
+
+  /**
+   * Runs one substep and returns the torque on each wheel. `openCenter` frees the centre
+   * differential, as rally cars do with the handbrake, so that the rear wheels can lock.
+   */
+  drive(dt: number, throttle: number, speeds: readonly number[], openCenter = false): number[] {
     const { engine, transmission, wheel } = this.spec;
     const ratio = this.ratio;
-    const gearboxSpeed = ((left + right) / 2) * ratio;
+    const gearboxSpeed = this.outputSpeed(speeds) * ratio;
 
     if (this.rpm > engine.limiterRpm) this.#fuelCut = true;
     else if (this.rpm < engine.limiterRpm - 150) this.#fuelCut = false;
@@ -94,7 +103,9 @@ export class Drivetrain {
       ramp(gearboxSpeed / RPM_TO_RAD, 900, 2200),
     );
     const capacity = this.shifting ? 0 : transmission.clutchTorque * bite;
-    const wheelSideInertia = (2 * wheel.inertia) / (ratio * ratio);
+    const shares = [transmission.frontShare, 1 - transmission.frontShare];
+    const shareSquares = shares.reduce((sum, share) => sum + share * share, 0);
+    const wheelSideInertia = (2 * wheel.inertia) / shareSquares / (ratio * ratio);
     const matching =
       (this.#engineSpeed - gearboxSpeed) / (dt * (1 / engine.inertia + 1 / wheelSideInertia));
     const clutchTorque = clamp(matching, -capacity, capacity);
@@ -103,11 +114,22 @@ export class Drivetrain {
       this.#engineSpeed + (dt * (engineTorque - clutchTorque)) / engine.inertia,
     );
 
-    const axleTorque = clutchTorque * ratio * transmission.efficiency;
-    const lockLimit =
-      transmission.differentialPreload + transmission.differentialLock * Math.abs(axleTorque);
-    const transfer = clamp(((left - right) * wheel.inertia) / (2 * dt), -lockLimit, lockLimit);
-    return [axleTorque / 2 - transfer, axleTorque / 2 + transfer];
+    const total = clutchTorque * ratio * transmission.efficiency;
+    const [fl = 0, fr = 0, rl = 0, rr = 0] = speeds;
+    let toRear = 0;
+    if (shares.every((share) => share > 0) && !openCenter) {
+      const limit = transmission.centerPreload + transmission.centerLock * Math.abs(total);
+      toRear = clamp((((fl + fr - rl - rr) / 2) * wheel.inertia) / dt, -limit, limit);
+    }
+    return shares.flatMap((share, axle) => {
+      if (share === 0) return [0, 0];
+      const torque = total * share + (axle === 0 ? -toRear : toRear);
+      const limit =
+        transmission.differentialPreload + transmission.differentialLock * Math.abs(torque);
+      const difference = axle === 0 ? fl - fr : rl - rr;
+      const transfer = clamp((difference * wheel.inertia) / (2 * dt), -limit, limit);
+      return [torque / 2 - transfer, torque / 2 + transfer];
+    });
   }
 
   #ratioOf(gear: number): number {

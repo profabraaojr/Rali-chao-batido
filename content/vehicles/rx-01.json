@@ -1,0 +1,51 @@
+{
+  "name": "Chão Batido RX-01",
+  "mass": 1250,
+  "centerOfMass": { "height": 0.48, "z": 0.08 },
+  "inertia": { "pitch": 1700, "yaw": 1850, "roll": 480 },
+  "chassis": { "halfWidth": 0.86, "halfHeight": 0.4, "halfLength": 1.95, "clearance": 0.25 },
+  "wheelbase": 2.55,
+  "trackWidth": 1.6,
+  "wheel": { "radius": 0.325, "width": 0.2, "inertia": 1.2 },
+  "tire": { "grip": 1.1, "loadSensitivity": 0.1, "relaxationLength": 0.28 },
+  "suspension": {
+    "travel": 0.28,
+    "staticCompression": 0.12,
+    "front": { "compressionDamping": 2500, "reboundDamping": 3700, "antiRollBar": 12000 },
+    "rear": { "compressionDamping": 2300, "reboundDamping": 3400, "antiRollBar": 15000 }
+  },
+  "engine": {
+    "torqueCurve": [
+      [0, 60],
+      [1000, 130],
+      [2000, 260],
+      [2800, 400],
+      [3400, 450],
+      [4990, 450],
+      [5500, 408],
+      [6000, 370],
+      [6500, 328],
+      [7200, 270]
+    ],
+    "idleRpm": 1200,
+    "limiterRpm": 7200,
+    "frictionTorque": 42,
+    "inertia": 0.15
+  },
+  "transmission": {
+    "gears": [3.1, 2.25, 1.72, 1.38, 1.14, 0.935],
+    "reverse": 3.1,
+    "final": 4.2,
+    "efficiency": 0.9,
+    "clutchTorque": 750,
+    "shiftSeconds": 0.1,
+    "differentialPreload": 60,
+    "differentialLock": 0.35,
+    "frontShare": 0.5,
+    "centerPreload": 80,
+    "centerLock": 0.3
+  },
+  "brakes": { "torque": 4300, "frontShare": 0.58, "handbrakeTorque": 3000 },
+  "steering": { "lockDegrees": 38, "highSpeedDegrees": 14 },
+  "aerodynamics": { "dragArea": 0.85 }
+}

@@ -47,7 +47,7 @@ def linear(color):
     return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
 
 
-def material(name, color=(1, 1, 1), roughness=0.5, metallic=0.0, texture=None, surface=None, coat=0.0, alpha=1.0):
+def material(name, color=(1, 1, 1), roughness=0.5, metallic=0.0, texture=None, surface=None, coat=0.0, alpha=1.0, glow=None):
     result = bpy.data.materials.new(name)
     result.use_nodes = True
     result.use_backface_culling = True
@@ -57,6 +57,9 @@ def material(name, color=(1, 1, 1), roughness=0.5, metallic=0.0, texture=None, s
     shader.inputs['Roughness'].default_value = roughness
     shader.inputs['Metallic'].default_value = metallic
     shader.inputs['Alpha'].default_value = alpha
+    if glow:
+        shader.inputs['Emission Color'].default_value = (*linear(glow), 1)
+        shader.inputs['Emission Strength'].default_value = 1.0
     if coat:
         shader.inputs['Coat Weight'].default_value = coat
         shader.inputs['Coat Roughness'].default_value = 0.06
@@ -111,11 +114,12 @@ def coordinates(body, part, kind, points):
     return np.zeros((len(points), 2))
 
 
-def add(name, body, pieces, looks):
+def add(name, body, pieces, looks, place=None, solid=SOLID):
     """
     One Blender object from (part, meshes, mirrored) pieces. Blender looks along -y at the front of
-    a car, so x stays and l becomes -y.
+    a car, so x stays and l becomes -y. place gives the texture coordinates.
     """
+    place = place or coordinates
     points, normals, uvs, faces, slots, base = [], [], [], [], [], 0
     used = []
     for part, meshes, mirrored in pieces:
@@ -125,12 +129,12 @@ def add(name, body, pieces, looks):
             p, n, f = mesh.arrays()
             if mirrored:
                 p, n, f = p * [-1, 1, 1], n * [-1, 1, 1], f[:, ::-1]
-            look = SOLID.get(kind, 'trim')
+            look = solid.get(kind, 'trim')
             if look not in used:
                 used.append(look)
             points.append(p)
             normals.append(n)
-            uvs.append(coordinates(body, part, kind, p))
+            uvs.append(place(body, part, kind, p))
             faces.append(f + base)
             slots += [used.index(look)] * len(f)
             base += len(p)

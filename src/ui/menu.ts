@@ -33,19 +33,23 @@ export class Menu {
     return !this.root.hidden;
   }
 
-  show(title: string, content: Node[], options: readonly MenuOption[] = []): void {
-    this.#buttons = options.map(({ label, action }) => {
+  /** @param beside leaves the scene in sight, without covering it */
+  show(title: string, content: Node[], options: readonly MenuOption[] = [], beside = false): void {
+    const choices = options.map(({ label, action }) => {
       const button = element('button', label);
       button.type = 'button';
       button.addEventListener('click', action);
       return button;
     });
-    const list = element('div', '', ...this.#buttons);
+    const list = element('div', '', ...choices);
     list.className = 'options';
     this.#box.setAttribute('aria-label', title);
     this.#box.replaceChildren(element('h1', title), ...content, list);
+    // The arrow keys and the gamepad also reach the buttons of the content.
+    this.#buttons = [...this.#box.querySelectorAll('button')];
+    this.root.classList.toggle('beside', beside);
     this.root.hidden = false;
-    this.#buttons[0]?.focus();
+    choices[0]?.focus();
   }
 
   hide(): void {

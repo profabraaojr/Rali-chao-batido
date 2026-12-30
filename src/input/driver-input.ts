@@ -3,7 +3,7 @@ import { approach, clamp } from '../core/vec';
 import type { Controls } from '../vehicle/vehicle';
 
 /** Actions that happen once per press. */
-export type Command = 'camera' | 'reset' | 'panel' | 'pause' | 'restart';
+export type Command = 'camera' | 'reset' | 'panel' | 'pause' | 'restart' | 'lights';
 
 /** Physical key positions, so that the layout of the keyboard does not matter. */
 const KEYS = {
@@ -19,6 +19,7 @@ const PRESSED_KEYS: Record<string, Command | 'shiftUp' | 'shiftDown'> = {
   KeyE: 'shiftUp',
   KeyQ: 'shiftDown',
   KeyC: 'camera',
+  KeyL: 'lights',
   KeyR: 'reset',
   KeyT: 'panel',
   Escape: 'pause',
@@ -36,6 +37,7 @@ const PAD = {
   throttle: 7,
   restart: 8,
   pause: 9,
+  lights: 12,
 };
 const STICK_DEAD_ZONE = 0.08;
 
@@ -95,6 +97,7 @@ export class DriverInput {
       ['shiftUp', 'shiftUp'],
       ['shiftDown', 'shiftDown'],
       ['camera', 'camera'],
+      ['lights', 'lights'],
       ['restart', 'restart'],
       ['pause', 'pause'],
     ] as const) {

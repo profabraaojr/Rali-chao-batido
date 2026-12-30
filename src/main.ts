@@ -1,10 +1,9 @@
 import './ui/style.css';
 import olaria from '../content/tracks/olaria.json';
-import tiziuModel from '../content/vehicles/tiziu.glb?url';
-import tiziu from '../content/vehicles/tiziu.json';
-import tiziuCabin from '../content/vehicles/tiziu-cabin.glb?url';
 import type { Activity } from './app/activity';
+import { CARS, type CatalogCar, loadChosenCar, saveChosenCar } from './app/car-catalog';
 import { loadDraft } from './app/draft';
+import { Garage } from './app/garage';
 import { ProvingGround } from './app/proving-ground';
 import { type RaceResult, StageRace } from './app/stage-race';
 import { CarAssets } from './assets/car-assets';
@@ -17,11 +16,11 @@ import { View } from './render/view';
 import { buildCourse, type Course, Stage } from './track/stage';
 import { type Direction, parseTrack, type Track } from './track/track';
 import { element } from './ui/dom';
+import { garagePanel } from './ui/garage-panel';
 import { controlsHelp } from './ui/help';
 import { Menu } from './ui/menu';
 import { resultContent } from './ui/result';
 import { selectText } from './ui/text';
-import { parseVehicleSpec } from './vehicle/spec';
 
 function find<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -48,34 +47,45 @@ function chooseTrack(address: URLSearchParams): Track {
 
 function start(track: Track, direction: string | null): void {
   const camera = new CarCamera();
-  const view = new View(find<HTMLCanvasElement>('scene'), camera.camera);
+  const canvas = find<HTMLCanvasElement>('scene');
+  const view = new View(canvas, camera.camera);
   const best = new SessionBest();
   const roots = { drive: find('drive'), wheels: find('wheels'), tuning: find('tuning') };
   const hud = find('hud');
 
   let course: Course | null = null;
-  let car: CarAssets | null = null;
+  let chosen = loadChosenCar();
+  const loadedCars = new Map<string, CarAssets>();
   let activity: Activity | null = null;
   let clock = createClock();
-  /** The result closes only through its options; the pause also through the pause command. */
-  let resultOpen = false;
+  /** Only the pause closes by its own command; the other menus wait for a choice. */
+  let pauseOpen = false;
 
   function createClock(): FixedStepClock {
     return new FixedStepClock(() => activity?.step(input.step()));
   }
 
+  /** Reads the files of a car the first time that it is needed. */
+  async function load({ id, files }: CatalogCar): Promise<CarAssets> {
+    const car = loadedCars.get(id) ?? (await CarAssets.load(id, files));
+    loadedCars.set(id, car);
+    return car;
+  }
+
   /** Replaces the activity while a loading message is on the screen. */
-  async function open(create: (car: CarAssets) => Promise<Activity>): Promise<void> {
+  async function open(
+    create: (car: CarAssets) => Activity | Promise<Activity>,
+    { car = chosen, ready = play } = {},
+  ): Promise<void> {
     closeActivity();
     menu.show('Chão Batido', [element('p', text.loading)]);
     // Two frames guarantee that the message is drawn before the work blocks the page.
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     try {
-      car ??= await CarAssets.load(tiziuModel, tiziuCabin);
-      activity = await create(car);
+      activity = await create(await load(car));
       view.show(activity.scenery);
       clock = createClock();
-      play();
+      ready();
     } catch (error) {
       showError(error);
     }
@@ -89,6 +99,7 @@ function start(track: Track, direction: string | null): void {
 
   /** Closes the menu. The simulation only runs while the menu is closed. */
   function play(): void {
+    pauseOpen = false;
     input.release();
     menu.hide();
     activity?.setVisible(true);
@@ -100,7 +111,7 @@ function start(track: Track, direction: string | null): void {
       course ??= buildCourse(track);
       return StageRace.create(
         new Stage(course, direction),
-        parseVehicleSpec(tiziu),
+        structuredClone(chosen.spec),
         car,
         camera,
         hud,
@@ -125,18 +136,40 @@ function start(track: Track, direction: string | null): void {
       [
         { label: `${track.name}, ${text.menu.forward}`, action: () => race('forward') },
         { label: `${track.name}, ${text.menu.reverse}`, action: () => race('reverse') },
+        { label: `${text.menu.garage}: ${chosen.spec.name}`, action: () => showGarage(chosen) },
         {
           label: text.menu.provingGround,
           action: () =>
             open((car) =>
-              ProvingGround.create(parseVehicleSpec(tiziu), car, camera, roots, text, locale),
+              ProvingGround.create(structuredClone(chosen.spec), car, camera, roots, text, locale),
             ),
         },
       ],
     );
   }
 
+  /** One car on show at a time. Looking at a car does not choose it. */
+  function showGarage(shown: CatalogCar): void {
+    const confirm = () => {
+      chosen = shown;
+      saveChosenCar(shown);
+      showStart();
+    };
+    const ready = () =>
+      menu.show(
+        text.garage.title,
+        garagePanel(CARS, shown, text, locale, showGarage),
+        [
+          { label: text.garage.confirm, action: confirm },
+          { label: text.garage.back, action: showStart },
+        ],
+        true,
+      );
+    open((car) => new Garage(car, shown.spec, camera.camera, canvas), { car: shown, ready });
+  }
+
   function showPause(): void {
+    pauseOpen = true;
     menu.show(
       text.menu.pause,
       [controlsHelp(text)],
@@ -162,18 +195,15 @@ function start(track: Track, direction: string | null): void {
         { label: text.menu.leave, action: showStart },
       ],
     );
-    resultOpen = true;
   }
 
   function handle(command: Command): void {
     if (!activity) return;
     if (menu.open) {
-      if (command === 'pause' && !resultOpen) play();
-      else if (command === 'restart') restart();
-    } else if (command === 'pause') {
-      resultOpen = false;
-      showPause();
-    } else activity.command(command);
+      if (command === 'pause' && pauseOpen) play();
+      else if (command === 'restart' && !(activity instanceof Garage)) restart();
+    } else if (command === 'pause') showPause();
+    else activity.command(command);
   }
 
   const input = new DriverInput(handle);
