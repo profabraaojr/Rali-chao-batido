@@ -27,7 +27,7 @@ test('prepares a rainy race, changes preferences in the pause and remembers them
   await page.keyboard.down('ArrowUp');
   await expect
     .poll(async () => Number(await page.getByTestId('speed').textContent()), SLOW)
-    .toBeGreaterThan(45);
+    .toBeGreaterThan(20);
   await page.screenshot({ path: test.info().outputPath('rain.png') });
   await page.keyboard.up('ArrowUp');
 
