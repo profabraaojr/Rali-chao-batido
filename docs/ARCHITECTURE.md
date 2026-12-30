@@ -141,3 +141,9 @@ carroceria; temperatura e desgaste do pneu ausentes; relevo fino das superfície
 
 ## Limitação conhecida
 O Rapier vem embutido no pacote principal, que tem cerca de 1,8 MB comprimidos. O valor cabe na meta de 25 MB até a garagem.
+
+## Modelagem dos veículos
+
+`tools/blender/surface.py` descreve a carroceria como uma superfície contínua e recorta dela os painéis; as normais vêm da
+própria superfície. `tools/blender/tiziu.py` guarda a forma do Tiziu, e `preview.py` gera imagens de conferência:
+`python tools/blender/preview.py PASTA front34 side`. Exige Python 3.13 com `bpy` 5.3.1. Nada disso é carregado pelo jogo.

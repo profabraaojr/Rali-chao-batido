@@ -64,7 +64,7 @@ anteriores a ela. Por isso a proposta fixa a linha 0.187. As Skills de Three.js 
 
 | Ferramenta         | Licença             | Situação                                                                                                                                                     |
 | ------------------ | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Blender 5.3.1      | GPL-3.0             | Disponível como módulo Python (`bpy`). Os scripts das Skills esperam o programa completo: exige adaptação ou acesso a `download.blender.org`, hoje bloqueado |
+| Blender 5.3.1      | GPL-3.0             | Em uso desde a etapa 3 como módulo Python (`bpy`), em ambiente separado do projeto. Os scripts ficam em `tools/blender/` |
 | Kokoro 0.9.4 (voz) | Apache-2.0 (pacote) | Exige Python anterior ao 3.13; aqui há o 3.13. Licença e origem das vozes a confirmar                                                                        |
 | Piper 1.9.3 (voz)  | GPL-3.0             | Alternativa; a licença precisa ser conferida voz a voz                                                                                                       |
 

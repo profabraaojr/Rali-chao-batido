@@ -97,3 +97,7 @@ Mudanças futuras devem citar o número da decisão, o motivo e as consequência
 53. Campo de provas mantido como opção da tela inicial.
 54. Pista Olaria aprovada em 29/12/2026, com o traçado de `content/tracks/olaria.json`. Mudança no traçado exige nova aprovação.
 55. Editor de pistas aprovado em 29/12/2026, publicado em `/editor/`, com a escala de notas por raio descrita em `ARCHITECTURE.md`. Etapa 2 concluída, versão 0.3.0.
+
+## O. Etapa 3 (30/12/2026)
+56. Etapa 3 aprovada em três partes, cada uma com aprovação própria: exterior, interior e som. A forma do exterior é avaliada sem pintura, antes do acabamento.
+57. Instalação autorizada do Blender 5.3.1 (pacote `bpy`, GPL-3.0) no ambiente de desenvolvimento. Ele não entra no jogo; o repositório guarda os scripts e os modelos prontos.

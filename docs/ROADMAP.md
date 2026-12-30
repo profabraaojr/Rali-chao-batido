@@ -1,6 +1,7 @@
 # Roadmap
 
-Etapas 0, 1 e 2 concluídas e aprovadas em 29/12/2026. Etapa atual: **3, em proposta**. Cada etapa só começa depois da aprovação do criador.
+Etapas 0, 1 e 2 concluídas e aprovadas em 29/12/2026. Etapa atual: **3, aprovada em 30/12/2026**, com a parte A (exterior)
+em andamento. Cada etapa só começa depois da aprovação do criador.
 
 Cada etapa segue: proposta, aprovação, implementação, testes, desempenho, apresentação e nova aprovação. O jogo permanece executável
 em todas.
