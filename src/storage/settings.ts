@@ -16,8 +16,13 @@ export interface Settings {
   touch: 'auto' | 'on' | 'off';
   /** Frames per second on the screen. */
   fps: boolean;
+  /** Volume of each kind of sound, in per cent. */
+  volumes: Volumes;
   race: { track: string; direction: Direction; time: TimeOfDay; weather: Weather };
 }
+
+export const SOUNDS = ['engine', 'effects', 'ambient', 'music', 'interface'] as const;
+export type Volumes = Record<(typeof SOUNDS)[number], number>;
 
 export type AssistLevel = 'beginner' | 'intermediate' | 'pro';
 
@@ -36,6 +41,7 @@ export const CHOICES = {
   time: ['morning', 'day', 'evening'],
   weather: ['dry', 'rain'],
   touch: ['auto', 'on', 'off'],
+  volume: [100, 75, 50, 25, 0],
 } as const;
 
 /** The value after this one, going round. */
@@ -52,6 +58,7 @@ export const defaultSettings = (reducedMotion = false): Settings => ({
   lens: true,
   touch: 'auto',
   fps: false,
+  volumes: { engine: 75, effects: 75, ambient: 75, music: 50, interface: 75 },
   race: { track: 'olaria', direction: 'forward', time: 'day', weather: 'dry' },
 });
 
@@ -79,6 +86,12 @@ export function parseSettings(stored: string | null, fallback = defaultSettings(
     lens: flag(data.lens, fallback.lens),
     touch: one(CHOICES.touch, data.touch, fallback.touch),
     fps: flag(data.fps, fallback.fps),
+    volumes: Object.fromEntries(
+      SOUNDS.map((name) => {
+        const stored = (data.volumes as Record<string, unknown> | undefined)?.[name];
+        return [name, one(CHOICES.volume, stored, fallback.volumes[name])];
+      }),
+    ) as Volumes,
     race: {
       track: typeof race.track === 'string' ? race.track : fallback.race.track,
       direction: one(CHOICES.direction, race.direction, fallback.race.direction),

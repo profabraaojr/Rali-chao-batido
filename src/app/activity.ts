@@ -1,4 +1,5 @@
 import type { Object3D } from 'three';
+import type { Soundscape } from '../audio/sound';
 import type { Vec3 } from '../core/vec';
 import type { Command } from '../input/driver-input';
 import type { Atmosphere } from '../render/atmosphere';
@@ -19,6 +20,8 @@ export interface Activity {
   command(command: Command): void;
   /** Readings of the car for the instrument panel. */
   instruments?(): Instruments | null;
+  /** What can be heard now, with the accelerator of the last step. */
+  sound?(throttle: number): Soundscape | null;
   /** Takes the preferences of the player, also while it runs. */
   apply?(settings: Settings): void;
   /** Shows or hides the panels that belong to this activity. */

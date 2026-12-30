@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { CarAssets } from '../assets/car-assets';
+import type { Soundscape } from '../audio/sound';
 import type { CarCamera } from '../camera/car-camera';
 import { STEP_SECONDS } from '../core/fixed-step';
 import type { Vec3 } from '../core/vec';
@@ -162,6 +163,30 @@ export class StageRace implements Activity {
     this.hudRoot.dataset.level = hud;
     this.#lens.enabled = lens;
     if (!lens) this.#lens.clear();
+  }
+
+  sound(throttle: number): Soundscape | null {
+    const car = this.#shown?.car;
+    if (!car) return null;
+    const { race, rivals, stage } = this.run;
+    const { timeOfDay, weather } = stage.course.track;
+    let rival: Soundscape['rival'];
+    for (const other of rivals) {
+      const state = other.vehicle.body.translation();
+      const distance = Math.hypot(state.x - car.position.x, state.z - car.position.z);
+      if (!rival || distance < rival.distance) {
+        rival = { rpm: other.vehicle.drivetrain.rpm, distance };
+      }
+    }
+    return {
+      car,
+      throttle,
+      wet: weather === 'rain',
+      evening: timeOfDay === 'evening',
+      countdown: race.phase === 'countdown' ? race.countdown : null,
+      finished: race.phase === 'finished',
+      ...(rival ? { rival } : {}),
+    };
   }
 
   instruments(): Instruments | null {

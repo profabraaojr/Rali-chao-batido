@@ -135,4 +135,5 @@ Mudanças futuras devem citar o número da decisão, o motivo e as consequência
 83. O mapa da corrida, com o percurso feito e os quilômetros percorridos, substitui a faixa de distância e a barra de progresso.
 84. Campeonato contra pilotos do computador visíveis na pista, com colisão, a pedido do responsável; substitui a parte da decisão 68 que previa só tempos e fantasmas.
 85. Três pistas fictícias inspiradas em regiões de Mato Grosso, no lugar de Canavial e Mata Fechada como próximas pistas.
+86. Som inteiramente sintetizado no jogo, sem arquivos de áudio.
 

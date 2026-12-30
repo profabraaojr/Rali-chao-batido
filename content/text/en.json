@@ -96,7 +96,8 @@
     "back": "Back",
     "start": "Start",
     "tagline": "The thrill of Brazilian rally!",
-    "driver": "Driver"
+    "driver": "Driver",
+    "audio": "Audio"
   },
   "race": {
     "go": "Go!",
@@ -437,5 +438,13 @@
       "medium": "medium",
       "hard": "hard"
     }
+  },
+  "sound": {
+    "engine": "Engine",
+    "effects": "Effects",
+    "ambient": "Surroundings",
+    "music": "Music",
+    "interface": "Interface",
+    "note": "On an iPhone, the silent switch also mutes the game."
   }
 }

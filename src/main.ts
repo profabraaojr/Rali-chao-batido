@@ -8,6 +8,7 @@ import { ProvingGround } from './app/proving-ground';
 import { type RaceResult, StageRace } from './app/stage-race';
 import { findTrack, TRACKS } from './app/tracks';
 import { CarAssets } from './assets/car-assets';
+import { GameSound } from './audio/sound';
 import { CarCamera } from './camera/car-camera';
 import { FixedStepClock } from './core/fixed-step';
 import { FrameRateMeter } from './core/frame-rate';
@@ -34,7 +35,14 @@ import { StageLog } from './game/stage-log';
 import { type Command, connectedPad, DriverInput, listenToKeyboard } from './input/driver-input';
 import { View } from './render/view';
 import { browserStorage, ProfileStore } from './storage/profile-store';
-import { ASSISTS, CHOICES, nextChoice, type Settings, SettingsStore } from './storage/settings';
+import {
+  ASSISTS,
+  CHOICES,
+  nextChoice,
+  type Settings,
+  SettingsStore,
+  SOUNDS,
+} from './storage/settings';
 import { buildCourse, type Course, Stage } from './track/stage';
 import type { Direction, Track } from './track/track';
 import { element } from './ui/dom';
@@ -87,6 +95,20 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   );
   camera.mode = settings.current.camera;
   camera.shake = settings.current.shake;
+  const sound = new GameSound(settings.current.volumes);
+  // The browsers only let a page make sound after the player does something.
+  for (const event of ['pointerdown', 'pointerup', 'touchend', 'keydown']) {
+    window.addEventListener(event, () => sound.unlock(), { capture: true });
+  }
+  document.addEventListener('visibilitychange', () => sound.sleep(document.hidden));
+  document.addEventListener('click', ({ target }) => {
+    const button = target instanceof Element ? target.closest('#menu button, .views button') : null;
+    if (!button) return;
+    const leaving = [text.menu.back, text.garage.back, text.garage.backToGarage, text.menu.abandon];
+    sound.click(leaving.includes(button.textContent ?? '') ? 'back' : 'confirm');
+  });
+  let throttle = 0;
+  let frames = 0;
   const roots = { drive: find('drive'), wheels: find('wheels'), tuning: find('tuning') };
   const hud = find('hud');
 
@@ -111,7 +133,11 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   let back: (() => void) | null = null;
 
   function createClock(): FixedStepClock {
-    return new FixedStepClock(() => activity?.step(input.step()));
+    return new FixedStepClock(() => {
+      const controls = input.step();
+      throttle = controls.throttle;
+      activity?.step(controls);
+    });
   }
 
   /** Reads the files of a car the first time that it is needed. */
@@ -277,6 +303,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
         settings.update(change);
         camera.mode = settings.current.camera;
         camera.shake = settings.current.shake;
+        sound.setVolumes(settings.current.volumes);
         camera.cut();
         activity?.apply?.(settings.current);
         redraw();
@@ -568,6 +595,32 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
           },
           again(6),
         ),
+        { label: text.menu.audio, action: () => showAudio(() => showSettings(parent)) },
+        { label: text.menu.back, action: parent },
+      ],
+      false,
+      'mark',
+      focused,
+    );
+  }
+
+  function showAudio(parent: () => void, focused = 0): void {
+    back = parent;
+    const { volumes } = settings.current;
+    menu.show(
+      text.menu.audio,
+      [element('p', text.sound.note)],
+      [
+        ...SOUNDS.map((name, i) =>
+          choice(
+            text.sound[name],
+            volumes[name] === 0 ? text.settings.off : `${volumes[name]}%`,
+            (s) => {
+              s.volumes[name] = nextChoice(CHOICES.volume, volumes[name] as 0);
+            },
+            () => showAudio(parent, i),
+          ),
+        ),
         { label: text.menu.back, action: parent },
       ],
       false,
@@ -805,6 +858,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
         { label: text.menu.resume, action: play, icon: 'play' },
         { label: text.menu.restartRace, action: restart, icon: 'again' },
         { label: text.menu.settings, action: () => showSettings(showPause), icon: 'sliders' },
+        { label: text.menu.audio, action: () => showAudio(showPause), icon: 'speaker' },
         { label: text.menu.controls, action: showControls, icon: 'keys' },
         { label: text.menu.abandon, action: showStart, icon: 'exit' },
       ],
@@ -895,6 +949,12 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
     menu.updatePad(pad);
     input.updatePad(pad);
     showTouch();
+    sound.update(activity?.sound?.(throttle) ?? null, menu.open);
+    // Written for the tests, which cannot hear.
+    frames += 1;
+    if (frames % 8 === 0) {
+      document.body.dataset.sound = sound.level() > 0.001 ? 'playing' : 'silent';
+    }
     if (!activity) return;
 
     const running = !menu.open;

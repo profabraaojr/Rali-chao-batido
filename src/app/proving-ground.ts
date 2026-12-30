@@ -1,6 +1,7 @@
 import type RAPIER from '@dimforge/rapier3d-compat';
 import * as THREE from 'three';
 import type { CarAssets } from '../assets/car-assets';
+import type { Soundscape } from '../audio/sound';
 import type { CarCamera } from '../camera/car-camera';
 import type { Vec3 } from '../core/vec';
 import type { Command } from '../input/driver-input';
@@ -133,6 +134,13 @@ export class ProvingGround implements Activity {
       if (this.#panels) this.#wheelPanel.update(shown);
     }
     return shown.position;
+  }
+
+  sound(throttle: number): Soundscape | null {
+    const car = this.#shown?.car;
+    return car
+      ? { car, throttle, wet: false, evening: false, countdown: null, finished: false }
+      : null;
   }
 
   instruments(): Instruments | null {

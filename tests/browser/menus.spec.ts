@@ -37,6 +37,7 @@ test('prepares a rainy race, changes preferences in the pause and remembers them
     'Retomar corrida',
     'Reiniciar prova',
     'Configurações',
+    'Áudio',
     'Controles',
     'Abandonar prova',
   ]);

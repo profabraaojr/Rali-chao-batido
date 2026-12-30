@@ -96,7 +96,8 @@
     "back": "Voltar",
     "start": "Largar",
     "tagline": "A emoção do rali brasileiro!",
-    "driver": "Piloto"
+    "driver": "Piloto",
+    "audio": "Áudio"
   },
   "race": {
     "go": "Vai!",
@@ -437,5 +438,13 @@
       "medium": "médios",
       "hard": "difíceis"
     }
+  },
+  "sound": {
+    "engine": "Motor",
+    "effects": "Efeitos",
+    "ambient": "Ambiente",
+    "music": "Música",
+    "interface": "Interface",
+    "note": "No iPhone, o botão de silencioso também cala o jogo."
   }
 }
