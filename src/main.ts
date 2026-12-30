@@ -15,7 +15,7 @@ import { StageLog } from './game/stage-log';
 import { type Command, connectedPad, DriverInput, listenToKeyboard } from './input/driver-input';
 import { View } from './render/view';
 import { browserStorage, ProfileStore } from './storage/profile-store';
-import { CHOICES, nextChoice, type Settings, SettingsStore } from './storage/settings';
+import { ASSISTS, CHOICES, nextChoice, type Settings, SettingsStore } from './storage/settings';
 import { buildCourse, type Course, Stage } from './track/stage';
 import { type Direction, parseTrack, type Track } from './track/track';
 import { element } from './ui/dom';
@@ -25,6 +25,7 @@ import { Menu, type MenuOption } from './ui/menu';
 import { profileContent, profileWarning } from './ui/profile-panel';
 import { resultContent } from './ui/result';
 import { selectText } from './ui/text';
+import { TouchControls } from './ui/touch-controls';
 
 function find<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -251,7 +252,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   function showSettings(parent: () => void, focused = 0): void {
     back = parent;
     const words = text.settings;
-    const { camera: mode, assist, hud: level, shake, lens } = settings.current;
+    const { camera: mode, assist, hud: level, shake, lens, touch: buttons } = settings.current;
     const again = (index: number) => () => showSettings(parent, index);
     const onOff = (on: boolean) => (on ? words.on : words.off);
     menu.show(
@@ -297,6 +298,14 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
             s.lens = !lens;
           },
           again(4),
+        ),
+        choice(
+          words.touch,
+          words[buttons],
+          (s) => {
+            s.touch = nextChoice(CHOICES.touch, buttons);
+          },
+          again(5),
         ),
         { label: text.menu.back, action: parent },
       ],
@@ -448,6 +457,32 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
 
   const input = new DriverInput(handle);
   listenToKeyboard(input);
+  const touch = new TouchControls(input, text, locale);
+  document.body.append(touch.root);
+  let finger = matchMedia('(pointer: coarse)').matches;
+  // A touch screen beside a mouse shows the buttons after the first touch.
+  window.addEventListener(
+    'pointerdown',
+    (event) => {
+      finger ||= event.pointerType === 'touch';
+    },
+    { capture: true },
+  );
+
+  /** The buttons stay only while somebody drives. */
+  function showTouch(): void {
+    const { touch: wanted, assist } = settings.current;
+    const visible =
+      activity !== null &&
+      !(activity instanceof Garage) &&
+      !menu.open &&
+      (wanted === 'on' || (wanted === 'auto' && finger));
+    touch.show(visible);
+    const { dataset } = document.body;
+    dataset.touch = String(visible);
+    dataset.driving = activity instanceof ProvingGround ? 'ground' : 'race';
+    dataset.gears = String(ASSISTS[assist].automatic === false);
+  }
   // Leaving the page must not cost the player a race.
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && activity && !menu.open) handle('pause');
@@ -466,6 +501,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
     const pad = connectedPad();
     menu.updatePad(pad);
     input.updatePad(pad);
+    showTouch();
     if (!activity) return;
 
     const running = !menu.open;
@@ -474,6 +510,8 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
       : { alpha: 1, slowed: false };
     slowed ||= dropped;
     view.render(activity.frame(alpha, running ? elapsed : 0));
+    const readings = touch.root.hidden ? null : activity.instruments?.();
+    if (readings) touch.cluster.update(readings);
 
     const framesPerSecond = meter.sample(elapsed);
     if (framesPerSecond !== null) {

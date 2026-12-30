@@ -12,6 +12,8 @@ export interface Settings {
   shake: boolean;
   /** Mud and water on the lens. */
   lens: boolean;
+  /** Buttons on the screen. `auto` shows them where the pointer is a finger. */
+  touch: 'auto' | 'on' | 'off';
   race: { direction: Direction; time: TimeOfDay; weather: Weather };
 }
 
@@ -31,6 +33,7 @@ export const CHOICES = {
   direction: ['forward', 'reverse'],
   time: ['morning', 'day', 'evening'],
   weather: ['dry', 'rain'],
+  touch: ['auto', 'on', 'off'],
 } as const;
 
 /** The value after this one, going round. */
@@ -45,6 +48,7 @@ export const defaultSettings = (reducedMotion = false): Settings => ({
   hud: 'full',
   shake: !reducedMotion,
   lens: true,
+  touch: 'auto',
   race: { direction: 'forward', time: 'day', weather: 'dry' },
 });
 
@@ -70,6 +74,7 @@ export function parseSettings(stored: string | null, fallback = defaultSettings(
     hud: one(CHOICES.hud, data.hud, fallback.hud),
     shake: flag(data.shake, fallback.shake),
     lens: flag(data.lens, fallback.lens),
+    touch: one(CHOICES.touch, data.touch, fallback.touch),
     race: {
       direction: one(CHOICES.direction, race.direction, fallback.race.direction),
       time: one(CHOICES.time, race.time, fallback.race.time),

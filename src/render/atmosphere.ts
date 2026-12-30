@@ -71,5 +71,8 @@ export function atmosphereOf(
   };
 }
 
-/** Open view of the garage and of the proving ground. */
+/** Proving ground: clear day, seen up to the mountains. */
+export const OPEN_AIR: Atmosphere = { ...LIGHT.day, sky: 0xbcd2e2, fog: [250, 1500] };
+
+/** Open view of the garage. */
 export const CLEAR: Atmosphere = { ...LIGHT.day, fog: [150, 900] };

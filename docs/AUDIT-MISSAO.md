@@ -72,3 +72,20 @@ sem placa de vídeo. Sem teste em celular nem com gamepad físico.
 **Pendente:** poças ainda não mudam a aderência no ponto em que aparecem; campeonatos,
 personalização, melhorias na garagem, áudio e toque pertencem às próximas fases. Os tempos não são
 separados por nível de assistência.
+
+## Celular e campo de provas (30/12/2026)
+
+Pedido depois do primeiro teste em celular, antes da fase 4. O responsável mediu 60 quadros por
+segundo no campo de provas, no aparelho dele.
+
+**Feito:** botões translúcidos (esquerda, direita, acelerar, frear, freio de mão, pausa, câmera, voltar
+à pista e marchas no nível profissional), que contam cada dedo e aceitam deslizar entre vizinhos;
+painel de instrumentos acima das setas, com conta-giros, marcha, mapa do percurso, velocidade,
+distância e temperatura; opção para mostrar ou ocultar os botões; tela presa à janela e uso das bordas
+do aparelho. No campo de provas: céu com nuvens, chapadas, árvores com tronco sólido, capim, chão com
+marcas, placas, oficina e painel fechado por padrão no celular.
+
+**Testado:** 256 testes de lógica e 29 de navegador, com toques simultâneos simulados em 844x390,
+640x360 e 390x844. Não testado aqui em iPhone: este ambiente só tem o Chromium.
+
+**Falta da fase 7:** volante virtual, giroscópio, ajuste de tamanho e posição e vibração.

@@ -19,7 +19,8 @@
     "panel": "Show or hide the proving ground panels: T",
     "gamepad": "Gamepad: triggers, left stick, A handbrake, RB and LB gears, Y camera, D-pad up headlamps, B (hold) put back, View restart, Menu pause",
     "restart": "Restart the race: Backspace",
-    "pause": "Pause: Esc"
+    "pause": "Pause: Esc",
+    "touch": "On a phone: buttons on the screen. Camera and pause are at the top."
   },
   "place": "Go to",
   "places": {
@@ -269,7 +270,9 @@
     "intermediate": "intermediate",
     "pro": "professional",
     "full": "full",
-    "essential": "essential"
+    "essential": "essential",
+    "touch": "Buttons on screen",
+    "auto": "automatic"
   },
   "notes": {
     "beginner": "Automatic gearbox, antilock and traction control.",
@@ -277,5 +280,18 @@
     "pro": "Manual gearbox (E up, Q down), without antilock or traction control.",
     "rain": "In the rain the packed earth turns to mud: less grip and longer braking.",
     "dry": "Dry road."
+  },
+  "touch": {
+    "left": "Left",
+    "right": "Right",
+    "gas": "Accelerate",
+    "brake": "Brake",
+    "handbrake": "Handbrake",
+    "shiftUp": "Shift up",
+    "shiftDown": "Shift down",
+    "pause": "Pause",
+    "camera": "Change camera",
+    "reset": "Back to road",
+    "panel": "Preparation panel"
   }
 }

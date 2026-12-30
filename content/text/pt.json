@@ -19,7 +19,8 @@
     "panel": "Mostrar ou ocultar os painéis do campo de provas: T",
     "gamepad": "Gamepad: gatilhos, analógico esquerdo, A freio de mão, RB e LB marchas, Y câmera, direcional para cima faróis, B (segurar) reposicionar, View repetir, Menu pausar",
     "restart": "Repetir a corrida: Backspace",
-    "pause": "Pausar: Esc"
+    "pause": "Pausar: Esc",
+    "touch": "No celular: botões sobre a tela. A câmera e a pausa ficam no alto."
   },
   "place": "Ir para",
   "places": {
@@ -269,7 +270,9 @@
     "intermediate": "intermediário",
     "pro": "profissional",
     "full": "completo",
-    "essential": "essencial"
+    "essential": "essencial",
+    "touch": "Botões na tela",
+    "auto": "automático"
   },
   "notes": {
     "beginner": "Câmbio automático, antitravamento e controle de tração.",
@@ -277,5 +280,18 @@
     "pro": "Câmbio manual (E sobe, Q desce), sem antitravamento nem controle de tração.",
     "rain": "Com chuva, a terra batida vira lama: menos aderência e freada mais longa.",
     "dry": "Pista seca."
+  },
+  "touch": {
+    "left": "Esquerda",
+    "right": "Direita",
+    "gas": "Acelerar",
+    "brake": "Frear",
+    "handbrake": "Freio de mão",
+    "shiftUp": "Subir marcha",
+    "shiftDown": "Reduzir marcha",
+    "pause": "Pausar",
+    "camera": "Trocar câmera",
+    "reset": "Voltar à pista",
+    "panel": "Painel de preparação"
   }
 }

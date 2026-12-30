@@ -1,8 +1,9 @@
+import { createRandom } from '../core/random';
 import { SURFACE_NAMES, type SurfaceName } from './surfaces';
 
 /** A solid with constant side profile, extruded along X. Coordinates in metres. */
 export interface Prism {
-  name: 'boundary' | 'hill' | 'steepHill' | 'jump' | 'bump' | 'wall';
+  name: 'boundary' | 'hill' | 'steepHill' | 'jump' | 'bump' | 'wall' | 'workshop';
   x: number;
   z: number;
   width: number;
@@ -94,7 +95,44 @@ const rectangle = (halfLength: number, height: number): Prism['profile'] => [
   [halfLength, 0],
 ];
 
+/** Building of the base, beside the start. */
+export const WORKSHOP = { x: -38, z: -300, width: 16, length: 11, height: 4.5 } as const;
+
+/** Trees of the base, each with a trunk that stops the car. */
+export const TREES: readonly { x: number; z: number; scale: number }[] = plantTrees();
+
+/** Away from the lanes and from every test area, always in the same places. */
+function plantTrees() {
+  const random = createRandom(31);
+  const busy = (x: number, z: number) =>
+    (Math.abs(x) < 70 && z < 250) ||
+    Math.hypot(x - CIRCLE.x, z - CIRCLE.z) < CIRCLE.radius + 45 ||
+    Math.hypot(x - WORKSHOP.x, z - WORKSHOP.z) < 22 ||
+    Math.abs(x - SLALOM_X) < 25 ||
+    (x > 190 && x < 320 && z > -90 && z < 100) ||
+    (x > -240 && x < -165 && z > -40 && z < 100);
+  const trees: { x: number; z: number; scale: number }[] = [];
+  while (trees.length < 220) {
+    const x = (random() * 2 - 1) * (HALF_SIZE - 12);
+    const z = (random() * 2 - 1) * (HALF_SIZE - 12);
+    if (!busy(x, z)) trees.push({ x, z, scale: 0.8 + random() * 0.6 });
+  }
+  return trees;
+}
+
+/** The solids of the trunks, for the physics. */
+export const TRUNKS: readonly Pick<Prism, 'x' | 'z' | 'width' | 'profile'>[] = TREES.map(
+  ({ x, z, scale }) => ({ x, z, width: 0.44 * scale, profile: rectangle(0.22 * scale, 3) }),
+);
+
 export const PRISMS: readonly Prism[] = [
+  {
+    name: 'workshop',
+    x: WORKSHOP.x,
+    z: WORKSHOP.z,
+    width: WORKSHOP.width,
+    profile: rectangle(WORKSHOP.length / 2, WORKSHOP.height),
+  },
   hill('hill', -190, 60, 10, 4),
   hill('steepHill', -215, 60, 20, 5),
   ...Array.from(

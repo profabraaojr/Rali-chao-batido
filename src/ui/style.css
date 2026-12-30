@@ -21,7 +21,10 @@ body {
     sans-serif;
 }
 
+/* Fixed to the window, so that no telephone leaves it shifted inside the page. */
 #scene {
+  position: fixed;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -711,4 +714,319 @@ meter:-moz-meter-optimum::-moz-meter-bar {
   .options button {
     transition: none;
   }
+}
+
+/* Buttons for the fingers: seen through, and clear of the round corners and bars of the telephone. */
+#touch {
+  --size: clamp(4.25rem, 19vmin, 6.5rem);
+  --gauge: clamp(5.5rem, 27vmin, 7.5rem);
+  --edge-left: max(0.75rem, env(safe-area-inset-left));
+  --edge-right: max(0.75rem, env(safe-area-inset-right));
+  --edge-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  --cluster-bottom: calc(var(--edge-bottom) + var(--size) + 0.5rem);
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#touch[hidden] {
+  display: none;
+}
+
+#touch > div {
+  position: absolute;
+  display: flex;
+  gap: 0.5rem;
+  touch-action: none;
+  pointer-events: auto;
+}
+
+#touch button {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: 2px solid rgb(248 245 240 / 45%);
+  border-radius: 1.25rem;
+  background: rgb(13 10 8 / 32%);
+  color: var(--white);
+  font-family: var(--sport);
+  font-size: 0.6875rem;
+  font-style: italic;
+  font-weight: 700;
+  text-transform: uppercase;
+  touch-action: none;
+}
+
+#touch button[data-pressed] {
+  border-color: var(--yellow);
+  background: rgb(255 196 0 / 50%);
+}
+
+#touch button svg {
+  width: 45%;
+  height: auto;
+  margin: 0 auto;
+  fill: currentcolor;
+  opacity: 0.85;
+}
+
+#touch .steer {
+  bottom: var(--edge-bottom);
+  left: var(--edge-left);
+}
+
+#touch .pedals {
+  right: var(--edge-right);
+  bottom: var(--edge-bottom);
+}
+
+#touch .extra {
+  right: var(--edge-right);
+  bottom: calc(var(--edge-bottom) + var(--size) + 0.5rem);
+}
+
+#touch .gears {
+  right: calc(var(--edge-right) + var(--size) * 0.8 + 1rem);
+  bottom: calc(var(--edge-bottom) + var(--size) + 0.5rem);
+}
+
+#touch .extra button,
+#touch .gears button {
+  width: calc(var(--size) * 0.8);
+  height: calc(var(--size) * 0.8);
+}
+
+#touch .top {
+  bottom: calc(var(--cluster-bottom) + var(--gauge) + 1rem);
+  left: var(--edge-left);
+}
+
+#touch .top button {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.75rem;
+}
+
+#touch .reset {
+  top: 42%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+#touch .reset button {
+  width: auto;
+  min-width: 9rem;
+  height: 3.5rem;
+  padding: 0 1rem;
+}
+
+#touch .reset svg {
+  width: 1.5rem;
+}
+
+body:not([data-gears="true"]) #touch .gears {
+  display: none;
+}
+
+/* Putting the car back costs time, so the button only comes when the car is stuck. */
+body[data-driving="race"]:not(:has(#hud[data-stuck="true"])) #touch .reset {
+  display: none;
+}
+
+/* With the panels open, the buttons that close them go to the free corner. */
+body[data-driving="ground"]:has(#tuning:not([hidden])) #touch .top {
+  top: max(0.5rem, env(safe-area-inset-top));
+  right: var(--edge-right);
+  bottom: auto;
+  left: auto;
+}
+
+/* Instrument panel above the arrows: engine and gear, the road, and the speed. */
+/* Only to be read: the fingers go through it. */
+#touch > div.cluster {
+  gap: 0;
+  pointer-events: none;
+}
+
+.cluster {
+  position: absolute;
+  bottom: var(--cluster-bottom);
+  left: var(--edge-left);
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--metal-dark);
+  border-radius: calc(var(--gauge) / 2);
+  background: rgb(13 10 8 / 62%);
+  color: var(--white);
+  font-family: var(--sport);
+  font-style: italic;
+}
+
+.gauge {
+  width: var(--gauge);
+  height: var(--gauge);
+}
+
+.gauge .face {
+  fill: rgb(13 10 8 / 82%);
+}
+
+.gauge .scale {
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 3;
+}
+
+.gauge .red {
+  stroke: #ff3d00;
+}
+
+.gauge text {
+  fill: var(--white);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.gauge .mark {
+  fill: var(--metal);
+  font-size: 7.5px;
+}
+
+.gauge .value {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gauge .unit {
+  fill: var(--metal);
+  font-size: 7px;
+}
+
+.gauge .needle {
+  stroke: var(--orange);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.gauge .hub {
+  fill: var(--black);
+  stroke: var(--metal-dark);
+}
+
+.cluster .middle {
+  display: grid;
+  justify-items: center;
+  width: calc(var(--gauge) * 0.72);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cluster .map {
+  width: 100%;
+  height: calc(var(--gauge) * 0.55);
+}
+
+.cluster .road {
+  fill: none;
+  stroke: var(--metal);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cluster .here {
+  fill: var(--orange);
+  stroke: var(--white);
+}
+
+.cluster .hot {
+  color: var(--orange);
+}
+
+@media (orientation: portrait) {
+  /* The handbrake and the gears are beside the panel, so it goes above them. */
+  #touch {
+    --cluster-bottom: calc(var(--edge-bottom) + var(--size) * 1.8 + 1rem);
+  }
+}
+
+body[data-touch="true"] :is(.race-gauges, #hud .brand, #hud .remaining, #hud progress) {
+  display: none;
+}
+
+body[data-touch="true"] .time {
+  font-size: 1.5rem;
+}
+
+body[data-touch="true"] .frame-rate {
+  top: max(0.75rem, env(safe-area-inset-top));
+  left: max(0.75rem, env(safe-area-inset-left));
+  max-width: 10rem;
+  font-size: 0.75rem;
+}
+
+@media (orientation: portrait) {
+  body[data-touch="true"] .clock {
+    top: 5.5rem;
+  }
+}
+
+body:not([data-driving="ground"]) #touch .parts {
+  display: none;
+}
+
+/* On a phone the proving ground shows only the speed; the panels come with their button. */
+body[data-touch="true"] #wheels {
+  display: none;
+}
+
+body[data-touch="true"]:has(#tuning[hidden]) #drive {
+  display: none;
+}
+
+body[data-touch="true"]:has(#tuning:not([hidden]))
+  #touch
+  > :is(.cluster, .steer, .pedals, .extra, .gears) {
+  display: none;
+}
+
+body[data-touch="true"] :is(#drive, #tuning):not([hidden]) {
+  top: 4rem;
+  max-height: calc(100vh - 5rem);
+}
+
+@media (orientation: portrait) {
+  body[data-touch="true"]:has(#tuning:not([hidden])) #drive {
+    display: none;
+  }
+}
+
+/* On the proving ground the car may be put back at any time: a small button under the others. */
+body[data-driving="ground"] #touch .reset {
+  top: auto;
+  bottom: calc(var(--cluster-bottom) + var(--gauge) + 1rem);
+  left: calc(var(--edge-left) + 10.5rem);
+  transform: none;
+}
+
+body[data-driving="ground"] #touch .reset button {
+  width: 3rem;
+  min-width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border-radius: 0.75rem;
+}
+
+body[data-driving="ground"] #touch .reset span {
+  display: none;
+}
+
+body[data-driving="ground"]:has(#tuning:not([hidden])) #touch .reset {
+  display: none;
 }

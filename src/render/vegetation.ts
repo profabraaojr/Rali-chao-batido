@@ -187,6 +187,20 @@ const COVER_REGION = 90;
 /** Low plants farther than this would be smaller than a few pixels. */
 const COVER_DISTANCE = 190;
 
+/** Plants of chosen models, outside a stage. All of them share one material. */
+export function createPlants(
+  plants: readonly Plant[],
+  mix: Mix,
+  seed: number,
+  castShadow = false,
+): THREE.InstancedMesh[] {
+  const random = createRandom(seed);
+  const material = new THREE.MeshLambertMaterial({ vertexColors: true });
+  return [...split(plants, mix, random)].flatMap(([model, items]) =>
+    groups(items, mergeModel(model), material, TREE_REGION, random, castShadow),
+  );
+}
+
 /** Every plant of a stage. */
 export function createVegetation(course: Course): THREE.Object3D[] {
   const { track, scenery } = course;

@@ -11,6 +11,7 @@ import { type Atmosphere, atmosphereOf } from '../render/atmosphere';
 import { createTrackView } from '../render/track-view';
 import { ASSISTS, type Settings } from '../storage/settings';
 import type { Stage } from '../track/stage';
+import type { Instruments } from '../ui/cluster';
 import { Lens } from '../ui/lens';
 import { RaceHud } from '../ui/race-hud';
 import type { Text } from '../ui/text';
@@ -38,6 +39,8 @@ export class StageRace implements Activity {
   readonly #hud: RaceHud;
   readonly #lens: Lens;
   #moves: number;
+  #shown: Instruments | null = null;
+  readonly #road: [number, number][];
   #sinceFinish = 0;
 
   private constructor(
@@ -51,6 +54,10 @@ export class StageRace implements Activity {
     private readonly onFinish: (result: RaceResult) => void,
   ) {
     this.#moves = run.moves;
+    // One point out of five is enough for a small map.
+    this.#road = run.stage.course.path.samples
+      .filter((_, i) => i % 5 === 0)
+      .map(({ x, z }) => [x, z]);
     const { vegetation, timeOfDay, weather } = run.stage.course.track;
     this.atmosphere = atmosphereOf(vegetation.kind, timeOfDay, weather);
     this.#display = new CarDisplay(run.vehicle, car, camera, run.stage.course.terrain.heightAt, {
@@ -99,6 +106,12 @@ export class StageRace implements Activity {
     const shown = this.#display.frame(alpha, elapsedSeconds);
     const { race, stage, stuck } = this.run;
     this.#lens.update(shown, elapsedSeconds);
+    this.#shown = {
+      car: shown,
+      road: this.#road,
+      remaining: Math.max(0, stage.length - this.run.location().progress),
+    };
+    this.hudRoot.dataset.stuck = String(stuck);
     this.#hud.update({
       length: stage.length,
       race,
@@ -116,6 +129,10 @@ export class StageRace implements Activity {
     this.hudRoot.dataset.level = hud;
     this.#lens.enabled = lens;
     if (!lens) this.#lens.clear();
+  }
+
+  instruments(): Instruments | null {
+    return this.#shown;
   }
 
   updateStatus(status: FrameStatus): void {

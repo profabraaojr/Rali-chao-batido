@@ -5,10 +5,19 @@ import type { CarCamera } from '../camera/car-camera';
 import type { Vec3 } from '../core/vec';
 import type { Command } from '../input/driver-input';
 import { createPhysicsWorld, groundHeight } from '../physics/world';
+import { type Atmosphere, OPEN_AIR } from '../render/atmosphere';
 import { createProvingGroundView } from '../render/proving-ground-view';
 import { disposeTree } from '../render/view';
 import { ASSISTS, type Settings } from '../storage/settings';
-import { HALF_SIZE, PLACES, type Place, PRISMS, surfaceAt } from '../terrain/proving-ground';
+import {
+  HALF_SIZE,
+  PLACES,
+  type Place,
+  PRISMS,
+  surfaceAt,
+  TRUNKS,
+} from '../terrain/proving-ground';
+import type { Instruments } from '../ui/cluster';
 import { element } from '../ui/dom';
 import { DrivePanel } from '../ui/drive-panel';
 import { createPreparationPanel } from '../ui/preparation-panel';
@@ -35,6 +44,7 @@ export interface PanelRoots {
 /** Free driving with measurement and tuning panels. */
 export class ProvingGround implements Activity {
   readonly scenery = new THREE.Group();
+  readonly atmosphere: Atmosphere = OPEN_AIR;
   #vehicle: Vehicle;
   #display: CarDisplay;
   /** Rebuilt with each car, because its limits come from the car. */
@@ -43,6 +53,7 @@ export class ProvingGround implements Activity {
   readonly #wheelPanel: WheelPanel;
   #panels = window.innerWidth >= WIDE_SCREEN;
   #visible = true;
+  #shown: Instruments | null = null;
   #assist = '';
   #sincePanels = 0;
 
@@ -57,7 +68,10 @@ export class ProvingGround implements Activity {
   ) {
     this.#vehicle = new Vehicle(world, structuredClone(spec), surfaceAt);
     this.#display = new CarDisplay(this.#vehicle, car, camera);
-    this.scenery.add(createProvingGroundView(text.surfaces), this.#display.scenery);
+    this.scenery.add(
+      createProvingGroundView(text.surfaces, text.places, this.atmosphere.sky),
+      this.#display.scenery,
+    );
     this.#drivePanel = new DrivePanel(roots.drive, text, locale, __APP_VERSION__, PLACES, (place) =>
       this.#moveTo(place),
     );
@@ -79,7 +93,7 @@ export class ProvingGround implements Activity {
     text: Text,
     locale: string,
   ): Promise<ProvingGround> {
-    const world = await createPhysicsWorld(HALF_SIZE, PRISMS);
+    const world = await createPhysicsWorld(HALF_SIZE, [...PRISMS, ...TRUNKS]);
     return new ProvingGround(world, chosen, car, camera, roots, text, locale);
   }
 
@@ -99,6 +113,7 @@ export class ProvingGround implements Activity {
 
   frame(alpha: number, elapsedSeconds: number): Vec3 {
     const shown = this.#display.frame(alpha, elapsedSeconds);
+    this.#shown = { car: shown };
     this.#sincePanels += elapsedSeconds;
     if (this.#sincePanels >= PANEL_SECONDS) {
       this.#sincePanels = 0;
@@ -106,6 +121,10 @@ export class ProvingGround implements Activity {
       if (this.#panels) this.#wheelPanel.update(shown);
     }
     return shown.position;
+  }
+
+  instruments(): Instruments | null {
+    return this.#shown;
   }
 
   updateStatus(status: FrameStatus): void {
