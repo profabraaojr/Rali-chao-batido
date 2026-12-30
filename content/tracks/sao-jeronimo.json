@@ -1,0 +1,489 @@
+{
+  "name": "Serra de São Jerônimo",
+  "points": [
+    {
+      "x": 0,
+      "z": 0,
+      "width": 8.200000000000001,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": 0,
+      "z": 100,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": 0,
+      "z": 200,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": 34.8,
+      "z": 293.8,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": 25.5,
+      "z": 393.3,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -32.6,
+      "z": 474.8,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -90.7,
+      "z": 556.2,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -106,
+      "z": 655,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -121.4,
+      "z": 753.8,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -184.2,
+      "z": 831.6,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -246.9,
+      "z": 909.5,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -277.9,
+      "z": 1004.6,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -308.9,
+      "z": 1099.6,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -372.1,
+      "z": 1177.2,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -435.2,
+      "z": 1254.7,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -466.8,
+      "z": 1349.6,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -498.5,
+      "z": 1444.5,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -564.7,
+      "z": 1519.4,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -654.7,
+      "z": 1562.9,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -744.7,
+      "z": 1606.5,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -801.3,
+      "z": 1689,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -815,
+      "z": 1788,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -828.8,
+      "z": 1887.1,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -805,
+      "z": 1984.2,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -753.4,
+      "z": 2069.8,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -737.9,
+      "z": 2168.6,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -756.7,
+      "z": 2266.9,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -824,
+      "z": 2340.8,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -891.3,
+      "z": 2414.8,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -926.6,
+      "z": 2508.4,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -989.4,
+      "z": 2586.1,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -1020.5,
+      "z": 2681.2,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -1092.3,
+      "z": 2750.8,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -1186.6,
+      "z": 2783.9,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -1257.6,
+      "z": 2854.4,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    }
+  ],
+  "runOff": 80,
+  "surface": "packedDirt",
+  "sections": [
+    {
+      "from": 907,
+      "to": 1458,
+      "surface": "gravel"
+    },
+    {
+      "from": 2138,
+      "to": 2462,
+      "surface": "gravel"
+    }
+  ],
+  "splits": {
+    "forward": [810, 1620, 2430],
+    "reverse": [810, 1620, 2430]
+  },
+  "notes": {
+    "forward": [
+      {
+        "at": 106,
+        "turn": "left",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 194,
+        "turn": "right",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 498,
+        "turn": "left",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 694,
+        "turn": "right",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 910,
+        "turn": "left",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 1110,
+        "turn": "right",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 1308,
+        "turn": "left",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 1506,
+        "turn": "right",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 1798,
+        "turn": "left",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 2110,
+        "turn": "left",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 2306,
+        "turn": "right",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 2714,
+        "turn": "left",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 2810,
+        "turn": "right",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 2910,
+        "turn": "left",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 3004,
+        "turn": "right",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 3206,
+        "turn": "left",
+        "grade": 5,
+        "details": []
+      }
+    ],
+    "reverse": [
+      {
+        "at": 4,
+        "turn": "right",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 94,
+        "turn": "left",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 300,
+        "turn": "right",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 402,
+        "turn": "left",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 498,
+        "turn": "right",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 694,
+        "turn": "left",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 1006,
+        "turn": "right",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 1300,
+        "turn": "right",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 1608,
+        "turn": "left",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 1914,
+        "turn": "right",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 2114,
+        "turn": "left",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 2316,
+        "turn": "right",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 2502,
+        "turn": "left",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 2706,
+        "turn": "right",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 2904,
+        "turn": "left",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 3110,
+        "turn": "right",
+        "grade": 5,
+        "details": []
+      }
+    ]
+  },
+  "terrain": {
+    "seed": 5,
+    "hillHeight": 24,
+    "hillSize": 290
+  },
+  "vegetation": {
+    "kind": "cerrado",
+    "seed": 6,
+    "trees": 5,
+    "bushes": 14
+  },
+  "timeOfDay": "day",
+  "fences": [
+    {
+      "from": 0,
+      "to": 648
+    },
+    {
+      "from": 1782,
+      "to": 2138
+    }
+  ],
+  "buildings": []
+}

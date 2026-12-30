@@ -61,12 +61,12 @@ export class View {
     this.#renderer.render(this.scene, this.camera);
   }
 
-  #light({ sky, fog, sun, ambient }: Atmosphere): void {
+  #light({ sky, fog, far, sun, ambient }: Atmosphere): void {
     this.#sky.set(sky);
     this.#fog.color.set(sky);
     [this.#fog.near, this.#fog.far] = fog;
     // What the fog hides completely is not sent to the graphics card.
-    this.camera.far = this.#fog.far;
+    this.camera.far = far ?? this.#fog.far;
     this.camera.updateProjectionMatrix();
     this.#sun.color.set(sun.color);
     this.#sun.intensity = sun.intensity;

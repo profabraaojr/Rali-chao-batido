@@ -16,7 +16,7 @@ export interface Settings {
   touch: 'auto' | 'on' | 'off';
   /** Frames per second on the screen. */
   fps: boolean;
-  race: { direction: Direction; time: TimeOfDay; weather: Weather };
+  race: { track: string; direction: Direction; time: TimeOfDay; weather: Weather };
 }
 
 export type AssistLevel = 'beginner' | 'intermediate' | 'pro';
@@ -52,7 +52,7 @@ export const defaultSettings = (reducedMotion = false): Settings => ({
   lens: true,
   touch: 'auto',
   fps: false,
-  race: { direction: 'forward', time: 'day', weather: 'dry' },
+  race: { track: 'olaria', direction: 'forward', time: 'day', weather: 'dry' },
 });
 
 /** Reads stored preferences. A value that is missing or unknown takes the default. */
@@ -80,6 +80,7 @@ export function parseSettings(stored: string | null, fallback = defaultSettings(
     touch: one(CHOICES.touch, data.touch, fallback.touch),
     fps: flag(data.fps, fallback.fps),
     race: {
+      track: typeof race.track === 'string' ? race.track : fallback.race.track,
       direction: one(CHOICES.direction, race.direction, fallback.race.direction),
       time: one(CHOICES.time, race.time, fallback.race.time),
       weather: one(CHOICES.weather, race.weather, fallback.race.weather),

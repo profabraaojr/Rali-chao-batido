@@ -1526,3 +1526,30 @@ body[data-touch="true"] .track-map {
 body[data-touch="true"] .track-map .drawing {
   height: 4rem;
 }
+
+/* Place in a race with other cars, and the tables of the championship. */
+.place {
+  color: var(--yellow);
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.place:empty {
+  display: none;
+}
+
+.track-map .other {
+  fill: var(--white);
+  opacity: 0.85;
+}
+
+.menu tr.mine {
+  color: var(--yellow);
+}
+
+@media (max-height: 480px) {
+  .menu table {
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+  }
+}

@@ -8,6 +8,7 @@ import type { Outcome, StageLog } from '../game/stage-log';
 import { StageRun } from '../game/stage-run';
 import type { Command } from '../input/driver-input';
 import { type Atmosphere, atmosphereOf } from '../render/atmosphere';
+import { createHorizon, createSky } from '../render/landscape';
 import { createTrackView } from '../render/track-view';
 import type { Livery } from '../render/vehicle-view';
 import { ASSISTS, type Settings } from '../storage/settings';
@@ -20,7 +21,10 @@ import type { VehicleSpec } from '../vehicle/spec';
 import type { Controls } from '../vehicle/vehicle';
 import type { Activity, FrameStatus } from './activity';
 import { CarDisplay } from './car-display';
+import { type Field, FieldDisplay } from './field';
 
+/** Far enough to hold the sky and the farther mountains. */
+const MOUNTAINS_SEEN = 1500;
 /** Time to see the car cross the line before the result covers the screen. */
 const RESULT_DELAY = 2;
 
@@ -30,6 +34,8 @@ export interface RaceResult {
   outcome: Outcome;
   /** Best attempt before this one. */
   best: Attempt | undefined;
+  /** Time of each competitor, the player first; only in a race with others. */
+  times?: number[];
 }
 
 /** One stage against the clock. */
@@ -42,6 +48,7 @@ export class StageRace implements Activity {
   #moves: number;
   #shown: Instruments | null = null;
   #sinceFinish = 0;
+  #field: FieldDisplay | null = null;
 
   private constructor(
     private readonly run: StageRun,
@@ -53,10 +60,18 @@ export class StageRace implements Activity {
     locale: string,
     private readonly onFinish: (result: RaceResult) => void,
     livery?: Livery,
+    grid?: { field: Field; spec: VehicleSpec },
+    mountains = false,
   ) {
     this.#moves = run.moves;
     const { vegetation, timeOfDay, weather } = run.stage.course.track;
-    this.atmosphere = atmosphereOf(vegetation.kind, timeOfDay, weather);
+    const air = atmosphereOf(vegetation.kind, timeOfDay, weather);
+    this.atmosphere = mountains ? { ...air, far: MOUNTAINS_SEEN } : air;
+    if (grid) {
+      this.#field = new FieldDisplay(run.rivals, car, grid.spec, grid.field);
+      this.scenery.add(this.#field.scenery);
+    }
+    if (mountains) this.scenery.add(createSky(air.sky), ...createHorizon(air.sky, true));
     this.#display = new CarDisplay(
       run.vehicle,
       car,
@@ -87,15 +102,31 @@ export class StageRace implements Activity {
     locale: string,
     onFinish: (result: RaceResult) => void,
     livery?: Livery,
+    field?: Field,
+    mountains = false,
   ): Promise<StageRace> {
-    const run = await StageRun.create(stage, spec);
-    return new StageRace(run, car, camera, hudRoot, log, text, locale, onFinish, livery);
+    const opponents = field?.rivals.map(({ skill }) => ({ spec: structuredClone(spec), skill }));
+    const run = await StageRun.create(stage, spec, opponents, field?.slot);
+    return new StageRace(
+      run,
+      car,
+      camera,
+      hudRoot,
+      log,
+      text,
+      locale,
+      onFinish,
+      livery,
+      field ? { field, spec } : undefined,
+      mountains,
+    );
   }
 
   step(controls: Controls): void {
     const { run } = this;
     run.step(controls);
     this.#display.capture();
+    this.#field?.capture();
     this.#followMoves();
     if (run.race.phase === 'finished') {
       const before = this.#sinceFinish;
@@ -110,7 +141,11 @@ export class StageRace implements Activity {
     this.#lens.update(shown, elapsedSeconds);
     this.#shown = { car: shown };
     this.hudRoot.dataset.stuck = String(stuck);
+    const others = this.#field?.frame(alpha);
     this.#hud.update({
+      ...(others
+        ? { place: { position: this.run.position, cars: others.length + 1, others } }
+        : {}),
       length: stage.length,
       race,
       car: shown,
@@ -178,7 +213,20 @@ export class StageRace implements Activity {
       penalties: race.penalties,
       outcome,
       best,
+      ...(this.run.rivals.length > 0 ? { times: this.#times() } : {}),
     });
+  }
+
+  /** A rival still on the road arrives at the pace that it had until now. */
+  #times(): number[] {
+    const { race, rivals, stage } = this.run;
+    const rest = rivals.map((rival) => {
+      const { phase, time } = rival.race;
+      if (phase === 'finished') return time;
+      const done = Math.max(1, rival.location().progress);
+      return Math.max(race.time, time + ((stage.length - done) * time) / done);
+    });
+    return [race.time, ...rest];
   }
 }
 

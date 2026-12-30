@@ -338,7 +338,8 @@
     "touch": "Buttons on screen",
     "auto": "automatic",
     "fps": "Show FPS",
-    "top": "from above"
+    "top": "from above",
+    "track": "Track"
   },
   "notes": {
     "beginner": "Automatic gearbox, antilock, traction and stability control.",
@@ -411,6 +412,30 @@
       "lamps": "Extra lamps",
       "guards": "Tube guards",
       "decals": "Stickers"
+    }
+  },
+  "championship": {
+    "title": "Championship",
+    "about": "Four rounds inspired by regions of Mato Grosso, against cars like yours ({car}), with the same parts.",
+    "difficulty": "Rivals",
+    "grid": "Cars on the grid",
+    "begin": "Start championship",
+    "race": "Race the round",
+    "abandon": "Abandon championship",
+    "again": "New championship",
+    "round": "Round",
+    "roundResult": "Round result",
+    "continue": "Continue",
+    "driver": "Driver",
+    "points": "Points",
+    "time": "Time",
+    "you": "You",
+    "champion": "Champion! You won the championship.",
+    "finished": "Championship over. You finished {place}.",
+    "levels": {
+      "easy": "easy",
+      "medium": "medium",
+      "hard": "hard"
     }
   }
 }

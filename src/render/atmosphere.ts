@@ -6,6 +6,8 @@ export interface Atmosphere {
   sky: number;
   /** Where the fog starts and where it hides everything, in metres. */
   fog: readonly [near: number, far: number];
+  /** How far the camera sees, when more than the fog: for what stands on the horizon. */
+  far?: number;
   sun: { color: number; intensity: number; direction: readonly [number, number, number] };
   /** Light of the sky, from above, and its reflection on the ground. */
   ambient: { above: number; below: number; intensity: number };

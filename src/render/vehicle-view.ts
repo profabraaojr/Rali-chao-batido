@@ -42,6 +42,8 @@ export class VehicleView {
     initial: VehicleState,
     private readonly spec: VehicleSpec,
     paint?: Livery,
+    /** False for cars that are not the player's: no beam of light. */
+    beam = true,
   ) {
     const body = levels(model.bodies);
     this.#interior = nearOnly(model.interior.clone());
@@ -50,7 +52,7 @@ export class VehicleView {
     this.#brake = ownMaterial(body, 'brake', 0xff0a04);
     this.#reverse = ownMaterial(body, 'reverse', 0xfff2dc);
     this.#headlamps = ownMaterial(body, 'led', 0xf2f6ff);
-    if (this.#headlamps.length > 0) {
+    if (beam && this.#headlamps.length > 0) {
       this.#beam = createBeam();
       this.group.add(this.#beam, this.#beam.target);
     }

@@ -1,15 +1,32 @@
 import './ui/style.css';
-import olaria from '../content/tracks/olaria.json';
 import type { Activity } from './app/activity';
 import { CARS, type CatalogCar, findCar } from './app/car-catalog';
 import { loadDraft } from './app/draft';
+import type { Field } from './app/field';
 import { Garage } from './app/garage';
 import { ProvingGround } from './app/proving-ground';
 import { type RaceResult, StageRace } from './app/stage-race';
+import { findTrack, TRACKS } from './app/tracks';
 import { CarAssets } from './assets/car-assets';
 import { CarCamera } from './camera/car-camera';
 import { FixedStepClock } from './core/fixed-step';
 import { FrameRateMeter } from './core/frame-rate';
+import {
+  type Championship,
+  COLOURS,
+  DIFFICULTIES,
+  type Difficulty,
+  DRIVERS,
+  GRIDS,
+  gridSlot,
+  isOver,
+  ROUNDS,
+  type Round,
+  score,
+  skillOf,
+  standings,
+  startChampionship,
+} from './game/championship';
 import { measureCar } from './game/measure';
 import { factoryPaint, type PaintArea, type PaintJob } from './game/paint';
 import { PHYSICS } from './game/profile';
@@ -19,8 +36,9 @@ import { View } from './render/view';
 import { browserStorage, ProfileStore } from './storage/profile-store';
 import { ASSISTS, CHOICES, nextChoice, type Settings, SettingsStore } from './storage/settings';
 import { buildCourse, type Course, Stage } from './track/stage';
-import { type Direction, parseTrack, type Track } from './track/track';
+import type { Direction, Track } from './track/track';
 import { element } from './ui/dom';
+import { formatTime } from './ui/format';
 import { garagePanel } from './ui/garage-panel';
 import { controlsHelp } from './ui/help';
 import { type IconName, icon } from './ui/icons';
@@ -53,7 +71,7 @@ function showError(error: unknown, explanation = text.startError): void {
 /** Olaria, or the track of the editor when the address asks for it: ?track=draft&direction=forward */
 function chooseTrack(address: URLSearchParams): { track: Track; draft: boolean } {
   const draft = address.get('track') === 'draft' ? loadDraft() : null;
-  return { track: draft ?? parseTrack(olaria), draft: draft !== null };
+  return { track: draft ?? findTrack('olaria').track, draft: draft !== null };
 }
 
 function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: string | null): void {
@@ -72,10 +90,22 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   const roots = { drive: find('drive'), wheels: find('wheels'), tuning: find('tuning') };
   const hud = find('hud');
 
-  let course: Course | null = null;
+  const courses = new Map<string, Course>();
+  const courseOf = (data: Track): Course => {
+    const course = courses.get(data.name) ?? buildCourse(data);
+    courses.set(data.name, course);
+    return course;
+  };
+  /** The course of the free race; the editor brings its own. */
+  const freeTrack = () =>
+    draft ? { track, mountains: false } : findTrack(settings.current.race.track);
   let chosen = findCar(profile.current.car);
   const loadedCars = new Map<string, CarAssets>();
   let activity: Activity | null = null;
+  const championshipChoice: { difficulty: Difficulty; grid: (typeof GRIDS)[number] } = {
+    difficulty: 'medium',
+    grid: 6,
+  };
   let clock = createClock();
   /** What Esc does in the menu on the screen; the menus that wait for a choice have nothing. */
   let back: (() => void) | null = null;
@@ -138,10 +168,13 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
       race.direction = direction;
     });
     const { time: timeOfDay, weather } = settings.current.race;
+    const chosenTrack = freeTrack();
     open((car) => {
-      course ??= buildCourse(track);
+      const course = courseOf(chosenTrack.track);
       // A draft of the editor keeps its own light and weather.
-      const ready = draft ? course : { ...course, track: { ...track, timeOfDay, weather } };
+      const ready = draft
+        ? course
+        : { ...course, track: { ...chosenTrack.track, timeOfDay, weather } };
       return StageRace.create(
         new Stage(ready, direction),
         specOf(chosen),
@@ -149,7 +182,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
         camera,
         hud,
         new StageLog(results, {
-          track: track.name,
+          track: chosenTrack.track.name,
           direction,
           car: chosen.id,
           preparation: isOriginal(preparationOf(chosen)) ? 'original' : 'prepared',
@@ -160,6 +193,8 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
         locale,
         finish,
         liveryOf(chosen),
+        undefined,
+        chosenTrack.mountains,
       );
     });
   }
@@ -193,11 +228,12 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
       ],
       [
         {
-          label: `${text.menu.race}: ${track.name}, ${text.menu[direction]}`,
+          label: `${text.menu.race}: ${freeTrack().track.name}, ${text.menu[direction]}`,
           action: () => race(direction),
           icon: 'road',
         },
         { label: text.menu.setup, action: () => showSetup(), icon: 'flag' },
+        { label: text.championship.title, action: () => showChampionship(), icon: 'cup' },
         {
           label: `${text.menu.garage}: ${chosen.spec.name}`,
           action: () => showGarage(chosen),
@@ -256,7 +292,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
     const again = (index: number) => () => showSetup(index);
     menu.show(
       text.menu.setup,
-      [element('p', `${track.name}. ${text.notes[weather]}`)],
+      [element('p', `${freeTrack().track.name}. ${text.notes[weather]}`)],
       [
         choice(
           words.direction,
@@ -282,12 +318,187 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
           },
           again(2),
         ),
+        choice(
+          words.track,
+          freeTrack().track.name,
+          (s) => {
+            const ids = TRACKS.map(({ id }) => id);
+            s.race.track = nextChoice(ids, findTrack(s.race.track).id);
+          },
+          again(3),
+        ),
         { label: text.menu.start, action: () => race(settings.current.race.direction) },
         { label: text.menu.back, action: showStart },
       ],
       false,
       'mark',
       focused,
+    );
+  }
+
+  function showChampionship(focused = 0): void {
+    back = showStart;
+    const words = text.championship;
+    const current = profile.current.championship;
+    if (!current) {
+      const { difficulty, grid } = championshipChoice;
+      menu.show(
+        words.title,
+        [element('p', words.about.replace('{car}', chosen.spec.name))],
+        [
+          {
+            label: `${words.difficulty}: ${words.levels[difficulty]}`,
+            action: () => {
+              championshipChoice.difficulty = nextChoice(DIFFICULTIES, difficulty);
+              showChampionship(0);
+            },
+          },
+          {
+            label: `${words.grid}: ${grid}`,
+            action: () => {
+              championshipChoice.grid = nextChoice(GRIDS, grid);
+              showChampionship(1);
+            },
+          },
+          {
+            label: words.begin,
+            action: () => {
+              profile.update((data) => {
+                data.championship = startChampionship(chosen.id, difficulty, grid);
+              });
+              showChampionship();
+            },
+          },
+          { label: text.menu.back, action: showStart },
+        ],
+        false,
+        'mark',
+        focused,
+      );
+      return;
+    }
+    const round = ROUNDS[current.round];
+    const leave = () => {
+      profile.update((data) => {
+        delete data.championship;
+      });
+      showChampionship();
+    };
+    menu.show(
+      words.title,
+      [
+        element('p', isOver(current) ? finalWords(current) : roundWords(current)),
+        standingsTable(current),
+      ],
+      [
+        ...(round ? [{ label: words.race, action: () => championshipRace(current, round) }] : []),
+        { label: round ? words.abandon : words.again, action: leave },
+        { label: text.menu.back, action: showStart },
+      ],
+    );
+  }
+
+  const roundWords = ({ round }: Championship): string => {
+    const next = ROUNDS[round];
+    if (!next) return '';
+    const name = findTrack(next.track).track.name;
+    return `${text.championship.round} ${round + 1}/${ROUNDS.length}: ${name}, ${text.menu[next.direction]}.`;
+  };
+
+  const finalWords = (current: Championship): string => {
+    const place = standings(current).indexOf(0) + 1;
+    return place === 1
+      ? text.championship.champion
+      : text.championship.finished.replace('{place}', String(place));
+  };
+
+  const driverName = (competitor: number): string =>
+    competitor === 0
+      ? (profile.current.name ?? text.championship.you)
+      : (DRIVERS[competitor - 1] ?? '');
+
+  /** The result of one round, by time, or the championship, by points. */
+  function standingsTable(current: Championship, times?: readonly number[]): HTMLTableElement {
+    const words = text.championship;
+    const order = times
+      ? times.map((_, i) => i).sort((a, b) => (times[a] ?? 0) - (times[b] ?? 0))
+      : standings(current);
+    const head = ['', words.driver, times ? words.time : words.points].map((name) =>
+      element('th', name),
+    );
+    const rows = order.map((competitor, place) => {
+      const value = times
+        ? formatTime(times[competitor] ?? 0, locale)
+        : String(current.points[competitor] ?? 0);
+      const row = element(
+        'tr',
+        '',
+        element('td', `${place + 1}º`),
+        element('th', driverName(competitor)),
+        element('td', value),
+      );
+      if (competitor === 0) row.className = 'mine';
+      return row;
+    });
+    return element(
+      'table',
+      '',
+      element('thead', '', element('tr', '', ...head)),
+      element('tbody', '', ...rows),
+    );
+  }
+
+  /** One round: every car is the car of the player, with the same parts, in another colour. */
+  function championshipRace(current: Championship, { track: id, direction }: Round): void {
+    const car = findCar(current.car);
+    const entry = findTrack(id);
+    const field: Field = {
+      slot: gridSlot(current),
+      rivals: current.points.slice(1).map((_, i) => ({
+        skill: skillOf(current.difficulty, i),
+        livery: { zones: car.zones, job: { colors: { body: COLOURS[i] ?? '#c8102e' } } },
+      })),
+    };
+    const finish = ({ times }: RaceResult) => {
+      if (!times) return;
+      const after = score(current, times);
+      profile.update((data) => {
+        data.championship = after;
+      });
+      showRound(after, times);
+    };
+    open(
+      (assets) =>
+        StageRace.create(
+          new Stage(courseOf(entry.track), direction),
+          specOf(car),
+          assets,
+          camera,
+          hud,
+          // Times from the middle of a grid are not compared with those of the free race.
+          new StageLog(new ProfileStore(null), {
+            track: entry.track.name,
+            direction,
+            car: car.id,
+            preparation: 'original',
+          }),
+          text,
+          locale,
+          finish,
+          liveryOf(car),
+          field,
+          entry.mountains,
+        ),
+      { car },
+    );
+  }
+
+  function showRound(after: Championship, times: readonly number[]): void {
+    back = null;
+    menu.show(
+      text.championship.roundResult,
+      [standingsTable(after, times)],
+      [{ label: text.championship.continue, action: () => showChampionship() }],
     );
   }
 

@@ -1,0 +1,365 @@
+{
+  "name": "Pantanal",
+  "points": [
+    {
+      "x": 0,
+      "z": 0,
+      "width": 8,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": 0,
+      "z": 120,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": 0,
+      "z": 240,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -55.9,
+      "z": 346.2,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -66.2,
+      "z": 465.7,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -23.6,
+      "z": 577.9,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -36.6,
+      "z": 697.2,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -49.6,
+      "z": 816.5,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -62.5,
+      "z": 935.8,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -75.5,
+      "z": 1055.1,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -88.5,
+      "z": 1174.4,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -101.4,
+      "z": 1293.7,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -114.4,
+      "z": 1413,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -127.4,
+      "z": 1532.3,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -182.3,
+      "z": 1639,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -237.2,
+      "z": 1745.7,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -292,
+      "z": 1852.4,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -300.7,
+      "z": 1972.1,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -309.3,
+      "z": 2091.8,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -252.4,
+      "z": 2197.5,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -195.6,
+      "z": 2303.2,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -204.7,
+      "z": 2422.8,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -276.5,
+      "z": 2519,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -348.2,
+      "z": 2615.2,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -420,
+      "z": 2711.4,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -491.7,
+      "z": 2807.5,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -563.5,
+      "z": 2903.7,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -635.3,
+      "z": 2999.9,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -670.3,
+      "z": 3114.7,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -705.4,
+      "z": 3229.4,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -740.4,
+      "z": 3344.2,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    }
+  ],
+  "runOff": 80,
+  "surface": "packedDirt",
+  "sections": [
+    {
+      "from": 963,
+      "to": 1548,
+      "surface": "wetDirt"
+    },
+    {
+      "from": 2270,
+      "to": 2614,
+      "surface": "wetDirt"
+    }
+  ],
+  "splits": {
+    "forward": [860, 1720, 2580],
+    "reverse": [860, 1720, 2580]
+  },
+  "notes": {
+    "forward": [
+      {
+        "at": 138,
+        "turn": "right",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 256,
+        "turn": "left",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 494,
+        "turn": "right",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 1474,
+        "turn": "right",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 1830,
+        "turn": "left",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 2054,
+        "turn": "left",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 2296,
+        "turn": "right",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 3164,
+        "turn": "left",
+        "grade": 6,
+        "details": []
+      }
+    ],
+    "reverse": [
+      {
+        "at": 278,
+        "turn": "right",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 970,
+        "turn": "left",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 1334,
+        "turn": "right",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 1590,
+        "turn": "right",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 1956,
+        "turn": "left",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 2904,
+        "turn": "left",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 3020,
+        "turn": "right",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 3258,
+        "turn": "left",
+        "grade": 5,
+        "details": []
+      }
+    ]
+  },
+  "terrain": {
+    "seed": 1,
+    "hillHeight": 1.5,
+    "hillSize": 400
+  },
+  "vegetation": {
+    "kind": "forest",
+    "seed": 2,
+    "trees": 3,
+    "bushes": 14
+  },
+  "timeOfDay": "morning",
+  "fences": [
+    {
+      "from": 0,
+      "to": 688
+    },
+    {
+      "from": 1892,
+      "to": 2270
+    }
+  ],
+  "buildings": []
+}

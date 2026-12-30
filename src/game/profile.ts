@@ -1,5 +1,6 @@
 import type { Direction } from '../track/track';
 import { findProblems, type Preparation } from '../vehicle/preparation';
+import { type Championship, parseChampionship } from './championship';
 import { type PaintJob, parsePaint } from './paint';
 
 export interface Attempt {
@@ -38,6 +39,8 @@ export interface Profile {
   preparations?: Record<string, Preparation>;
   /** Paint of each car, by its name. Missing while nothing was ever painted. */
   paints?: Record<string, PaintJob>;
+  /** Missing while there is no championship under way. */
+  championship?: Championship;
 }
 
 /** Goes up whenever the format changes. Older files are then converted in `parseProfile`. */
@@ -80,9 +83,11 @@ export function parseProfile(data: unknown): Profile {
   const preparations = parsePreparations((data as Record<string, unknown>).preparations);
   const { paints } = data as Record<string, unknown>;
   const { name } = data as Record<string, unknown>;
+  const championship = parseChampionship((data as Record<string, unknown>).championship);
   return {
     version,
     car,
+    ...(championship ? { championship } : {}),
     ...(typeof name === 'string' && cleanName(name) ? { name: cleanName(name) } : {}),
     stages: parsed,
     ...(preparations ? { preparations } : {}),

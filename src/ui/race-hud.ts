@@ -24,6 +24,8 @@ export interface HudFrame {
   length: number;
   best: Attempt | undefined;
   elapsedSeconds: number;
+  /** Place among the cars, when there are others. */
+  place?: { position: number; cars: number; others: readonly { x: number; z: number }[] };
 }
 
 /** Lean display of a race: time, partial times, speed, gear and the map. */
@@ -40,6 +42,7 @@ export class RaceHud {
   readonly #frameRate = element('div');
   readonly #dial = element('div');
   readonly #map: TrackMap;
+  readonly #place = element('div');
   readonly #engine = element('div');
   #splits = 0;
   #penalties = 0;
@@ -69,7 +72,9 @@ export class RaceHud {
     this.#rpm.className = 'rpm';
     this.#frameRate.className = 'frame-rate';
     this.#frameRate.dataset.testid = 'frame-rate';
-    const clock = element('div', '', this.#time, this.#notice);
+    this.#place.className = 'place';
+    this.#place.dataset.testid = 'race-place';
+    const clock = element('div', '', this.#time, this.#place, this.#notice);
     clock.className = 'clock';
     this.#engine.className = 'engine-warning';
     this.#engine.setAttribute('role', 'alert');
@@ -98,13 +103,14 @@ export class RaceHud {
     this.#notice.replaceChildren();
   }
 
-  update({ race, car, stuck, share, length, best, elapsedSeconds }: HudFrame): void {
+  update({ race, car, stuck, share, length, best, elapsedSeconds, place }: HudFrame): void {
+    setText(this.#place, place ? `${place.position}º / ${place.cars}` : '');
     setText(this.#time, formatTime(race.time, this.locale));
     setText(this.#speed, Math.abs(car.forwardSpeed * 3.6).toFixed(0));
     setText(this.#gear, car.gear < 0 ? 'R' : String(car.gear));
     this.#dial.style.setProperty('--share', Math.min(1, car.rpm / 7200).toFixed(2));
     setText(this.#rpm, `${Math.round(car.rpm / 100) * 100} rpm`);
-    this.#map.update(car.position, share, length);
+    this.#map.update(car.position, share, length, place?.others);
     const hot = car.engineTemperature > HOT_ENGINE;
     setText(
       this.#engine,

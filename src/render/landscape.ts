@@ -137,8 +137,8 @@ function ridge({ radius, height, foot, top, distance, seed }: Ridge, haze: numbe
 }
 
 /** Two ranges of table mountains, the farther one bluer. */
-export function createHorizon(haze: number): THREE.Mesh[] {
-  return [
+export function createHorizon(haze: number, follow = false): THREE.Mesh[] {
+  const ridges = [
     ridge(
       { radius: 1000, height: 175, foot: 0x35514c, top: 0x96605a, distance: 0.42, seed: 3 },
       haze,
@@ -148,4 +148,15 @@ export function createHorizon(haze: number): THREE.Mesh[] {
       haze,
     ),
   ];
+  // Around a long stage the mountains go with the camera, as the sky does.
+  if (follow) for (const mesh of ridges) followCamera(mesh);
+  return ridges;
+}
+
+function followCamera(mesh: THREE.Mesh): void {
+  mesh.frustumCulled = false;
+  mesh.onBeforeRender = (_renderer, _scene, camera) => {
+    mesh.position.set(camera.position.x, 0, camera.position.z);
+    mesh.updateMatrixWorld();
+  };
 }

@@ -133,4 +133,6 @@ Mudanças futuras devem citar o número da decisão, o motivo e as consequência
 81. O perfil guarda o nome do piloto. A cor do carro é escolhida na garagem, ao editar o veículo.
 82. Terceiro veículo, o buggy XT-01, com piloto visível, pedido pelo responsável.
 83. O mapa da corrida, com o percurso feito e os quilômetros percorridos, substitui a faixa de distância e a barra de progresso.
+84. Campeonato contra pilotos do computador visíveis na pista, com colisão, a pedido do responsável; substitui a parte da decisão 68 que previa só tempos e fantasmas.
+85. Três pistas fictícias inspiradas em regiões de Mato Grosso, no lugar de Canavial e Mata Fechada como próximas pistas.
 

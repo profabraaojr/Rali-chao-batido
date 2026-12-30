@@ -14,7 +14,12 @@ describe('preferences', () => {
     const mixed = parseSettings('{"camera":"moon","assist":"pro","race":{"weather":"rain"}}');
     expect(mixed.camera).toBe('chase');
     expect(mixed.assist).toBe('pro');
-    expect(mixed.race).toEqual({ direction: 'forward', time: 'day', weather: 'rain' });
+    expect(mixed.race).toEqual({
+      track: 'olaria',
+      direction: 'forward',
+      time: 'day',
+      weather: 'rain',
+    });
   });
 
   it('are kept, and survive a browser that refuses to store', () => {
