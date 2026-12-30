@@ -100,6 +100,8 @@ export class TouchControls {
       };
       return buttons.reduce((a, b) => (distance(b) < distance(a) ? b : a)).dataset.code ?? '';
     };
+    // Without this the telephone opens its magnifying lens over a button that is held.
+    group.addEventListener('touchstart', (event) => event.preventDefault(), { passive: false });
     group.addEventListener('pointerdown', (event) => {
       event.preventDefault();
       group.setPointerCapture(event.pointerId);

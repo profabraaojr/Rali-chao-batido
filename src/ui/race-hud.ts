@@ -10,6 +10,8 @@ import type { Text } from './text';
 const NOTICE_SECONDS = 4;
 const GO_SECONDS = 1;
 const HOT_ENGINE = 105;
+const TRIANGLE =
+  '<svg viewBox="0 0 24 22" aria-hidden="true"><path class="sign" d="M12 1 23 21H1z"/><path class="mark" d="M11 8h2v7h-2zm0 9h2v2h-2z"/></svg>';
 
 export interface HudFrame {
   race: Race;
@@ -28,6 +30,9 @@ export class RaceHud {
   readonly #time = element('div');
   readonly #notice = element('div');
   readonly #message = element('div');
+  /** Small sign at the corner, so that the road stays in sight. */
+  readonly #warning = element('div');
+  readonly #warningText = element('span');
   readonly #speed = element('b');
   readonly #gear = element('b');
   readonly #rpm = element('div');
@@ -51,6 +56,12 @@ export class RaceHud {
     this.#notice.setAttribute('role', 'status');
     this.#message.className = 'message';
     this.#message.dataset.testid = 'race-message';
+    this.#warning.className = 'attention';
+    this.#warning.dataset.testid = 'race-warning';
+    this.#warning.setAttribute('role', 'alert');
+    this.#warning.hidden = true;
+    this.#warning.innerHTML = TRIANGLE;
+    this.#warning.append(this.#warningText);
     this.#speed.dataset.testid = 'speed';
     this.#gear.dataset.testid = 'gear';
     this.#rpm.className = 'rpm';
@@ -73,6 +84,7 @@ export class RaceHud {
     root.append(
       clock,
       this.#message,
+      this.#warning,
       gauges,
       this.#progress,
       this.#remaining,
@@ -106,7 +118,10 @@ export class RaceHud {
       hot ? `${this.text.engineTemperature} ${car.engineTemperature.toFixed(0)} °C` : '',
     );
     this.#progress.value = Math.min(1, Math.max(0, share));
-    setText(this.#message, this.#currentMessage(race, stuck));
+    setText(this.#message, this.#currentMessage(race));
+    const warning = this.#currentWarning(race, stuck);
+    this.#warning.hidden = warning === '';
+    setText(this.#warningText, warning);
 
     this.#noticeSeconds -= elapsedSeconds;
     if (race.penalties.length > this.#penalties) {
@@ -131,12 +146,19 @@ export class RaceHud {
     this.#frameRate.textContent = slowed ? `${rate}. ${this.text.slowed}` : rate;
   }
 
-  #currentMessage(race: Race, stuck: boolean): string {
+  /** What asks for attention while driving. */
+  #currentWarning(race: Race, stuck: boolean): string {
+    const words = this.text.race;
+    if (race.phase !== 'running') return '';
+    // With fingers there are no keys to name: the button appears on the screen.
+    if (stuck) return document.body.dataset.touch === 'true' ? words.stuckTouch : words.stuck;
+    return race.offRoad ? words.offRoad : '';
+  }
+
+  #currentMessage(race: Race): string {
     const words = this.text.race;
     if (race.phase === 'countdown') return String(Math.ceil(race.countdown));
     if (race.phase === 'finished') return words.finish;
-    if (stuck) return words.stuck;
-    if (race.offRoad) return words.offRoad;
     return race.time - race.penaltySeconds < GO_SECONDS ? words.go : '';
   }
 

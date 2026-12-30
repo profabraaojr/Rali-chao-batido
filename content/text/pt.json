@@ -114,7 +114,8 @@
     "first": "Primeiro tempo sem penalidade",
     "notClean": "Tentativas com penalidade não contam como melhor tempo.",
     "progress": "Progresso no percurso",
-    "remaining": "Faltam"
+    "remaining": "Faltam",
+    "stuckTouch": "Preso: use Voltar à pista"
   },
   "gear": "Marcha",
   "trackError": "O rascunho do editor não pode ser aberto. Volte ao editor e confira a pista.",

@@ -46,6 +46,13 @@ test('drives with two thumbs, pauses and changes the camera', async ({ page, con
   await fingers(session, 'touchStart', [gas, left]);
   await pressed(page, 'Acelerar');
   await pressed(page, 'Esquerda');
+  // Nothing on the screen changes under the thumb.
+  const look = (name: string) =>
+    button(page, name).evaluate((node) => {
+      const { backgroundColor, borderColor, transform } = getComputedStyle(node);
+      return { backgroundColor, borderColor, transform };
+    });
+  expect(await look('Esquerda')).toEqual(await look('Direita'));
   // The thumb slides to the other arrow without lifting.
   await fingers(session, 'touchMove', [gas, right]);
   await pressed(page, 'Direita');
