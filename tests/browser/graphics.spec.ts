@@ -15,7 +15,7 @@ test('lowers the quality, keeps it and races with it', async ({ page }) => {
   await button('Qualidade: alta').click();
   await expect(button('Qualidade: baixa')).toBeFocused();
   await expect(button('Sombras: desligadas')).toBeVisible();
-  await button('Distância visível: mínimo').click();
+  await button('Distância visível: baixa').click();
   await expect(button('Qualidade: personalizada')).toBeVisible();
 
   await page.reload();
