@@ -48,7 +48,7 @@ export const CHOICES = {
   assist: ['beginner', 'intermediate', 'pro'],
   hud: ['full', 'essential'],
   direction: ['forward', 'reverse'],
-  time: ['morning', 'day', 'evening'],
+  time: ['dawn', 'morning', 'day', 'evening', 'sunset', 'dusk'],
   weather: ['dry', 'rain'],
   touch: ['auto', 'on', 'off'],
   volume: [100, 75, 50, 25, 0],

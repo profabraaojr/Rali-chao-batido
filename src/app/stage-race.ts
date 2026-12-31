@@ -26,6 +26,8 @@ import { type Field, FieldDisplay } from './field';
 
 /** Far enough to hold the sky and the farther mountains. */
 const MOUNTAINS_SEEN = 1500;
+/** How much of their colour the far hills keep at each hour. */
+const LIGHT_ON_HILLS = { dawn: 0.7, morning: 1, day: 1, evening: 0.9, sunset: 0.55, dusk: 0.3 };
 /** Time to see the car cross the line before the result covers the screen. */
 const RESULT_DELAY = 2;
 
@@ -72,7 +74,9 @@ export class StageRace implements Activity {
       this.#field = new FieldDisplay(run.rivals, car, grid.spec, grid.field);
       this.scenery.add(this.#field.scenery);
     }
-    if (mountains) this.scenery.add(createSky(air.sky), ...createHorizon(air.sky, true));
+    if (air.dome) this.scenery.add(createSky(air.sky, air.dome, air.sun.direction));
+    if (mountains)
+      this.scenery.add(...createHorizon(air.sky, true, LIGHT_ON_HILLS[timeOfDay ?? 'day']));
     this.#display = new CarDisplay(
       run.vehicle,
       car,
@@ -182,7 +186,7 @@ export class StageRace implements Activity {
       car,
       throttle,
       wet: weather === 'rain',
-      evening: timeOfDay === 'evening',
+      evening: timeOfDay === 'evening' || timeOfDay === 'sunset' || timeOfDay === 'dusk',
       countdown: race.phase === 'countdown' ? race.countdown : null,
       finished: race.phase === 'finished',
       ...(rival ? { rival } : {}),

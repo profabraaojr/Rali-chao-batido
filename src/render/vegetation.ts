@@ -127,6 +127,30 @@ const MODELS = {
     limb([0, -0.4, 0], [0, 6.2, 0], 0.22, 0.17, PALE_BARK),
     blades(11, { height: 0.9, reach: 2.7, width: 0.75, drop: 1.7, from: 6.1 }, 0x5a7434, 3),
   ],
+  // Ipês lose their leaves to flower: the whole crown has one colour.
+  ipeYellow: () => [
+    limb([0, -0.4, 0], [0, 2.8, 0], 0.24, 0.16),
+    limb([0, 2.6, 0], [-0.9, 4, 0.2], 0.12, 0.05),
+    limb([0, 2.6, 0], [0.9, 4.1, -0.3], 0.12, 0.05),
+    leaves([0, 4.6, 0], [2.2, 1.3, 2.1], 0xf2c200, 1),
+    leaves([1.4, 4.2, -0.4], [1.2, 0.8, 1.1], 0xffd21f),
+  ],
+  ipePurple: () => [
+    limb([0, -0.4, 0], [0, 3.2, 0], 0.24, 0.15),
+    leaves([0, 4.6, 0], [1.9, 1.5, 1.9], 0x9a4f9e, 1),
+    leaves([1.1, 3.9, 0.6], [1, 0.8, 1], 0x86408c),
+    leaves([-1, 4.2, -0.5], [1, 0.8, 1], 0xb366ae),
+  ],
+  // The buriti grows in wet ground: a straight trunk and leaves like open fans.
+  buriti: () => [
+    limb([0, -0.4, 0], [0, 7.4, 0], 0.26, 0.22),
+    blades(14, { height: 1.6, reach: 2.2, width: 1.1, drop: 1.4, from: 7.3 }, 0x6d8a2e, 17),
+    blades(8, { height: 0.2, reach: 1.6, width: 0.6, drop: 1.8, from: 7 }, 0x9a8340, 19),
+  ],
+  rock: () => [
+    leaves([0, 0.45, 0], [1.3, 0.85, 1.1], 0x8a5a48),
+    leaves([0.8, 0.25, 0.5], [0.7, 0.5, 0.8], 0x6f4a40),
+  ],
   bush: () => [
     leaves([0, 0.35, 0], [0.7, 0.5, 0.65], 0x94a048),
     leaves([0.5, 0.25, 0.3], [0.45, 0.38, 0.45], 0x869340),
@@ -153,8 +177,8 @@ interface Composition {
 
 const COMPOSITIONS: Record<VegetationKind, Composition> = {
   cerrado: {
-    trees: { twisted: 5, round: 3, tall: 1, palm: 0.6 },
-    bushes: { bush: 1 },
+    trees: { twisted: 5, round: 3, tall: 1, palm: 0.4, ipeYellow: 0.7, ipePurple: 0.3 },
+    bushes: { bush: 1, rock: 0.12 },
     cover: {
       mix: { grass: 8, bush: 1, fern: 0.6 },
       verge: { grass: 1 },
@@ -171,7 +195,7 @@ const COMPOSITIONS: Record<VegetationKind, Composition> = {
     },
   },
   forest: {
-    trees: { tall: 5, round: 3, palm: 1.2 },
+    trees: { tall: 5, round: 3, palm: 0.6, buriti: 1.6, ipePurple: 0.4 },
     bushes: { fern: 2, bush: 1 },
     cover: {
       mix: { fern: 4, bush: 2, grass: 1.5 },

@@ -161,3 +161,9 @@ posição dos botões.
 Câmera cinematográfica (vai para fora na curva e na derrapagem, afasta na aceleração e no salto,
 aproxima na freada) e ajustes de distância e altura das câmeras externas. Não há proteção contra
 obstáculos além do terreno.
+
+## Geografia, bloco 1: céu, horários e árvores (31/12/2026)
+
+Seis horários (amanhecer, manhã, meio-dia, tarde, pôr do sol, crepúsculo) com céu pintado, sol e
+nuvens em todas as pistas; ipê amarelo e roxo, buriti e pedras. As árvores são formas simples
+geradas no código, não modelos do Blender.

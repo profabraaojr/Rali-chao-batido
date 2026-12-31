@@ -1,11 +1,14 @@
 import * as THREE from 'three';
 import { createRandom } from '../core/random';
+import type { Dome } from './atmosphere';
 
-/** Radius of the sky. The camera must see farther than this. */
-const SKY_RADIUS = 1200;
+/** The dome is small and drawn first, without depth: it is always behind everything. */
+const SKY_RADIUS = 60;
 
-/** Blue above, haze at the horizon and soft clouds, painted once. */
-function skyTexture(haze: number): THREE.CanvasTexture {
+type Direction = readonly [number, number, number];
+
+/** Sky, haze at the horizon, the sun and soft clouds, painted once. */
+function skyTexture(haze: number, look: Dome, sunAt: Direction): THREE.CanvasTexture {
   const [width, height] = [1024, 512];
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -14,31 +17,44 @@ function skyTexture(haze: number): THREE.CanvasTexture {
   if (context) {
     const air = `#${new THREE.Color(haze).getHexString()}`;
     const sky = context.createLinearGradient(0, 0, 0, height);
-    sky.addColorStop(0, '#1f5fb8');
-    sky.addColorStop(0.6, '#5b9bdc');
-    sky.addColorStop(0.88, air);
+    sky.addColorStop(0, look.top);
+    sky.addColorStop(0.6, look.middle);
+    sky.addColorStop(0.9, air);
     sky.addColorStop(1, air);
     context.fillStyle = sky;
     context.fillRect(0, 0, width, height);
 
+    const glow = (x: number, y: number, radius: number, inner: string, outer: string) => {
+      // Drawn again on each side, so that the seam does not show.
+      for (const cx of [x - width, x, x + width]) {
+        const soft = context.createRadialGradient(cx, y, 0, cx, y, radius);
+        soft.addColorStop(0, inner);
+        soft.addColorStop(1, outer);
+        context.fillStyle = soft;
+        context.fillRect(cx - radius, y - radius, radius * 2, radius * 2);
+      }
+    };
+    if (look.sun) {
+      // The same direction as the light, in the coordinates of the sphere.
+      const [sx, sy, sz] = sunAt;
+      const around = (Math.atan2(sz, -sx) / (Math.PI * 2) + 1) % 1;
+      const down = Math.acos(sy / Math.hypot(sx, sy, sz)) / (Math.PI * 0.52);
+      const [x, y] = [around * width, down * height];
+      glow(x, y, 150, `${look.sun}aa`, `${look.sun}00`);
+      glow(x, y, 26, look.sun, `${look.sun}00`);
+      glow(x, y, 13, '#ffffff', look.sun);
+    }
     const random = createRandom(7);
-    for (let cloud = 0; cloud < 42; cloud += 1) {
+    for (let cloud = 0; cloud < Math.round(84 * look.cover); cloud += 1) {
       const x = random() * width;
-      const y = height * (0.28 + random() * 0.5);
+      const y = height * (0.28 + random() * 0.55);
       // Clouds near the horizon look smaller and flatter.
       const size = 70 * (1 - y / height) + 14;
       for (let puff = 0; puff < 9; puff += 1) {
         const px = x + (random() - 0.5) * size * 3;
         const py = y + (random() - 0.6) * size * 0.5;
         const radius = size * (0.35 + random() * 0.55);
-        // Drawn again on the other side, so that the seam does not show.
-        for (const cx of [px - width, px, px + width]) {
-          const soft = context.createRadialGradient(cx, py, 0, cx, py, radius);
-          soft.addColorStop(0, 'rgba(255,255,255,0.85)');
-          soft.addColorStop(1, 'rgba(255,255,255,0)');
-          context.fillStyle = soft;
-          context.fillRect(cx - radius, py - radius, radius * 2, radius * 2);
-        }
+        glow(px, py, radius, `rgba(${look.cloud},0.8)`, `rgba(${look.cloud},0)`);
       }
     }
   }
@@ -47,15 +63,15 @@ function skyTexture(haze: number): THREE.CanvasTexture {
   return texture;
 }
 
-/** Dome that follows the camera, so that the sky is always equally far. */
-export function createSky(haze: number): THREE.Mesh {
+export function createSky(haze: number, look: Dome, sunAt: Direction): THREE.Mesh {
   const dome = new THREE.Mesh(
     new THREE.SphereGeometry(SKY_RADIUS, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.52),
     new THREE.MeshBasicMaterial({
-      map: skyTexture(haze),
+      map: skyTexture(haze, look, sunAt),
       side: THREE.BackSide,
       fog: false,
       depthWrite: false,
+      depthTest: false,
       // The colours of the sky are already the ones to be seen.
       toneMapped: false,
     }),
@@ -63,8 +79,9 @@ export function createSky(haze: number): THREE.Mesh {
   dome.renderOrder = -1;
   dome.frustumCulled = false;
   dome.onBeforeRender = (_renderer, _scene, camera) => {
-    dome.position.set(camera.position.x, 0, camera.position.z);
+    dome.position.copy(camera.position);
     dome.updateMatrixWorld();
+    dome.modelViewMatrix.multiplyMatrices(camera.matrixWorldInverse, dome.matrixWorld);
   };
   return dome;
 }
@@ -84,7 +101,10 @@ interface Ridge {
  * Table mountains all around, as those of the region: flat tops, steep cliffs below them and a
  * slope that reaches the plain. Each ridge has its own outline.
  */
-function ridge({ radius, height, foot, top, distance, seed }: Ridge, haze: number): THREE.Mesh {
+function ridge(
+  { radius, height, foot, top, distance, seed }: Ridge,
+  haze: number,
+): THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> {
   const random = createRandom(seed);
   const steps = 180;
   const heights: number[] = [];
@@ -137,7 +157,8 @@ function ridge({ radius, height, foot, top, distance, seed }: Ridge, haze: numbe
 }
 
 /** Two ranges of table mountains, the farther one bluer. */
-export function createHorizon(haze: number, follow = false): THREE.Mesh[] {
+/** @param light part of their colour that the hour leaves; low at dusk, for shapes against the sky */
+export function createHorizon(haze: number, follow = false, light = 1): THREE.Mesh[] {
   const ridges = [
     ridge(
       { radius: 1000, height: 175, foot: 0x35514c, top: 0x96605a, distance: 0.42, seed: 3 },
@@ -148,6 +169,7 @@ export function createHorizon(haze: number, follow = false): THREE.Mesh[] {
       haze,
     ),
   ];
+  for (const mesh of ridges) mesh.material.color.setScalar(light);
   // Around a long stage the mountains go with the camera, as the sky does.
   if (follow) for (const mesh of ridges) followCamera(mesh);
   return ridges;

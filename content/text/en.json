@@ -352,7 +352,10 @@
     "rise": "Camera height",
     "rise_low": "low",
     "rise_normal": "normal",
-    "rise_high": "high"
+    "rise_high": "high",
+    "dawn": "dawn",
+    "sunset": "sunset",
+    "dusk": "dusk"
   },
   "notes": {
     "beginner": "Automatic gearbox, antilock, traction and stability control.",

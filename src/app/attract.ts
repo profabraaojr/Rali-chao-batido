@@ -44,7 +44,7 @@ export class Attract implements Activity {
     text: Text,
   ) {
     // Late afternoon, the best light of the region.
-    this.atmosphere = { ...atmosphereOf('cerrado', 'evening'), far: 1500 };
+    this.atmosphere = { ...atmosphereOf('cerrado', 'sunset'), far: 1500 };
     this.#previous = this.#current = run.vehicle.state();
     this.#view = new VehicleView(assets.model, this.#current, spec, livery, false);
     this.#effects = new DrivingEffects(spec.wheel, { wet: false, sky: this.atmosphere.sky });
@@ -58,8 +58,10 @@ export class Attract implements Activity {
     });
     this.scenery.add(
       createTrackView(run.stage, text.race, this.atmosphere.sky),
-      createSky(this.atmosphere.sky),
-      ...createHorizon(this.atmosphere.sky, true),
+      ...(this.atmosphere.dome
+        ? [createSky(this.atmosphere.sky, this.atmosphere.dome, this.atmosphere.sun.direction)]
+        : []),
+      ...createHorizon(this.atmosphere.sky, true, 0.75),
       this.#view.group,
       this.#effects.group,
       this.#field.scenery,

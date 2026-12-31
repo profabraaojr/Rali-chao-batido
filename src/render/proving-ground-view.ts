@@ -13,6 +13,7 @@ import {
 } from '../terrain/proving-ground';
 import type { SurfaceName } from '../terrain/surfaces';
 import type { Plant } from '../track/scenery';
+import { type Dome, OPEN_AIR } from './atmosphere';
 import { createHorizon, createSky } from './landscape';
 import { createPlants } from './vegetation';
 
@@ -218,7 +219,12 @@ export function createProvingGroundView(
   );
   ground.receiveShadow = true;
   group.add(ground);
-  group.add(createSky(haze), ...createHorizon(haze), ...surroundings(), ...workshop());
+  group.add(
+    createSky(haze, OPEN_AIR.dome as Dome, OPEN_AIR.sun.direction),
+    ...createHorizon(haze),
+    ...surroundings(),
+    ...workshop(),
+  );
   for (const place of PLACES) {
     const at = SIGNS[place.name];
     if (!at) continue;
