@@ -524,6 +524,7 @@
       "low": "off",
       "medium": "simple",
       "high": "full"
-    }
+    },
+    "blur": "Speed blur"
   }
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PRESETS, presetOf, SHADOW_MAP, sightAt } from '../../src/render/graphics';
+import { blurAt } from '../../src/render/speed-blur';
 import { parseSettings } from '../../src/storage/settings';
 
 describe('quality of the image', () => {
@@ -18,6 +19,15 @@ describe('quality of the image', () => {
     expect(sightAt(520, 'low')).toBeCloseTo(312);
     expect(sightAt(240, 'low')).toBe(200);
     expect(sightAt(70, 'low')).toBe(70);
+  });
+
+  it('blurs the edges only at high speed, and not in the low level', () => {
+    expect(blurAt(0)).toBe(0);
+    expect(blurAt(20)).toBe(0);
+    expect(blurAt(34)).toBeGreaterThan(0.3);
+    expect(blurAt(-60)).toBe(1);
+    expect(PRESETS.low.blur).toBe(false);
+    expect(PRESETS.high.blur).toBe(true);
   });
 
   it('starts with the whole game, and keeps what was chosen', () => {

@@ -36,3 +36,33 @@ test('lowers the quality, keeps it and races with it', async ({ page }) => {
   await page.screenshot({ path: test.info().outputPath('high.png') });
   expect(problems).toEqual([]);
 });
+
+test('blurs the edges when the car is fast, and can be turned off', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
+  await page.goto('/');
+  // The Pantanal starts with a long flat straight.
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'chao-batido.settings',
+      '{"intro":false,"race":{"track":"pantanal","direction":"forward","time":"day","weather":"dry"}}',
+    ),
+  );
+  await page.goto('/?direction=forward');
+  await expect(page.getByTestId('track-map')).toBeVisible(SLOW);
+  const body = page.locator('body');
+  await expect(body).toHaveAttribute('data-blur', 'off', SLOW);
+  await page.keyboard.down('ArrowUp');
+  await expect(body).toHaveAttribute('data-blur', 'on', SLOW);
+  await page.screenshot({ path: test.info().outputPath('fast.png') });
+  await page.keyboard.up('ArrowUp');
+
+  await page.keyboard.press('Escape');
+  await expect(body).toHaveAttribute('data-blur', 'off', SLOW);
+  await page.getByRole('button', { name: 'Configurações' }).click();
+  await page.getByRole('button', { name: 'Gráficos' }).click();
+  await page.getByRole('button', { name: 'Borrão de velocidade: ligado' }).click();
+  await expect(page.getByRole('button', { name: 'Borrão de velocidade: desligado' })).toBeFocused();
+  expect(problems).toEqual([]);
+});

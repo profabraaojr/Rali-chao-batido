@@ -722,7 +722,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
     const words = text.graphics;
     const { graphics } = settings.current;
     const preset = presetOf(graphics);
-    const level = (key: Exclude<keyof Graphics, 'reflection'>, index: number) =>
+    const level = (key: Exclude<keyof Graphics, 'reflection' | 'blur'>, index: number) =>
       choice(
         words[key],
         (key === 'shadows' ? words.shadowLevels : words.levels)[graphics[key]],
@@ -756,6 +756,14 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
             s.graphics = { ...s.graphics, reflection: !graphics.reflection };
           },
           () => showGraphics(parent, 6),
+        ),
+        choice(
+          words.blur,
+          graphics.blur ? text.settings.on : text.settings.off,
+          (s) => {
+            s.graphics = { ...s.graphics, blur: !graphics.blur };
+          },
+          () => showGraphics(parent, 7),
         ),
         { label: text.menu.back, action: parent },
       ],
@@ -1206,7 +1214,9 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
     slowed ||= dropped;
     const focus = activity.frame(alpha, running ? elapsed : 0);
     if (activity.changes && activity.atmosphere) view.light(activity.atmosphere);
-    view.render(focus);
+    const speed = running ? (activity.instruments?.()?.car.forwardSpeed ?? 0) : 0;
+    // Written for the tests, which cannot see.
+    document.body.dataset.blur = view.render(focus, speed) > 0.01 ? 'on' : 'off';
     const readings = touch.root.hidden ? null : activity.instruments?.();
     if (readings) {
       touch.cluster.update(readings);

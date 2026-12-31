@@ -524,6 +524,7 @@
       "low": "desligadas",
       "medium": "simples",
       "high": "completas"
-    }
+    },
+    "blur": "Borrão de velocidade"
   }
 }

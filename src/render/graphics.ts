@@ -14,6 +14,8 @@ export interface Graphics {
   particles: Level;
   /** The car mirrored by the floor of the garage. */
   reflection: boolean;
+  /** Blur of the edges at high speed. */
+  blur: boolean;
 }
 
 export const PRESETS: Record<Level, Graphics> = {
@@ -24,6 +26,7 @@ export const PRESETS: Record<Level, Graphics> = {
     vegetation: 'low',
     particles: 'low',
     reflection: false,
+    blur: false,
   },
   medium: {
     resolution: 'medium',
@@ -32,6 +35,7 @@ export const PRESETS: Record<Level, Graphics> = {
     vegetation: 'medium',
     particles: 'medium',
     reflection: true,
+    blur: true,
   },
   high: {
     resolution: 'high',
@@ -40,6 +44,7 @@ export const PRESETS: Record<Level, Graphics> = {
     vegetation: 'high',
     particles: 'high',
     reflection: true,
+    blur: true,
   },
 };
 

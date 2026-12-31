@@ -86,7 +86,7 @@ export const defaultSettings = (reducedMotion = false): Settings => ({
 /** Each choice of the graphics by itself, so that an unknown one does not undo the others. */
 function graphicsOf(stored: unknown, fallback: Graphics): Graphics {
   const data = (stored ?? {}) as Partial<Record<keyof Graphics, unknown>>;
-  const level = (key: Exclude<keyof Graphics, 'reflection'>): Level =>
+  const level = (key: Exclude<keyof Graphics, 'reflection' | 'blur'>): Level =>
     LEVELS.find((known) => known === data[key]) ?? fallback[key];
   return {
     resolution: level('resolution'),
@@ -95,6 +95,7 @@ function graphicsOf(stored: unknown, fallback: Graphics): Graphics {
     vegetation: level('vegetation'),
     particles: level('particles'),
     reflection: typeof data.reflection === 'boolean' ? data.reflection : fallback.reflection,
+    blur: typeof data.blur === 'boolean' ? data.blur : fallback.blur,
   };
 }
 

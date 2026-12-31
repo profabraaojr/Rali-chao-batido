@@ -206,3 +206,10 @@ distância visível (nunca menos de 200 m), vegetação de cenário, poeira, bar
 garagem. Nada em que o carro bate é retirado. Medido sem placa de vídeo, Jaciara com chuva: 4,4
 quadros por segundo na alta e 9,9 na baixa; serve só como comparação. O efeito de lente continua na
 sua própria opção. Sem escolha automática pelo aparelho.
+
+## Borrão de velocidade (31/12/2026)
+
+As bordas da imagem borram em direção ao centro a partir de cerca de 80 km/h, no máximo aos 160.
+Desligado no nível baixo, com opção própria em Gráficos, e nunca usado quando o sistema pede menos
+movimento. Custa uma cópia da imagem e um desenho a mais só quando o carro está rápido; custo em
+celular não medido. Limite da conferência no GitHub ampliado de 50 para 75 minutos.

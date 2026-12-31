@@ -9,6 +9,7 @@ import {
   SHARE,
   sightAt,
 } from './graphics';
+import { blurAt, SpeedBlur } from './speed-blur';
 
 /** Half side of the area with shadows, which follows the car. */
 const SHADOW_RANGE = 25;
@@ -25,6 +26,9 @@ export class View {
   readonly #fog = new THREE.Fog(0);
   #graphics: Graphics = PRESETS.high;
   #atmosphere: Atmosphere = CLEAR;
+  readonly #blur = new SpeedBlur();
+  /** People who asked their system for less motion get no blur. */
+  readonly #still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -92,10 +96,14 @@ export class View {
     });
   }
 
-  render(focus: { x: number; y: number; z: number }): void {
+  /** @returns how much the edges were blurred, from 0 to 1 */
+  render(focus: { x: number; y: number; z: number }, speed = 0): number {
     this.#sun.target.position.copy(focus);
     this.#sun.position.copy(focus).addScaledVector(this.#sunDirection, 100);
     this.#renderer.render(this.scene, this.camera);
+    const blur = this.#graphics.blur && !this.#still ? blurAt(speed) : 0;
+    this.#blur.draw(this.#renderer, blur);
+    return blur;
   }
 
   /** Also called while the weather changes. */
