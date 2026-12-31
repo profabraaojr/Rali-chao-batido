@@ -245,10 +245,11 @@ export function createVegetation(course: Course): THREE.Object3D[] {
     );
   return [
     ...copies(scenery.trees, trees, TREE_REGION, true),
-    ...copies(backdrop, trees, TREE_REGION),
+    // The plants that the car cannot reach may be left out on a weaker telephone.
+    ...copies(backdrop, trees, TREE_REGION).map(optional),
     ...copies(scenery.bushes, bushes, TREE_REGION),
-    ...copies(verge, cover.verge, COVER_REGION).map(onlyNear),
-    ...copies(low, cover.mix, COVER_REGION).map(onlyNear),
+    ...copies(verge, cover.verge, COVER_REGION).map(optional).map(onlyNear),
+    ...copies(low, cover.mix, COVER_REGION).map(optional).map(onlyNear),
   ];
 }
 
@@ -315,6 +316,12 @@ function groups(
     mesh.computeBoundingSphere();
     return mesh;
   });
+}
+
+/** Marks a group of plants of which only part may be drawn. */
+function optional(mesh: THREE.InstancedMesh): THREE.InstancedMesh {
+  mesh.userData.plants = mesh.count;
+  return mesh;
 }
 
 /** Stops drawing a group that is far from the camera. */

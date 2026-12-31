@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createRandom } from '../core/random';
+import { detail } from './graphics';
 
 const DROPS = 900;
 /** Box of rain that goes with the camera, in metres: side and height. */
@@ -42,7 +43,7 @@ export function createRain(): THREE.LineSegments<THREE.BufferGeometry, THREE.Lin
       positions.set([x, height, z, x + 0.05, height + STREAK, z], i * 6);
     });
     // Light rain has fewer drops.
-    geometry.setDrawRange(0, Math.round(DROPS * strength) * 2);
+    geometry.setDrawRange(0, Math.round(DROPS * strength * detail.particles) * 2);
     (geometry.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
   };
   return Object.assign(lines, { fall });

@@ -3,6 +3,7 @@ import { clamp } from '../core/vec';
 import { SURFACES } from '../terrain/surfaces';
 import type { VehicleState, WheelState } from '../vehicle/vehicle';
 import { CLEAR } from './atmosphere';
+import { detail } from './graphics';
 import { lookOf, thrownBy } from './surface-look';
 
 /** Weather in which the car runs, for what it throws up. */
@@ -80,7 +81,10 @@ export class DrivingEffects {
     };
     KINDS.forEach((kind, k) => {
       const slot = index * KINDS.length + k;
-      let owed = Math.min(6, (this.#owed[slot] ?? 0) + rates[kind] * elapsedSeconds);
+      let owed = Math.min(
+        6,
+        (this.#owed[slot] ?? 0) + rates[kind] * detail.particles * elapsedSeconds,
+      );
       for (; owed >= 1; owed -= 1) {
         this.#color.set(kind === 'clods' ? look.clodColor : look.dustColor);
         if (kind === 'spray') this.#color.setScalar(1).lerp(this.#tint, 0.8);

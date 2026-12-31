@@ -1,8 +1,14 @@
 import * as THREE from 'three';
 import { type Atmosphere, CLEAR } from './atmosphere';
-
-/** Above this pixel ratio the cost grows much faster than the visible gain. */
-const MAX_PIXEL_RATIO = 1.5;
+import {
+  detail,
+  type Graphics,
+  PIXEL_RATIO,
+  PRESETS,
+  SHADOW_MAP,
+  SHARE,
+  sightAt,
+} from './graphics';
 
 /** Half side of the area with shadows, which follows the car. */
 const SHADOW_RANGE = 25;
@@ -17,6 +23,8 @@ export class View {
   readonly #ambient = new THREE.HemisphereLight();
   readonly #sky = new THREE.Color();
   readonly #fog = new THREE.Fog(0);
+  #graphics: Graphics = PRESETS.high;
+  #atmosphere: Atmosphere = CLEAR;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -53,6 +61,35 @@ export class View {
     }
     this.#content = content;
     if (content) this.scene.add(content);
+    this.#thin();
+  }
+
+  /** Changes how much is drawn, also in the middle of a race. */
+  apply(graphics: Graphics): void {
+    this.#graphics = graphics;
+    detail.particles = SHARE[graphics.particles];
+    detail.reflection = graphics.reflection;
+    const size = SHADOW_MAP[graphics.shadows];
+    this.#sun.castShadow = size > 0;
+    const { shadow } = this.#sun;
+    if (size > 0 && shadow.mapSize.width !== size) {
+      shadow.mapSize.set(size, size);
+      // Drawn again with the new side on the next frame.
+      shadow.map?.dispose();
+      shadow.map = null;
+    }
+    this.light(this.#atmosphere);
+    this.#thin();
+    this.#resize();
+  }
+
+  /** Draws only part of the plants that are just scenery. */
+  #thin(): void {
+    const share = SHARE[this.#graphics.vegetation];
+    this.#content?.traverse((object) => {
+      const full = object.userData.plants as number | undefined;
+      if (full !== undefined) (object as THREE.InstancedMesh).count = Math.ceil(full * share);
+    });
   }
 
   render(focus: { x: number; y: number; z: number }): void {
@@ -62,10 +99,14 @@ export class View {
   }
 
   /** Also called while the weather changes. */
-  light({ sky, fog, far, sun, ambient }: Atmosphere): void {
+  light(atmosphere: Atmosphere): void {
+    this.#atmosphere = atmosphere;
+    const { sky, fog, far, sun, ambient } = atmosphere;
     this.#sky.set(sky);
     this.#fog.color.set(sky);
-    [this.#fog.near, this.#fog.far] = fog;
+    const [near, end] = fog;
+    this.#fog.far = sightAt(end, this.#graphics.distance);
+    this.#fog.near = (near * this.#fog.far) / end;
     // What the fog hides completely is not sent to the graphics card.
     this.camera.far = far ?? this.#fog.far;
     this.camera.updateProjectionMatrix();
@@ -79,7 +120,9 @@ export class View {
 
   #resize(): void {
     const { innerWidth: width, innerHeight: height } = window;
-    this.#renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
+    this.#renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio, PIXEL_RATIO[this.#graphics.resolution]),
+    );
     this.#renderer.setSize(width, height, false);
     this.camera.aspect = width / Math.max(height, 1);
     this.camera.updateProjectionMatrix();

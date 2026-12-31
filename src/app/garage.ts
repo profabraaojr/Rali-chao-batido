@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { CarAssets } from '../assets/car-assets';
 import { type Atmosphere, STUDIO } from '../render/atmosphere';
 import { createGarageScene, WALL } from '../render/garage-scene';
+import { detail } from '../render/graphics';
 import { type Livery, VehicleView } from '../render/vehicle-view';
 import { disposeTree } from '../render/view';
 import { element } from '../ui/dom';
@@ -152,7 +153,7 @@ export class Garage implements Activity {
     }
     const inside = view === 'cockpit';
     this.#car.setInside(inside);
-    this.#mirror.visible = !inside;
+    this.#mirror.visible = !inside && detail.reflection;
     if (!inside) return;
     this.#angle = 0;
     const car = this.#car;
@@ -211,6 +212,7 @@ export class Garage implements Activity {
   step(): void {}
 
   frame(): THREE.Vector3 {
+    this.#mirror.visible = detail.reflection && this.#view !== 'cockpit';
     const now = performance.now();
     if (this.#idle) this.#angle += (IDLE_TURN * Math.min(now - this.#last, 100)) / 1000;
     this.#last = now;

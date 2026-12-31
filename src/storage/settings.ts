@@ -1,4 +1,5 @@
 import type { CameraMode } from '../camera/car-camera';
+import { type Graphics, LEVELS, type Level, PRESETS } from '../render/graphics';
 import type { Direction, TimeOfDay, Weather } from '../track/track';
 import type { Assists } from '../vehicle/vehicle';
 
@@ -24,6 +25,7 @@ export interface Settings {
   fps: boolean;
   /** Film of the opening, before the menu. */
   intro: boolean;
+  graphics: Graphics;
   /** Volume of each kind of sound, in per cent. */
   volumes: Volumes;
   race: { track: string; direction: Direction; time: TimeOfDay; weather: Weather };
@@ -76,9 +78,25 @@ export const defaultSettings = (reducedMotion = false): Settings => ({
   vibration: true,
   fps: false,
   intro: true,
+  graphics: PRESETS.high,
   volumes: { engine: 75, effects: 75, ambient: 75, music: 50, interface: 75 },
   race: { track: 'olaria', direction: 'forward', time: 'day', weather: 'dry' },
 });
+
+/** Each choice of the graphics by itself, so that an unknown one does not undo the others. */
+function graphicsOf(stored: unknown, fallback: Graphics): Graphics {
+  const data = (stored ?? {}) as Partial<Record<keyof Graphics, unknown>>;
+  const level = (key: Exclude<keyof Graphics, 'reflection'>): Level =>
+    LEVELS.find((known) => known === data[key]) ?? fallback[key];
+  return {
+    resolution: level('resolution'),
+    shadows: level('shadows'),
+    distance: level('distance'),
+    vegetation: level('vegetation'),
+    particles: level('particles'),
+    reflection: typeof data.reflection === 'boolean' ? data.reflection : fallback.reflection,
+  };
+}
 
 /** Reads stored preferences. A value that is missing or unknown takes the default. */
 export function parseSettings(stored: string | null, fallback = defaultSettings()): Settings {
@@ -110,6 +128,7 @@ export function parseSettings(stored: string | null, fallback = defaultSettings(
     vibration: flag(data.vibration, fallback.vibration),
     fps: flag(data.fps, fallback.fps),
     intro: flag(data.intro, fallback.intro),
+    graphics: graphicsOf(data.graphics, fallback.graphics),
     volumes: Object.fromEntries(
       SOUNDS.map((name) => {
         const stored = (data.volumes as Record<string, unknown> | undefined)?.[name];

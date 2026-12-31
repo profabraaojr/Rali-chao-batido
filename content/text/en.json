@@ -99,7 +99,8 @@
     "driver": "Driver",
     "audio": "Audio",
     "press": "Press Start to play",
-    "phone": "Phone"
+    "phone": "Phone",
+    "graphics": "Graphics"
   },
   "race": {
     "go": "Go!",
@@ -497,6 +498,32 @@
       "arrows": "Touch the arrows to steer.",
       "wheel": "Drag the wheel to the sides.",
       "tilt": "Turn the phone as a wheel. It may ask for permission."
+    }
+  },
+  "graphics": {
+    "note": "If the game gets slow, lower the quality. Times stay comparable: nothing that the car can hit leaves the scenery.",
+    "quality": "Quality",
+    "presets": {
+      "low": "low",
+      "medium": "medium",
+      "high": "high",
+      "custom": "custom"
+    },
+    "resolution": "Resolution",
+    "shadows": "Shadows",
+    "distance": "Sight distance",
+    "vegetation": "Plants",
+    "particles": "Dust, mud and rain",
+    "levels": {
+      "low": "low",
+      "medium": "medium",
+      "high": "high"
+    },
+    "reflection": "Garage reflection",
+    "shadowLevels": {
+      "low": "off",
+      "medium": "simple",
+      "high": "full"
     }
   }
 }

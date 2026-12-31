@@ -198,3 +198,11 @@ armários, prateleiras, pneus e piso que reflete o carro. A tela de corrida e os
 mudaram. O nome continua "Rali", como na logo. O cenário é feito de formas simples, sem o realismo
 da imagem de referência. O reflexo desenha o carro duas vezes na garagem; custo em celular não
 medido.
+
+## Qualidade gráfica (31/12/2026)
+
+Configurações, Gráficos: níveis baixa, média e alta (padrão) e ajuste por item: resolução, sombras,
+distância visível (nunca menos de 200 m), vegetação de cenário, poeira, barro e chuva, e reflexo da
+garagem. Nada em que o carro bate é retirado. Medido sem placa de vídeo, Jaciara com chuva: 4,4
+quadros por segundo na alta e 9,9 na baixa; serve só como comparação. O efeito de lente continua na
+sua própria opção. Sem escolha automática pelo aparelho.

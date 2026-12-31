@@ -99,7 +99,8 @@
     "driver": "Piloto",
     "audio": "Áudio",
     "press": "Pressione Start para jogar",
-    "phone": "Celular"
+    "phone": "Celular",
+    "graphics": "Gráficos"
   },
   "race": {
     "go": "Vai!",
@@ -497,6 +498,32 @@
       "arrows": "Toque nas setas para virar.",
       "wheel": "Arraste o volante para os lados.",
       "tilt": "Gire o celular como um volante. O aparelho pode pedir permissão."
+    }
+  },
+  "graphics": {
+    "note": "Se o jogo ficar lento, baixe a qualidade. Os tempos continuam comparáveis: nada em que o carro possa bater sai do cenário.",
+    "quality": "Qualidade",
+    "presets": {
+      "low": "baixa",
+      "medium": "média",
+      "high": "alta",
+      "custom": "personalizada"
+    },
+    "resolution": "Resolução",
+    "shadows": "Sombras",
+    "distance": "Distância visível",
+    "vegetation": "Vegetação",
+    "particles": "Poeira, barro e chuva",
+    "levels": {
+      "low": "mínimo",
+      "medium": "médio",
+      "high": "máximo"
+    },
+    "reflection": "Reflexo na garagem",
+    "shadowLevels": {
+      "low": "desligadas",
+      "medium": "simples",
+      "high": "completas"
     }
   }
 }

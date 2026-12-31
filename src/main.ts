@@ -37,6 +37,7 @@ import { PHYSICS } from './game/profile';
 import { StageLog } from './game/stage-log';
 import { type Command, connectedPad, DriverInput, listenToKeyboard } from './input/driver-input';
 import { Tilt } from './input/tilt';
+import { type Graphics, LEVELS, PRESETS, presetOf } from './render/graphics';
 import { View } from './render/view';
 import { browserStorage, ProfileStore } from './storage/profile-store';
 import {
@@ -109,6 +110,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   camera.shake = settings.current.shake;
   frameCamera();
   const sound = new GameSound(settings.current.volumes);
+  view.apply(settings.current.graphics);
   // The browsers only let a page make sound after the player does something.
   for (const event of ['pointerdown', 'pointerup', 'touchend', 'keydown']) {
     window.addEventListener(event, () => sound.unlock(), { capture: true });
@@ -325,6 +327,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
         camera.mode = settings.current.camera;
         camera.shake = settings.current.shake;
         frameCamera();
+        view.apply(settings.current.graphics);
         sound.setVolumes(settings.current.volumes);
         camera.cut();
         activity?.apply?.(settings.current);
@@ -651,6 +654,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
           again(9),
         ),
         { label: text.menu.audio, action: () => showAudio(() => showSettings(parent)) },
+        { label: text.menu.graphics, action: () => showGraphics(() => showSettings(parent)) },
         { label: text.menu.phone, action: () => showPhone(() => showSettings(parent)) },
         { label: text.menu.back, action: parent },
       ],
@@ -676,6 +680,55 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
             },
             () => showAudio(parent, i),
           ),
+        ),
+        { label: text.menu.back, action: parent },
+      ],
+      false,
+      'mark',
+      focused,
+    );
+  }
+
+  /** How much is drawn: a level for everything, or each thing by itself. */
+  function showGraphics(parent: () => void, focused = 0): void {
+    back = parent;
+    const words = text.graphics;
+    const { graphics } = settings.current;
+    const preset = presetOf(graphics);
+    const level = (key: Exclude<keyof Graphics, 'reflection'>, index: number) =>
+      choice(
+        words[key],
+        (key === 'shadows' ? words.shadowLevels : words.levels)[graphics[key]],
+        (s) => {
+          s.graphics = { ...s.graphics, [key]: nextChoice(LEVELS, graphics[key]) };
+        },
+        () => showGraphics(parent, index),
+      );
+    menu.show(
+      text.menu.graphics,
+      [element('p', words.note)],
+      [
+        choice(
+          words.quality,
+          preset ? words.presets[preset] : words.presets.custom,
+          (s) => {
+            // Mixed choices go back to the whole game.
+            s.graphics = { ...PRESETS[preset ? nextChoice(LEVELS, preset) : 'high'] };
+          },
+          () => showGraphics(parent, 0),
+        ),
+        level('resolution', 1),
+        level('shadows', 2),
+        level('distance', 3),
+        level('vegetation', 4),
+        level('particles', 5),
+        choice(
+          words.reflection,
+          graphics.reflection ? text.settings.on : text.settings.off,
+          (s) => {
+            s.graphics = { ...s.graphics, reflection: !graphics.reflection };
+          },
+          () => showGraphics(parent, 6),
         ),
         { label: text.menu.back, action: parent },
       ],
