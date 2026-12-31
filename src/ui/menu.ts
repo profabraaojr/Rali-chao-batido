@@ -17,6 +17,8 @@ const PAD_DOWN = 13;
 export class Menu {
   readonly #box = element('div');
   readonly #held = new Set<number>();
+  /** Heard when the focus moves and when another window opens. */
+  onSound: (kind: 'move' | 'screen') => void = () => {};
   #buttons: HTMLButtonElement[] = [];
 
   constructor(
@@ -66,6 +68,7 @@ export class Menu {
     // A window that only redraws its choices stays still.
     const arriving = this.root.hidden || this.#box.getAttribute('aria-label') !== title;
     this.#box.setAttribute('aria-label', title);
+    if (arriving) this.onSound('screen');
     const head = element('header', '', brandImage(brand), element('h1', title));
     // Beside the scene what there is to see slides in a row of its own, above the choices.
     const row = element('div', '', ...content);
@@ -122,5 +125,6 @@ export class Menu {
     if (count === 0) return;
     const current = this.#buttons.indexOf(document.activeElement as HTMLButtonElement);
     this.#buttons[(current + step + count) % count]?.focus();
+    this.onSound('move');
   }
 }

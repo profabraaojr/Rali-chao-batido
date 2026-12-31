@@ -19,7 +19,9 @@ export interface Soundscape {
   rival?: { rpm: number; distance: number };
 }
 
-export type Click = 'confirm' | 'back';
+/** What the player did on a screen; each has its own sound. */
+export type Click =
+  'move' | 'select' | 'confirm' | 'back' | 'screen' | 'car' | 'garage' | 'apply' | 'start';
 
 /** Seconds in which a value of the graph follows a change, so that nothing clicks. */
 const GLIDE = 0.04;
@@ -107,9 +109,64 @@ export class GameSound {
     this.#drive(context.currentTime, scape);
   }
 
+  /** Call from a touch or a key: the first one also wakes the sound, and is heard. */
   click(kind: Click): void {
-    if (kind === 'confirm') this.#beep('interface', 660, 0.07, 0.25, 990);
-    else this.#beep('interface', 440, 0.08, 0.2, 300);
+    this.unlock();
+    const context = this.#context;
+    if (!context) return;
+    if (context.state === 'running') this.#sound(kind);
+    else
+      context.resume().then(
+        () => this.#sound(kind),
+        () => {},
+      );
+  }
+
+  /** A sound that nothing asked for with a touch: silent while the sound sleeps. */
+  cue(kind: Click): void {
+    if (this.#context?.state === 'running') this.#sound(kind);
+  }
+
+  #sound(kind: Click): void {
+    const tone = (
+      from: number,
+      seconds: number,
+      level: number,
+      to = from,
+      delay = 0,
+      type: OscillatorType = 'triangle',
+    ) => this.#beep('interface', from, seconds, level, to, delay, type);
+    const air = (frequency: number, seconds: number, level: number) =>
+      this.#burst('interface', frequency, seconds, level);
+    if (kind === 'move') tone(880, 0.035, 0.22);
+    else if (kind === 'select') {
+      tone(1250, 0.05, 0.4, 900);
+      air(5000, 0.02, 0.2);
+    } else if (kind === 'confirm') {
+      tone(660, 0.09, 0.5, 990);
+      tone(1320, 0.07, 0.25, 1320, 0.05);
+    } else if (kind === 'back') tone(520, 0.12, 0.45, 260);
+    else if (kind === 'screen') air(1400, 0.16, 0.22);
+    else if (kind === 'car') {
+      // A wrench and a short turn of the engine.
+      air(3200, 0.06, 0.45);
+      tone(110, 0.35, 0.4, 230, 0.05, 'sawtooth');
+    } else if (kind === 'garage') {
+      // A rolling door.
+      air(600, 0.45, 0.5);
+      for (let i = 0; i < 5; i += 1) tone(180 - i * 8, 0.05, 0.3, 120, i * 0.07, 'square');
+    } else if (kind === 'apply') {
+      // Spray and a chime.
+      air(6500, 0.3, 0.3);
+      [784, 988, 1319].forEach((note, i) => {
+        tone(note, 0.22, 0.35, note, 0.08 + i * 0.08);
+      });
+    } else {
+      tone(90, 0.6, 0.45, 260, 0, 'sawtooth');
+      [523, 784, 1046].forEach((note, i) => {
+        tone(note, 0.3, 0.4, note, 0.1 + i * 0.09);
+      });
+    }
   }
 
   #drive(now: number, scape: Soundscape): void {

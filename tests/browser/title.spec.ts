@@ -20,6 +20,7 @@ test('opens with the film and goes to the menu with a key or a click', async ({ 
   await page.screenshot({ path: test.info().outputPath('film2.png') });
   await page.keyboard.press('Enter');
   await expect(title).toBeHidden();
+  await expect(page.locator('body')).toHaveAttribute('data-click', 'start');
   await expect(page.getByRole('button', { name: /^Correr/ })).toBeFocused();
 
   // A touch before the film is ready also starts, and the choice to skip it is kept.

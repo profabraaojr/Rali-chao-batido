@@ -12,3 +12,7 @@ botões e uma melodia nos menus.
 
 **Limites:** timbre sintético, sem realismo de gravação; os carros soam parecidos; sem água, público
 ou voz do copiloto. No iPhone o botão de silencioso cala o jogo. Não ouvido em aparelho real.
+
+**Toques nos menus:** cada ação tem um som: mover o foco, escolher, confirmar, voltar, abrir uma
+tela, trocar de carro, abrir a garagem, aplicar pintura ou confirmar e começar na abertura. Os
+botões de dirigir ficam mudos de propósito; pausa e câmera fazem o som de escolha.

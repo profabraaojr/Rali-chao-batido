@@ -11,7 +11,7 @@ import { type RaceResult, StageRace } from './app/stage-race';
 import { findTrack, TRACKS } from './app/tracks';
 import { CarAssets } from './assets/car-assets';
 import { Impacts } from './audio/mix';
-import { GameSound } from './audio/sound';
+import { type Click, GameSound } from './audio/sound';
 import { CarCamera } from './camera/car-camera';
 import { FixedStepClock } from './core/fixed-step';
 import { FrameRateMeter } from './core/frame-rate';
@@ -116,11 +116,38 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
     window.addEventListener(event, () => sound.unlock(), { capture: true });
   }
   document.addEventListener('visibilitychange', () => sound.sleep(document.hidden));
-  document.addEventListener('click', ({ target }) => {
-    const button = target instanceof Element ? target.closest('#menu button, .views button') : null;
-    if (!button) return;
-    sound.click(leaving.includes(button.textContent ?? '') ? 'back' : 'confirm');
-  });
+  function ring(kind: Click): void {
+    sound.click(kind);
+    // Written for the tests, which cannot hear.
+    document.body.dataset.click = kind;
+  }
+  // Moving and arriving are not touches: they are only heard once the sound is awake.
+  menu.onSound = (kind) => sound.cue(kind);
+  const pressed = '#menu button, .views button, #touch .top button';
+  // Before the action of the button, which may take it off the screen.
+  document.addEventListener(
+    'click',
+    ({ target }) => {
+      const button = target instanceof Element ? target.closest(pressed) : null;
+      if (button) ring(clickOf(button));
+    },
+    { capture: true },
+  );
+  function clickOf(button: Element): Click {
+    const label = button.textContent ?? '';
+    if (leaving.includes(label)) return 'back';
+    if (button.closest('.cars')) return 'car';
+    if (button.closest('.choices, .views, #touch')) return 'select';
+    if (label.startsWith(`${text.menu.garage}:`)) return 'garage';
+    const applying = [
+      text.paint.apply,
+      text.garage.confirm,
+      text.championship.begin,
+      text.championship.race,
+      text.menu.start,
+    ];
+    return applying.includes(label) ? 'apply' : 'confirm';
+  }
   let throttle = 0;
   let frames = 0;
   function frameCamera(): void {
@@ -1120,6 +1147,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   function showTitle(): void {
     title = new TitleScreen(text.menu.press, () => {
       title = null;
+      ring('start');
       showStart();
     });
     const entry = findTrack('sao-jeronimo');

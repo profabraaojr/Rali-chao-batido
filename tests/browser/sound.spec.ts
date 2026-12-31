@@ -37,3 +37,28 @@ test('plays in the menu and in the race, and obeys each volume', async ({ page }
   await expect(button(page, 'Música: desligado')).toBeVisible();
   expect(problems).toEqual([]);
 });
+
+test('gives each kind of touch its own sound', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  await page.goto('/');
+  const heard = (kind: string) => expect(body(page)).toHaveAttribute('data-click', kind);
+  await button(page, 'Configurações').click();
+  await heard('confirm');
+  await button(page, 'Voltar').click();
+  await heard('back');
+  await button(page, /^Garagem/).click();
+  await heard('garage');
+  await expect(button(page, 'Confirmar escolha')).toBeVisible(SLOW);
+  await button(page, /RX-01/).click();
+  await heard('car');
+  await button(page, 'Frente').click();
+  await heard('select');
+  await expect(button(page, 'Confirmar escolha')).toBeVisible(SLOW);
+  await button(page, 'Pintura').click();
+  await button(page, 'Vermelho').click();
+  await heard('select');
+  await button(page, 'Aplicar pintura').click();
+  await heard('apply');
+  expect(problems).toEqual([]);
+});

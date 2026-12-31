@@ -45,12 +45,7 @@
   },
   "wheels": {
     "title": "Rodas",
-    "names": [
-      "Diant. esq.",
-      "Diant. dir.",
-      "Tras. esq.",
-      "Tras. dir."
-    ],
+    "names": ["Diant. esq.", "Diant. dir.", "Tras. esq.", "Tras. dir."],
     "load": "Carga (N)",
     "slip": "Escorreg. (%)",
     "angle": "Ângulo (°)",
@@ -455,7 +450,7 @@
   },
   "championship": {
     "title": "Campeonato",
-    "about": "Quatro etapas inspiradas em regiões de Mato Grosso, contra carros iguais ao seu ({car}), com as mesmas peças.",
+    "about": "Seis etapas inspiradas em regiões de Mato Grosso, contra carros iguais ao seu ({car}), com as mesmas peças.",
     "difficulty": "Adversários",
     "grid": "Carros no grid",
     "begin": "Começar campeonato",
