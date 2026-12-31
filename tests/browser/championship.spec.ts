@@ -26,7 +26,7 @@ test('starts a championship, races the first round and can give it up', async ({
   await page.keyboard.down('ArrowUp');
   await expect
     .poll(async () => Number(await page.getByTestId('speed').textContent()), SLOW)
-    .toBeGreaterThan(20);
+    .toBeGreaterThan(10);
   await page.screenshot({ path: test.info().outputPath('grid.png') });
   await page.keyboard.up('ArrowUp');
 

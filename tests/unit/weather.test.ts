@@ -41,6 +41,12 @@ describe('a changing day', () => {
     run.dispose();
   });
 
+  it('starts under a clear sky', () => {
+    expect(atmosphereOf('cerrado', 'sunset', 'changing')).toEqual(
+      atmosphereOf('cerrado', 'sunset'),
+    );
+  });
+
   it('goes from the light of the day to the light of the storm', () => {
     const [clear, storm] = [atmosphereOf(), atmosphereOf('cerrado', 'day', 'rain')];
     expect(blendAtmosphere(clear, storm, 0).sky).toBe(clear.sky);

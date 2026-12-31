@@ -126,7 +126,8 @@ export function atmosphereOf(
   weather: Weather = 'dry',
 ): Atmosphere {
   const [near, far] = FOG[place][time];
-  if (weather === 'dry') return { ...LIGHT[time], fog: [near, far] };
+  // A changing day starts clear.
+  if (weather !== 'rain') return { ...LIGHT[time], fog: [near, far] };
   return {
     ...OVERCAST[time],
     fog: [near * RAIN_FOG, Math.max(SHORTEST_FOG, far * RAIN_FOG)],
