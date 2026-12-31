@@ -31,6 +31,7 @@ export function createTrackView(
   const { course } = stage;
   const group = new THREE.Group();
   const ground = groundMaterial(course, sky);
+  group.userData.wetness = ground.userData.wetness;
   group.add(
     ...terrainChunks(course.terrain, ground),
     horizon(course.terrain, ground),
@@ -98,12 +99,14 @@ function roadMask({ track, terrain }: Course): THREE.DataTexture {
 /** Paints road, wheel tracks and pasture from the mask, so that the edges stay sharp. */
 function groundMaterial(course: Course, sky: number): THREE.MeshStandardMaterial {
   const { originX, originZ, columns, rows } = course.terrain;
-  const wet = course.track.weather === 'rain';
+  const wet = (course.track.weather ?? 'dry') !== 'dry';
+  const wetness = { value: course.track.weather === 'rain' ? 1 : 0 };
   // The textures live in the material so that they are freed together with it.
   const material = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.95 }), {
     roadMask: roadMask(course),
     speckle: speckle(),
   });
+  material.userData.wetness = wetness;
   // Otherwise a wet track could receive the program of a dry one.
   material.customProgramCacheKey = () => (wet ? 'wet ground' : 'dry ground');
   material.onBeforeCompile = (shader) => {
@@ -117,6 +120,7 @@ function groundMaterial(course: Course, sky: number): THREE.MeshStandardMaterial
       grass: { value: new THREE.Color(0x77803a) },
       dryGrass: { value: new THREE.Color(0xa08a4a) },
       sky: { value: new THREE.Color(sky) },
+      wetness,
     });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec2 vGround;')
@@ -133,7 +137,8 @@ function groundMaterial(course: Course, sky: number): THREE.MeshStandardMaterial
         uniform vec3 dirt;
         uniform vec3 gravel;
         uniform vec3 grass;
-        uniform vec3 dryGrass;`,
+        uniform vec3 dryGrass;
+        ${wet ? 'uniform float wetness;' : ''}`,
       )
       .replace(
         '#include <color_fragment>',

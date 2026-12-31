@@ -63,7 +63,8 @@ function skyTexture(haze: number, look: Dome, sunAt: Direction): THREE.CanvasTex
   return texture;
 }
 
-export function createSky(haze: number, look: Dome, sunAt: Direction): THREE.Mesh {
+/** @param over a second sky, drawn over the first one as much as its opacity says */
+export function createSky(haze: number, look: Dome, sunAt: Direction, over = false): THREE.Mesh {
   const dome = new THREE.Mesh(
     new THREE.SphereGeometry(SKY_RADIUS, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.52),
     new THREE.MeshBasicMaterial({
@@ -76,7 +77,16 @@ export function createSky(haze: number, look: Dome, sunAt: Direction): THREE.Mes
       toneMapped: false,
     }),
   );
-  dome.renderOrder = -1;
+  dome.renderOrder = over ? -0.5 : -1;
+  if (over) {
+    // Mixed with the sky behind, but still drawn before the scenery.
+    Object.assign(dome.material, {
+      opacity: 0,
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.SrcAlphaFactor,
+      blendDst: THREE.OneMinusSrcAlphaFactor,
+    });
+  }
   dome.frustumCulled = false;
   dome.onBeforeRender = (_renderer, _scene, camera) => {
     dome.position.copy(camera.position);

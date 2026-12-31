@@ -175,3 +175,10 @@ Pantanal) e lagoas no Pantanal; campeonato com seis etapas. São fictícias e in
 sem reproduzir estrada ou relevo real. A ponte é uma faixa de terra pintada como madeira: não há
 vão por baixo. Sem cachoeiras. A água não tem ondas nem efeito sobre o carro, que não a alcança por
 causa do guarda-corpo (as lagoas ficam longe da pista).
+
+## Geografia, bloco 3: chuva que muda (31/12/2026)
+
+Opção de tempo "muda durante a prova": seca até um quarto do percurso, depois o céu fecha, a chuva
+cai, o chão molha, a terra vira barro (menos aderência) e há relâmpago e trovão. O tempo não volta a
+abrir e não há neblina depois da chuva nem escolha de estação seca ou chuvosa. Visto apenas em
+imagens do navegador sem placa de vídeo; o custo em celular não foi medido.

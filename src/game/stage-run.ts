@@ -7,6 +7,7 @@ import type { VehicleSpec } from '../vehicle/spec';
 import { type Controls, Vehicle } from '../vehicle/vehicle';
 import { Race } from './race';
 import { placeOf, Rival, type Skill } from './rival';
+import { changingWetness } from './weather';
 
 /** A computer driver that starts with the player. */
 export interface Opponent {
@@ -78,6 +79,7 @@ export class StageRun {
 
   /** Back to the start line with a whole car and a new race. */
   restart(): void {
+    if (this.stage.course.track.weather === 'changing') this.stage.wetness = 0;
     this.race = new Race(this.stage.length, this.stage.splits);
     if (this.rivals.length === 0) {
       this.#placeAt(-GRID_DISTANCE);
@@ -118,6 +120,11 @@ export class StageRun {
   }
 
   step(controls: Controls): void {
+    if (this.stage.course.track.weather === 'changing') {
+      // The rain comes as the player advances, and does not go back.
+      const share = this.location().progress / this.stage.length;
+      this.stage.wetness = Math.max(this.stage.wetness, changingWetness(share));
+    }
     this.vehicle.step(
       this.race.phase === 'countdown' ? { ...HELD, steer: controls.steer } : controls,
     );

@@ -10,6 +10,8 @@ export interface Soundscape {
   throttle: number;
   wet: boolean;
   evening: boolean;
+  /** True in the frame where a thunder is heard. */
+  thunder?: boolean;
   /** Seconds left of the countdown, or null when there is none. */
   countdown: number | null;
   finished: boolean;
@@ -150,6 +152,7 @@ export class GameSound {
       );
     } else this.#glide(this.#other.gain.gain, 0);
 
+    if (scape.thunder) this.#burst('ambient', 180, 2.4, 0.9);
     this.#announce(scape);
     this.#nature(now, scape);
   }

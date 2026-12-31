@@ -1,3 +1,4 @@
+import { MUDDY } from '../game/weather';
 import type { SurfaceName } from '../terrain/surfaces';
 import { SHOULDER } from './berm';
 import { Path, type PathLocation } from './path';
@@ -32,12 +33,15 @@ export class Stage {
   /** Distance between the start and finish lines. */
   readonly length: number;
   readonly splits: readonly number[];
+  /** How wet the ground is now, from 0 to 1. It changes only on a changing day. */
+  wetness: number;
 
   constructor(
     readonly course: Course,
     readonly direction: Direction,
   ) {
     this.length = course.path.length - 2 * course.track.runOff;
+    this.wetness = course.track.weather === 'rain' ? 1 : 0;
     this.splits = course.track.splits[direction];
     if ((this.splits.at(-1) ?? 0) >= this.length) {
       throw new Error(`splits.${direction}: expected distances before the finish`);
@@ -71,7 +75,7 @@ export class Stage {
     const { distance } = place;
     const surface = roadSurface(this.course.track, distance);
     // Rain turns the packed earth into mud. Gravel drains and keeps its grip.
-    return this.course.track.weather === 'rain' && surface === 'packedDirt' ? 'wetDirt' : surface;
+    return this.wetness > MUDDY && surface === 'packedDirt' ? 'wetDirt' : surface;
   }
 
   /** Distance outside the road, counting the shoulder of the berms as part of it. */

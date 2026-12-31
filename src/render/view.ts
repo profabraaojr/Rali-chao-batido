@@ -39,14 +39,14 @@ export class View {
     shadow.far = 200;
     this.scene.add(this.#sun, this.#sun.target);
 
-    this.#light(CLEAR);
+    this.light(CLEAR);
     window.addEventListener('resize', () => this.#resize());
     this.#resize();
   }
 
   /** Replaces the scenery and its light, and frees the memory of the previous one. */
   show(content: THREE.Object3D | null, atmosphere: Atmosphere = CLEAR): void {
-    this.#light(atmosphere);
+    this.light(atmosphere);
     if (this.#content) {
       this.scene.remove(this.#content);
       disposeTree(this.#content);
@@ -61,7 +61,8 @@ export class View {
     this.#renderer.render(this.scene, this.camera);
   }
 
-  #light({ sky, fog, far, sun, ambient }: Atmosphere): void {
+  /** Also called while the weather changes. */
+  light({ sky, fog, far, sun, ambient }: Atmosphere): void {
     this.#sky.set(sky);
     this.#fog.color.set(sky);
     [this.#fog.near, this.#fog.far] = fog;

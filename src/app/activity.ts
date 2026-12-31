@@ -13,6 +13,8 @@ export interface Activity {
   /** Clear weather when it is missing. */
   readonly atmosphere?: Atmosphere;
   /** One simulation step. */
+  /** True when the light of the activity changes while it runs. */
+  readonly changes?: boolean;
   step(controls: Controls): void;
   /** Prepares an image between the last two steps. Returns the point that the player looks at. */
   frame(alpha: number, elapsedSeconds: number): Vec3;

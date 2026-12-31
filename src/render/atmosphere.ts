@@ -133,6 +133,31 @@ export function atmosphereOf(
   };
 }
 
+/** Between two atmospheres: 0 is the first and 1 the second. */
+export function blendAtmosphere(a: Atmosphere, b: Atmosphere, t: number): Atmosphere {
+  const mix = (from: number, to: number) => from + (to - from) * t;
+  const colour = (from: number, to: number) =>
+    [16, 8, 0].reduce(
+      (sum, shift) => sum | (Math.round(mix((from >> shift) & 255, (to >> shift) & 255)) << shift),
+      0,
+    );
+  return {
+    ...a,
+    sky: colour(a.sky, b.sky),
+    fog: [mix(a.fog[0], b.fog[0]), mix(a.fog[1], b.fog[1])],
+    sun: {
+      color: colour(a.sun.color, b.sun.color),
+      intensity: mix(a.sun.intensity, b.sun.intensity),
+      direction: a.sun.direction,
+    },
+    ambient: {
+      above: colour(a.ambient.above, b.ambient.above),
+      below: colour(a.ambient.below, b.ambient.below),
+      intensity: mix(a.ambient.intensity, b.ambient.intensity),
+    },
+  };
+}
+
 /** Proving ground: clear day, seen up to the mountains. */
 export const OPEN_AIR: Atmosphere = { ...LIGHT.day, sky: 0xbcd2e2, fog: [250, 1500] };
 

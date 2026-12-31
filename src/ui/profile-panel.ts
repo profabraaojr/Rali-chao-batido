@@ -53,7 +53,7 @@ export function profileContent(
         '',
         element(
           'th',
-          `${track}, ${text.menu[direction]}${weather ? ` (${words.rain})` : ''}`,
+          `${track}, ${text.menu[direction]}${weather ? ` (${words[weather]})` : ''}`,
           element(
             'small',
             `${carName(car)}${preparation === 'prepared' ? `, ${words.prepared}` : ''}${physics === PHYSICS ? '' : `, ${words.oldPhysics}`}`,

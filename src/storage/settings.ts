@@ -49,7 +49,7 @@ export const CHOICES = {
   hud: ['full', 'essential'],
   direction: ['forward', 'reverse'],
   time: ['dawn', 'morning', 'day', 'evening', 'sunset', 'dusk'],
-  weather: ['dry', 'rain'],
+  weather: ['dry', 'rain', 'changing'],
   touch: ['auto', 'on', 'off'],
   volume: [100, 75, 50, 25, 0],
   steering: ['arrows', 'wheel', 'tilt'],

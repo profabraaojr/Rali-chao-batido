@@ -7,9 +7,11 @@ import type { Vec3 } from '../core/vec';
 import type { Attempt } from '../game/profile';
 import type { Outcome, StageLog } from '../game/stage-log';
 import { StageRun } from '../game/stage-run';
+import { MUDDY } from '../game/weather';
 import type { Command } from '../input/driver-input';
-import { type Atmosphere, atmosphereOf } from '../render/atmosphere';
+import { type Atmosphere, atmosphereOf, blendAtmosphere } from '../render/atmosphere';
 import { createHorizon, createSky } from '../render/landscape';
+import { createRain } from '../render/rain';
 import { createTrackView } from '../render/track-view';
 import type { Livery } from '../render/vehicle-view';
 import { ASSISTS, type Settings } from '../storage/settings';
@@ -29,6 +31,8 @@ const MOUNTAINS_SEEN = 1500;
 /** How much of their colour the far hills keep at each hour. */
 const LIGHT_ON_HILLS = { dawn: 0.7, morning: 1, day: 1, evening: 0.9, sunset: 0.55, dusk: 0.3 };
 /** Time to see the car cross the line before the result covers the screen. */
+/** Seconds that a lightning lights the field. */
+const FLASH = 0.18;
 const RESULT_DELAY = 2;
 
 export interface RaceResult {
@@ -44,10 +48,23 @@ export interface RaceResult {
 /** One stage against the clock. */
 export class StageRace implements Activity {
   readonly scenery = new THREE.Group();
-  readonly atmosphere: Atmosphere;
+  atmosphere: Atmosphere;
   readonly #display: CarDisplay;
   readonly #hud: RaceHud;
   readonly #lens: Lens;
+  readonly changes: boolean;
+  readonly #changing: boolean;
+  readonly #clear: Atmosphere;
+  readonly #storm: Atmosphere;
+  readonly #air: { wet: boolean; sky: number };
+  readonly #wetness: { value: number };
+  readonly #rain: ReturnType<typeof createRain> | undefined;
+  readonly #clouds: THREE.Mesh | undefined;
+  #flash = 0;
+  #flashed = false;
+  #nextBolt = 6;
+  #rumble = 0;
+  #thunder = false;
   #moves: number;
   #shown: Instruments | null = null;
   #sinceFinish = 0;
@@ -70,6 +87,14 @@ export class StageRace implements Activity {
     const { vegetation, timeOfDay, weather } = run.stage.course.track;
     const air = atmosphereOf(vegetation.kind, timeOfDay, weather);
     this.atmosphere = mountains ? { ...air, far: MOUNTAINS_SEEN } : air;
+    this.changes = weather === 'changing' || weather === 'rain';
+    this.#changing = weather === 'changing';
+    this.#clear = this.atmosphere;
+    this.#storm = {
+      ...atmosphereOf(vegetation.kind, timeOfDay, 'rain'),
+      ...(mountains ? { far: MOUNTAINS_SEEN } : {}),
+    };
+    this.#air = { wet: weather === 'rain', sky: this.atmosphere.sky };
     if (grid) {
       this.#field = new FieldDisplay(run.rivals, car, grid.spec, grid.field);
       this.scenery.add(this.#field.scenery);
@@ -82,13 +107,21 @@ export class StageRace implements Activity {
       car,
       camera,
       run.stage.course.terrain.heightAt,
-      { wet: weather === 'rain', sky: this.atmosphere.sky },
+      this.#air,
       livery,
     );
-    this.scenery.add(
-      createTrackView(run.stage, text.race, this.atmosphere.sky),
-      this.#display.scenery,
-    );
+    const road = createTrackView(run.stage, text.race, this.atmosphere.sky);
+    this.#wetness = road.userData.wetness as { value: number };
+    this.scenery.add(road, this.#display.scenery);
+    if (weather !== undefined && weather !== 'dry') {
+      this.#rain = createRain();
+      this.scenery.add(this.#rain);
+    }
+    const storm = this.#storm.dome;
+    if (this.#changing && storm) {
+      this.#clouds = createSky(this.#storm.sky, storm, this.#storm.sun.direction, true);
+      this.scenery.add(this.#clouds);
+    }
     // Below the numbers, so that nothing covers them.
     this.#lens = new Lens(weather === 'rain');
     hudRoot.append(this.#lens.canvas);
@@ -147,6 +180,7 @@ export class StageRace implements Activity {
     this.#shown = { car: shown };
     this.hudRoot.dataset.stuck = String(stuck);
     const others = this.#field?.frame(alpha);
+    this.#weather(elapsedSeconds);
     this.#hud.update({
       ...(others
         ? { place: { position: this.run.position, cars: others.length + 1, others } }
@@ -162,6 +196,37 @@ export class StageRace implements Activity {
     return shown.position;
   }
 
+  /** Rain, mud, light and thunder follow the wetness of the ground. */
+  #weather(seconds: number): void {
+    const wetness = this.run.stage.wetness;
+    this.#wetness.value = wetness;
+    this.#air.wet = wetness > MUDDY;
+    this.#lens.rain = wetness > MUDDY;
+    this.#rain?.fall(seconds, wetness);
+    this.#flash = Math.max(0, this.#flash - seconds);
+    this.#thunder = false;
+    // Lightning only in heavy rain, and the thunder comes after it.
+    if (wetness > 0.8 && seconds > 0) {
+      const before = this.#nextBolt;
+      this.#nextBolt -= seconds;
+      if (this.#nextBolt <= 0) {
+        this.#flash = FLASH;
+        this.#nextBolt = 9 + Math.random() * 14;
+        this.#rumble = 1 + Math.random();
+      }
+      if (before !== this.#nextBolt && this.#rumble > 0) {
+        this.#rumble -= seconds;
+        this.#thunder = this.#rumble <= 0;
+      }
+    }
+    this.#flashed = this.#flash > 0;
+    const base = this.#changing ? blendAtmosphere(this.#clear, this.#storm, wetness) : this.#clear;
+    this.atmosphere = this.#flashed
+      ? { ...base, ambient: { ...base.ambient, above: 0xffffff, intensity: 5 } }
+      : base;
+    if (this.#clouds) (this.#clouds.material as THREE.Material).opacity = wetness;
+  }
+
   apply({ assist, hud, lens }: Settings): void {
     Object.assign(this.run.vehicle.assists, ASSISTS[assist]);
     this.hudRoot.dataset.level = hud;
@@ -173,7 +238,7 @@ export class StageRace implements Activity {
     const car = this.#shown?.car;
     if (!car) return null;
     const { race, rivals, stage } = this.run;
-    const { timeOfDay, weather } = stage.course.track;
+    const { timeOfDay } = stage.course.track;
     let rival: Soundscape['rival'];
     for (const other of rivals) {
       const state = other.vehicle.body.translation();
@@ -185,7 +250,8 @@ export class StageRace implements Activity {
     return {
       car,
       throttle,
-      wet: weather === 'rain',
+      wet: stage.wetness > MUDDY,
+      thunder: this.#thunder,
       evening: timeOfDay === 'evening' || timeOfDay === 'sunset' || timeOfDay === 'dusk',
       countdown: race.phase === 'countdown' ? race.countdown : null,
       finished: race.phase === 'finished',

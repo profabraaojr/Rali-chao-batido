@@ -225,7 +225,9 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
           car: chosen.id,
           preparation: isOriginal(preparationOf(chosen)) ? 'original' : 'prepared',
           physics: PHYSICS,
-          ...(ready.track.weather === 'rain' ? { weather: 'rain' as const } : {}),
+          ...(ready.track.weather && ready.track.weather !== 'dry'
+            ? { weather: ready.track.weather }
+            : {}),
         }),
         text,
         locale,
@@ -1114,7 +1116,9 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
       ? clock.advance(elapsed)
       : { alpha: 1, slowed: false };
     slowed ||= dropped;
-    view.render(activity.frame(alpha, running ? elapsed : 0));
+    const focus = activity.frame(alpha, running ? elapsed : 0);
+    if (activity.changes && activity.atmosphere) view.light(activity.atmosphere);
+    view.render(focus);
     const readings = touch.root.hidden ? null : activity.instruments?.();
     if (readings) {
       touch.cluster.update(readings);

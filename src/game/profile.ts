@@ -16,7 +16,7 @@ export interface StageKey {
   /** Cars with parts or adjustments have times of their own. */
   preparation: 'original' | 'prepared';
   /** Times on a wet road are apart. Missing on a dry one. */
-  weather?: 'rain';
+  weather?: 'rain' | 'changing';
   /** Version of the physics of the cars. Missing for the first one; see PHYSICS. */
   physics?: number;
 }
@@ -126,7 +126,7 @@ function parseRecord(data: unknown, index: number): StageRecord {
     typeof car !== 'string' ||
     (direction !== 'forward' && direction !== 'reverse') ||
     (preparation !== 'original' && preparation !== 'prepared') ||
-    (weather !== undefined && weather !== 'rain') ||
+    (weather !== undefined && weather !== 'rain' && weather !== 'changing') ||
     (physics !== undefined &&
       !(typeof physics === 'number' && physics >= 2 && physics <= PHYSICS)) ||
     typeof finished !== 'number' ||
@@ -140,7 +140,7 @@ function parseRecord(data: unknown, index: number): StageRecord {
     direction,
     car,
     preparation,
-    ...(weather === 'rain' ? { weather } : {}),
+    ...(weather === 'rain' || weather === 'changing' ? { weather } : {}),
     ...(typeof physics === 'number' ? { physics } : {}),
     finished,
     best: best === null ? null : parseAttempt(best, `${place}.best`),

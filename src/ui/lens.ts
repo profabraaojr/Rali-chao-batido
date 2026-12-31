@@ -40,7 +40,7 @@ export class Lens {
   #owed: Record<Kind, number> = { mud: 0, water: 0, dust: 0 };
   #dirty = false;
 
-  constructor(private readonly rain: boolean) {
+  constructor(public rain: boolean) {
     this.canvas.className = 'lens';
     this.canvas.setAttribute('aria-hidden', 'true');
   }

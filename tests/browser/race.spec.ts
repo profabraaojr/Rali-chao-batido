@@ -109,3 +109,23 @@ test('finishes a short stage, shows sectors and compares the next attempt', asyn
   await expect(row.getByRole('cell')).toHaveText(['2', /^0:\d\d,\d{3}$/]);
   expect(problems).toEqual([]);
 });
+
+test('starts a changing day dry and runs without errors', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
+  await page.goto('/');
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'chao-batido.settings',
+      '{"intro":false,"race":{"track":"jaciara","direction":"forward","time":"day","weather":"changing"}}',
+    ),
+  );
+  await page.goto('/?direction=forward');
+  await expect(page.getByTestId('track-map')).toBeVisible({ timeout: 160_000 });
+  await page.keyboard.down('ArrowUp');
+  await expect
+    .poll(async () => Number(await page.getByTestId('speed').textContent()), { timeout: 160_000 })
+    .toBeGreaterThan(20);
+  expect(problems).toEqual([]);
+});

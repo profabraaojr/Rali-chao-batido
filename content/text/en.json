@@ -243,7 +243,8 @@
     "prepared": "prepared",
     "oldPhysics": "earlier physics",
     "name": "Driver name",
-    "namePlace": "Write your name"
+    "namePlace": "Write your name",
+    "changing": "changing weather"
   },
   "preparation": {
     "title": "Preparation",
@@ -355,14 +356,16 @@
     "rise_high": "high",
     "dawn": "dawn",
     "sunset": "sunset",
-    "dusk": "dusk"
+    "dusk": "dusk",
+    "changing": "changes during the race"
   },
   "notes": {
     "beginner": "Automatic gearbox, antilock, traction and stability control.",
     "intermediate": "Automatic gearbox, antilock and stability, without traction control.",
     "pro": "Manual gearbox (E up, Q down), without any assistance.",
     "rain": "In the rain the packed earth turns to mud: less grip and longer braking.",
-    "dry": "Dry road."
+    "dry": "Dry road.",
+    "changing": "The race starts dry; rain arrives after a quarter of the stage and turns earth into mud."
   },
   "touch": {
     "left": "Left",

@@ -84,7 +84,7 @@ export type VegetationKind = (typeof VEGETATION_KINDS)[number];
 export const TIMES_OF_DAY = ['dawn', 'morning', 'day', 'evening', 'sunset', 'dusk'] as const;
 export type TimeOfDay = (typeof TIMES_OF_DAY)[number];
 
-export const WEATHERS = ['dry', 'rain'] as const;
+export const WEATHERS = ['dry', 'rain', 'changing'] as const;
 export type Weather = (typeof WEATHERS)[number];
 
 export type Direction = 'forward' | 'reverse';
