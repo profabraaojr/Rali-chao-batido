@@ -25,6 +25,8 @@ export interface Settings {
   fps: boolean;
   /** Film of the opening, before the menu. */
   intro: boolean;
+  /** Marks of crashes on the car. */
+  damage: boolean;
   graphics: Graphics;
   /** Volume of each kind of sound, in per cent. */
   volumes: Volumes;
@@ -78,6 +80,7 @@ export const defaultSettings = (reducedMotion = false): Settings => ({
   vibration: true,
   fps: false,
   intro: true,
+  damage: true,
   graphics: PRESETS.high,
   volumes: { engine: 75, effects: 75, ambient: 75, music: 50, interface: 75 },
   race: { track: 'olaria', direction: 'forward', time: 'day', weather: 'dry' },
@@ -129,6 +132,7 @@ export function parseSettings(stored: string | null, fallback = defaultSettings(
     vibration: flag(data.vibration, fallback.vibration),
     fps: flag(data.fps, fallback.fps),
     intro: flag(data.intro, fallback.intro),
+    damage: flag(data.damage, fallback.damage),
     graphics: graphicsOf(data.graphics, fallback.graphics),
     volumes: Object.fromEntries(
       SOUNDS.map((name) => {

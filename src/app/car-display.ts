@@ -27,6 +27,7 @@ export class CarDisplay {
   ) {
     this.#previous = this.#current = vehicle.state();
     this.view = new VehicleView(assets.model, this.#current, vehicle.spec, livery);
+    this.view.acceptDamage();
     this.scenery.add(this.view.group);
     this.#effects = new DrivingEffects(vehicle.spec.wheel, air);
     this.scenery.add(this.#effects.group);

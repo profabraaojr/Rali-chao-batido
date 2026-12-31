@@ -1879,3 +1879,14 @@ body[data-buttons="small"] #touch {
 body[data-buttons="large"] #touch {
   --size: clamp(5rem, 22vmin, 7.5rem);
 }
+
+/* Damage of the car, under the clock. */
+.damage {
+  color: var(--orange);
+  font-size: 0.9375rem;
+  font-weight: 800;
+}
+
+.damage[hidden] {
+  display: none;
+}

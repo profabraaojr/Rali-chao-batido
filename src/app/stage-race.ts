@@ -4,6 +4,7 @@ import type { Soundscape } from '../audio/sound';
 import type { CarCamera } from '../camera/car-camera';
 import { STEP_SECONDS } from '../core/fixed-step';
 import type { Vec3 } from '../core/vec';
+import { type Damage, damageFrom, damageLevel, noDamage } from '../game/damage';
 import type { Attempt } from '../game/profile';
 import type { Outcome, StageLog } from '../game/stage-log';
 import { StageRun } from '../game/stage-run';
@@ -61,6 +62,8 @@ export class StageRace implements Activity {
   readonly #rain: ReturnType<typeof createRain> | undefined;
   readonly #clouds: THREE.Mesh | undefined;
   #flash = 0;
+  #damage: Damage = noDamage();
+  #marking = true;
   #flashed = false;
   #nextBolt = 6;
   #rumble = 0;
@@ -162,7 +165,11 @@ export class StageRace implements Activity {
 
   step(controls: Controls): void {
     const { run } = this;
+    const before = { ...run.vehicle.body.linvel() };
+    const { moves } = run;
     run.step(controls);
+    // A car that was put back on the road did not crash, however its speed changed.
+    if (this.#marking && run.moves === moves) this.#crash(before);
     this.#display.capture();
     this.#field?.capture();
     this.#followMoves();
@@ -227,7 +234,23 @@ export class StageRace implements Activity {
     if (this.#clouds) (this.#clouds.material as THREE.Material).opacity = wetness;
   }
 
-  apply({ assist, hud, lens }: Settings): void {
+  #crash(before: { x: number; y: number; z: number }): void {
+    const { body } = this.run.vehicle;
+    const damage = damageFrom(this.#damage, before, body.linvel(), body.rotation());
+    if (damage !== this.#damage) this.#mark(damage);
+  }
+
+  #mark(damage: Damage): void {
+    this.#damage = damage;
+    this.#display.view.setDamage(damage);
+    const level = damageLevel(damage);
+    this.hudRoot.dataset.damage = level ?? '';
+    this.#hud.damage(level);
+  }
+
+  apply({ assist, hud, lens, damage }: Settings): void {
+    this.#marking = damage;
+    if (!damage) this.#mark(noDamage());
     Object.assign(this.run.vehicle.assists, ASSISTS[assist]);
     this.hudRoot.dataset.level = hud;
     this.#lens.enabled = lens;
@@ -277,6 +300,7 @@ export class StageRace implements Activity {
 
   restart(): void {
     this.run.restart();
+    this.#mark(noDamage());
     this.#sinceFinish = 0;
     this.#hud.clear();
     this.#lens.clear();

@@ -593,6 +593,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
       touch: buttons,
       fps,
       intro,
+      damage,
     } = settings.current;
     const again = (index: number) => () => showSettings(parent, index);
     const onOff = (on: boolean) => (on ? words.on : words.off);
@@ -679,6 +680,14 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
             s.intro = !intro;
           },
           again(9),
+        ),
+        choice(
+          words.damage,
+          onOff(damage),
+          (s) => {
+            s.damage = !damage;
+          },
+          again(10),
         ),
         { label: text.menu.audio, action: () => showAudio(() => showSettings(parent)) },
         { label: text.menu.graphics, action: () => showGraphics(() => showSettings(parent)) },

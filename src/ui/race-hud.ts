@@ -1,3 +1,4 @@
+import type { DamageLevel } from '../game/damage';
 import type { Attempt } from '../game/profile';
 import type { Race } from '../game/race';
 import type { VehicleState } from '../vehicle/vehicle';
@@ -43,6 +44,7 @@ export class RaceHud {
   readonly #dial = element('div');
   readonly #map: TrackMap;
   readonly #place = element('div');
+  readonly #damage = element('div');
   readonly #engine = element('div');
   #splits = 0;
   #penalties = 0;
@@ -74,7 +76,10 @@ export class RaceHud {
     this.#frameRate.dataset.testid = 'frame-rate';
     this.#place.className = 'place';
     this.#place.dataset.testid = 'race-place';
-    const clock = element('div', '', this.#time, this.#place, this.#notice);
+    this.#damage.className = 'damage';
+    this.#damage.dataset.testid = 'damage';
+    this.#damage.hidden = true;
+    const clock = element('div', '', this.#time, this.#place, this.#damage, this.#notice);
     clock.className = 'clock';
     this.#engine.className = 'engine-warning';
     this.#engine.setAttribute('role', 'alert');
@@ -93,6 +98,14 @@ export class RaceHud {
       this.#frameRate,
       brandImage('mark'),
     );
+  }
+
+  /** Says how much the car is damaged; nothing while it is whole. */
+  damage(level: DamageLevel | null): void {
+    this.#damage.hidden = level === null;
+    this.#damage.textContent = level
+      ? `${this.text.race.damage}: ${this.text.race.damages[level]}`
+      : '';
   }
 
   /** Forgets the notices of the previous attempt. */

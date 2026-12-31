@@ -120,7 +120,13 @@
     "best": "New best time",
     "first": "First time without penalties",
     "notClean": "Attempts with penalties do not count as the best time.",
-    "stuckTouch": "Car stuck"
+    "stuckTouch": "Car stuck",
+    "damage": "Damage",
+    "damages": {
+      "light": "light",
+      "medium": "medium",
+      "heavy": "heavy"
+    }
   },
   "gear": "Gear",
   "trackError": "The draft of the editor cannot be opened. Go back to the editor and check the track.",
@@ -358,7 +364,8 @@
     "dawn": "dawn",
     "sunset": "sunset",
     "dusk": "dusk",
-    "changing": "changes during the race"
+    "changing": "changes during the race",
+    "damage": "Damage marks"
   },
   "notes": {
     "beginner": "Automatic gearbox, antilock, traction and stability control.",

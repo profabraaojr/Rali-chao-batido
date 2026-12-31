@@ -213,3 +213,10 @@ As bordas da imagem borram em direção ao centro a partir de cerca de 80 km/h, 
 Desligado no nível baixo, com opção própria em Gráficos, e nunca usado quando o sistema pede menos
 movimento. Custa uma cópia da imagem e um desenho a mais só quando o carro está rápido; custo em
 celular não medido. Limite da conferência no GitHub ampliado de 50 para 75 minutos.
+
+## Dano leve (31/12/2026)
+
+Batidas amassam e riscam o carro do jogador no ponto atingido; no RX-01, para-choques, aerofólio e
+capô se soltam parcialmente; batidas fortes na frente apagam os faróis; aviso "Avaria" sob o
+cronômetro. Só visual: não muda a dirigibilidade nem os tempos. Some ao reiniciar. Adversários não
+são marcados. Sem troca de peças quebradas por novas na garagem. Opção "Avarias" nas configurações.

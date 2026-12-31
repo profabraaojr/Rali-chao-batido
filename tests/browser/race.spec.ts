@@ -129,3 +129,26 @@ test('starts a changing day dry and runs without errors', async ({ page }) => {
     .toBeGreaterThan(20);
   expect(problems).toEqual([]);
 });
+
+test('marks the car when it hits a tree, and mends it on a restart', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
+  await page.goto('/?direction=forward');
+  const damage = page.getByTestId('damage');
+  await expect(page.getByTestId('track-map')).toBeVisible({ timeout: 160_000 });
+  await expect(damage).toBeHidden();
+  // Full throttle and full lock: off the road, into the trees and posts.
+  await page.keyboard.down('ArrowUp');
+  await expect
+    .poll(async () => Number(await page.getByTestId('speed').textContent()), { timeout: 160_000 })
+    .toBeGreaterThan(30);
+  await page.keyboard.down('ArrowLeft');
+  await page.waitForTimeout(700);
+  await page.keyboard.up('ArrowLeft');
+  await expect(damage).toContainText('Avaria', { timeout: 200_000 });
+  await page.keyboard.up('ArrowUp');
+  await page.keyboard.press('Backspace');
+  await expect(damage).toBeHidden();
+  expect(problems).toEqual([]);
+});

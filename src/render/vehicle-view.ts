@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import type { CabinModel, CarModel, Links } from '../assets/car-model';
+import type { Damage } from '../game/damage';
 import { type ExtraId, type PaintJob, SWATCHES } from '../game/paint';
 import type { VehicleSpec } from '../vehicle/spec';
 import type { VehicleState, WheelState } from '../vehicle/vehicle';
 import { BodyDirt } from './body-dirt';
 import { CabinView } from './cabin-view';
+import { BROKEN_LAMPS, Dents } from './dents';
 import { applyPaint, type PaintZones } from './paint-job';
 import { createRim } from './rim';
 
@@ -37,6 +39,11 @@ export class VehicleView {
   readonly #headlamps: THREE.MeshStandardMaterial[];
   readonly #beam: THREE.SpotLight | null = null;
   readonly dirt: BodyDirt;
+  /** Only the player's car is marked by crashes. */
+  #dents: Dents | null = null;
+  #broken = false;
+  #lampsOn = true;
+  readonly #body: THREE.Object3D;
 
   constructor(
     model: CarModel,
@@ -49,7 +56,10 @@ export class VehicleView {
     const body = levels(model.bodies);
     this.#interior = nearOnly(model.interior.clone());
     this.group.add(body, this.#interior);
+    this.#body = body;
     // Each car switches its own lamps.
+    // Nothing of the body is shared between cars: each one is marked by its own crashes.
+    for (const name of ['sticker', 'glass', 'lens']) ownMaterial(body, name);
     this.#brake = ownMaterial(body, 'brake', 0xff0a04);
     this.#reverse = ownMaterial(body, 'reverse', 0xfff2dc);
     this.#headlamps = ownMaterial(body, 'led', 0xf2f6ff);
@@ -87,8 +97,21 @@ export class VehicleView {
   }
 
   setHeadlamps(on: boolean): void {
-    for (const material of this.#headlamps) material.emissiveIntensity = on ? 1.6 : 0.06;
-    if (this.#beam) this.#beam.intensity = on ? BEAM_INTENSITY : 0;
+    this.#lampsOn = on;
+    const lit = on && !this.#broken;
+    for (const material of this.#headlamps) material.emissiveIntensity = lit ? 1.6 : 0.06;
+    if (this.#beam) this.#beam.intensity = lit ? BEAM_INTENSITY : 0;
+  }
+
+  /** Call once on the player's car, before it is first drawn. */
+  acceptDamage(): void {
+    this.#dents = new Dents(this.#body);
+  }
+
+  setDamage(damage: Damage): void {
+    this.#dents?.set(damage);
+    this.#broken = damage.front >= BROKEN_LAMPS;
+    this.setHeadlamps(this.#lampsOn);
   }
 
   /** The detailed cabin arrives later, the first time that the player looks from inside. */
