@@ -8,7 +8,13 @@ import type { VehicleState } from '../vehicle/vehicle';
 
 /** The computer drivers of a race, before it is built. */
 export interface Field {
-  rivals: readonly { skill: Skill; livery: Livery }[];
+  rivals: readonly {
+    skill: Skill;
+    livery: Livery;
+    /** The car that this driver has, which may be another model. */
+    spec: VehicleSpec;
+    assets: CarAssets;
+  }[];
   /** Place of the player on the grid, from 0, the front. */
   slot: number;
 }
@@ -24,16 +30,12 @@ export class FieldDisplay {
     moves: number;
   }[];
 
-  constructor(
-    rivals: readonly Rival[],
-    assets: CarAssets,
-    spec: VehicleSpec,
-    { rivals: setups }: Field,
-  ) {
+  constructor(rivals: readonly Rival[], { rivals: setups }: Field) {
     this.#cars = rivals.map((rival, i) => {
       const state = rival.vehicle.state();
+      const { assets, spec, livery } = setups[i] as Field['rivals'][number];
       // No light beams: each one would cost on every frame.
-      const view = new VehicleView(assets.model, state, spec, setups[i]?.livery, false);
+      const view = new VehicleView(assets.model, state, spec, livery, false);
       this.scenery.add(view.group);
       return { rival, view, previous: state, current: state, moves: rival.moves };
     });

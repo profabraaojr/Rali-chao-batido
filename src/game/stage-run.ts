@@ -51,7 +51,7 @@ export class StageRun {
     this.race = new Race(stage.length, stage.splits);
     this.rivals = opponents.map(
       (opponent, i) =>
-        new Rival(world, stage, opponent.spec, opponent.skill, i % 2 === 0 ? 1.1 : -1.1),
+        new Rival(world, stage, opponent.spec, opponent.skill, i % 2 === 0 ? 1.6 : -1.6),
     );
     this.restart();
   }

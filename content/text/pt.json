@@ -477,7 +477,11 @@
       "easy": "fáceis",
       "medium": "médios",
       "hard": "difíceis"
-    }
+    },
+    "aboutMixed": "Seis etapas inspiradas em regiões de Mato Grosso, contra os outros modelos do jogo e o seu ({car}).",
+    "models": "Modelos",
+    "mixed": "misturados",
+    "same": "iguais ao seu"
   },
   "sound": {
     "engine": "Motor",

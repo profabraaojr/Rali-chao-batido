@@ -44,6 +44,18 @@ export function skillOf(difficulty: Difficulty, driver: number): Skill {
   return { topSpeed: topSpeed * form, cornering: cornering * form };
 }
 
+/** How much faster each model is than the Tiziu, in the hands of the same driver. */
+const PACE: Record<string, number> = { tiziu: 1, 'rx-01': 1.15, 'xt-01': 1.14 };
+
+/**
+ * Skill of a computer driver in a car of another model than the player's: one in a faster car
+ * holds back, and one in a slower car pushes harder, so that the race is close.
+ */
+export function evened({ topSpeed, cornering }: Skill, player: string, rival: string): Skill {
+  const share = (PACE[player] ?? 1) / (PACE[rival] ?? 1);
+  return { topSpeed: topSpeed * share, cornering: cornering * share };
+}
+
 /** A championship under way. Competitor 0 is the player; the others are the computer drivers. */
 export interface Championship {
   car: string;
@@ -52,13 +64,26 @@ export interface Championship {
   round: number;
   /** One total for each competitor. */
   points: number[];
+  /** The computer cars are of all the models, not only of the player's. */
+  mixed?: boolean;
 }
 
 export const startChampionship = (
   car: string,
   difficulty: Difficulty,
   grid: (typeof GRIDS)[number],
-): Championship => ({ car, difficulty, round: 0, points: Array.from({ length: grid }, () => 0) });
+  mixed = false,
+): Championship => ({
+  car,
+  difficulty,
+  round: 0,
+  points: Array.from({ length: grid }, () => 0),
+  ...(mixed ? { mixed } : {}),
+});
+
+/** Model of each computer driver, from the models there are: in turn, after the player's. */
+export const modelOf = <T>(models: readonly T[], player: number, driver: number): T =>
+  models[(player + 1 + driver) % models.length] as T;
 
 export const isOver = ({ round }: Championship): boolean => round >= ROUNDS.length;
 
@@ -86,7 +111,7 @@ export function score(championship: Championship, times: readonly number[]): Cha
 /** Keeps a stored championship only when all of it is understood. */
 export function parseChampionship(data: unknown): Championship | undefined {
   if (typeof data !== 'object' || data === null) return undefined;
-  const { car, difficulty, round, points } = data as Partial<Championship>;
+  const { car, difficulty, round, points, mixed } = data as Partial<Championship>;
   if (
     typeof car !== 'string' ||
     !DIFFICULTIES.includes(difficulty as Difficulty) ||
@@ -99,5 +124,11 @@ export function parseChampionship(data: unknown): Championship | undefined {
   ) {
     return undefined;
   }
-  return { car, difficulty: difficulty as Difficulty, round: round as number, points: [...points] };
+  return {
+    car,
+    difficulty: difficulty as Difficulty,
+    round: round as number,
+    points: [...points],
+    ...(mixed === true ? { mixed } : {}),
+  };
 }

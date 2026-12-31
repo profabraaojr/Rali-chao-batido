@@ -49,11 +49,13 @@ export class Attract implements Activity {
     this.#view = new VehicleView(assets.model, this.#current, spec, livery, false);
     this.#effects = new DrivingEffects(spec.wheel, { wet: false, sky: this.atmosphere.sky });
     const colours = ['#ffd100', '#c8102e'];
-    this.#field = new FieldDisplay(run.rivals, assets, spec, {
+    this.#field = new FieldDisplay(run.rivals, {
       slot: 0,
       rivals: colours.map((body) => ({
         skill: skillOf('medium', 0),
         livery: { zones: livery.zones, job: { colors: { body } } },
+        spec,
+        assets,
       })),
     });
     this.scenery.add(

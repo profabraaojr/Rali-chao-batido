@@ -23,3 +23,10 @@ ipês e vegetação regional própria; relevo a partir de dados reais; pôr do s
 **Limites:** abandonar ou reiniciar uma etapa permite repeti-la; tempos do campeonato não entram nos
 recordes; os adversários não desviam de quem vem atrás; desempenho com seis carros ainda não medido
 em celular.
+
+## Grid misto (31/12/2026)
+
+O campeonato pode ter os três modelos no grid (padrão) ou só o seu. Carro do mesmo modelo usa as
+suas peças; os outros largam originais. Para a disputa ficar próxima, o piloto do computador num
+carro mais rápido que o seu alivia o ritmo, e num mais lento força mais. Medido sozinho no nível
+médio, em Olaria e no Pantanal: diferença de até 3 s em cerca de 2 min; no difícil, até 4 s.

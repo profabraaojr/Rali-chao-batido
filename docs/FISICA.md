@@ -71,3 +71,12 @@ A pedido do responsável, depois de jogar. **Muda o traçado aprovado da Olaria.
 Parciais, cercas e avisos do navegador foram recalculados. Os melhores tempos feitos no traçado
 anterior continuam guardados, mas não são comparáveis.
 
+
+## Estabilidade e largura (31/12/2026)
+
+Pedido do autor: pistas mais largas e menos derrapagem. As seis pistas ficaram 30% mais largas. Nos
+níveis iniciante e intermediário, além do controle de rotação (folga de 0,05 rad/s, ganho 7), uma
+força lateral contém o deslizamento acima de 4 graus (ganho 4, até 0,3 g). O freio de mão libera a
+traseira e o nível profissional não mudou. Ângulo máximo em curva no cascalho a 100 km/h, medido no
+teste: Tiziu de 12 para 6 graus, RX-01 de 16 para 7, XT-01 de 14 para 7. Versão da física 4: tempos
+anteriores ficam marcados como da física antiga.

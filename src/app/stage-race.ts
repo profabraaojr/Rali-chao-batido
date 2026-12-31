@@ -83,7 +83,7 @@ export class StageRace implements Activity {
     locale: string,
     private readonly onFinish: (result: RaceResult) => void,
     livery?: Livery,
-    grid?: { field: Field; spec: VehicleSpec },
+    field?: Field,
     mountains = false,
   ) {
     this.#moves = run.moves;
@@ -98,8 +98,8 @@ export class StageRace implements Activity {
       ...(mountains ? { far: MOUNTAINS_SEEN } : {}),
     };
     this.#air = { wet: weather === 'rain', sky: this.atmosphere.sky };
-    if (grid) {
-      this.#field = new FieldDisplay(run.rivals, car, grid.spec, grid.field);
+    if (field) {
+      this.#field = new FieldDisplay(run.rivals, field);
       this.scenery.add(this.#field.scenery);
     }
     if (air.dome) this.scenery.add(createSky(air.sky, air.dome, air.sun.direction));
@@ -146,7 +146,10 @@ export class StageRace implements Activity {
     field?: Field,
     mountains = false,
   ): Promise<StageRace> {
-    const opponents = field?.rivals.map(({ skill }) => ({ spec: structuredClone(spec), skill }));
+    const opponents = field?.rivals.map((rival) => ({
+      spec: structuredClone(rival.spec),
+      skill: rival.skill,
+    }));
     const run = await StageRun.create(stage, spec, opponents, field?.slot);
     return new StageRace(
       run,
@@ -158,7 +161,7 @@ export class StageRace implements Activity {
       locale,
       onFinish,
       livery,
-      field ? { field, spec } : undefined,
+      field,
       mountains,
     );
   }

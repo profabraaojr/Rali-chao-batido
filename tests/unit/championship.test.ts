@@ -3,8 +3,10 @@ import { checkCourse } from '../../editor/checks';
 import { CARS } from '../../src/app/car-catalog';
 import { TRACKS } from '../../src/app/tracks';
 import {
+  evened,
   gridSlot,
   isOver,
+  modelOf,
   parseChampionship,
   ROUNDS,
   score,
@@ -121,4 +123,43 @@ describe('a race against the computer', () => {
     expect(result.finished).toBe(true);
     expect(result.putBack).toBeLessThanOrEqual(3);
   });
+});
+
+it('gives the computer the models in turn, starting after the one of the player', () => {
+  const models = ['a', 'b', 'c'];
+  expect([0, 1, 2, 3, 4].map((driver) => modelOf(models, 0, driver))).toEqual([
+    'b',
+    'c',
+    'a',
+    'b',
+    'c',
+  ]);
+  expect(parseChampionship(startChampionship('tiziu', 'easy', 4, true))?.mixed).toBe(true);
+});
+
+it('is finished by a mixed grid on the wide road', async () => {
+  const stage = new Stage(buildCourse((TRACKS[0] as (typeof TRACKS)[number]).track), 'forward');
+  const run = await StageRun.create(
+    stage,
+    structuredClone(CARS[0].spec),
+    [1, 2, 3, 4, 5].map((i) => ({
+      spec: structuredClone(modelOf(CARS, 0, i - 1).spec),
+      skill: skillOf('medium', i - 1),
+    })),
+  );
+  const done = () =>
+    run.race.phase === 'finished' && run.rivals.every((r) => r.race.phase === 'finished');
+  for (let i = 0; i < 120 * 320 && !done(); i += 1) {
+    run.step(autopilot(run, skillOf('medium', 2)));
+  }
+  expect(done()).toBe(true);
+  expect(run.rivals.reduce((sum, r) => sum + r.race.penalties.length, 0)).toBeLessThanOrEqual(4);
+  run.dispose();
+});
+
+it('holds back a faster model and pushes a slower one', () => {
+  const skill = skillOf('medium', 0);
+  expect(evened(skill, 'tiziu', 'tiziu')).toEqual(skill);
+  expect(evened(skill, 'tiziu', 'rx-01').topSpeed).toBeLessThan(skill.topSpeed);
+  expect(evened(skill, 'rx-01', 'tiziu').topSpeed).toBeGreaterThan(skill.topSpeed);
 });

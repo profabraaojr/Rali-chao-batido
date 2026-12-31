@@ -477,7 +477,11 @@
       "easy": "easy",
       "medium": "medium",
       "hard": "hard"
-    }
+    },
+    "aboutMixed": "Six rounds inspired by regions of Mato Grosso, against the other models of the game and yours ({car}).",
+    "models": "Cars",
+    "mixed": "mixed",
+    "same": "same as yours"
   },
   "sound": {
     "engine": "Engine",

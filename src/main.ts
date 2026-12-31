@@ -21,9 +21,11 @@ import {
   DIFFICULTIES,
   type Difficulty,
   DRIVERS,
+  evened,
   GRIDS,
   gridSlot,
   isOver,
+  modelOf,
   ROUNDS,
   type Round,
   score,
@@ -172,9 +174,14 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   const loadedCars = new Map<string, CarAssets>();
   let activity: Activity | null = null;
   let title: TitleScreen | null = null;
-  const championshipChoice: { difficulty: Difficulty; grid: (typeof GRIDS)[number] } = {
+  const championshipChoice: {
+    difficulty: Difficulty;
+    grid: (typeof GRIDS)[number];
+    mixed: boolean;
+  } = {
     difficulty: 'medium',
     grid: 6,
+    mixed: true,
   };
   let clock = createClock();
   /** What Esc does in the menu on the screen; the menus that wait for a choice have nothing. */
@@ -420,10 +427,10 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
     const words = text.championship;
     const current = profile.current.championship;
     if (!current) {
-      const { difficulty, grid } = championshipChoice;
+      const { difficulty, grid, mixed } = championshipChoice;
       menu.show(
         words.title,
-        [element('p', words.about.replace('{car}', chosen.spec.name))],
+        [element('p', (mixed ? words.aboutMixed : words.about).replace('{car}', chosen.spec.name))],
         [
           {
             label: `${words.difficulty}: ${words.levels[difficulty]}`,
@@ -440,10 +447,17 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
             },
           },
           {
+            label: `${words.models}: ${mixed ? words.mixed : words.same}`,
+            action: () => {
+              championshipChoice.mixed = !mixed;
+              showChampionship(2);
+            },
+          },
+          {
             label: words.begin,
             action: () => {
               profile.update((data) => {
-                data.championship = startChampionship(chosen.id, difficulty, grid);
+                data.championship = startChampionship(chosen.id, difficulty, grid, mixed);
               });
               showChampionship();
             },
@@ -527,17 +541,32 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
     );
   }
 
-  /** One round: every car is the car of the player, with the same parts, in another colour. */
+  /**
+   * One round. A computer car of the player's model has the same parts; one of another model is
+   * as it left the factory.
+   */
   function championshipRace(current: Championship, { track: id, direction }: Round): void {
     const car = findCar(current.car);
     const entry = findTrack(id);
-    const field: Field = {
-      slot: gridSlot(current),
-      rivals: current.points.slice(1).map((_, i) => ({
+    const drivers = current.points
+      .slice(1)
+      .map((_, i) => ({
+        model: current.mixed ? modelOf(CARS, CARS.indexOf(car), i) : car,
+        body: COLOURS[i] ?? '#c8102e',
         skill: skillOf(current.difficulty, i),
-        livery: { zones: car.zones, job: { colors: { body: COLOURS[i] ?? '#c8102e' } } },
-      })),
-    };
+      }))
+      .map((d) => ({ ...d, skill: evened(d.skill, car.id, d.model.id) }));
+    const fieldOf = async (): Promise<Field> => ({
+      slot: gridSlot(current),
+      rivals: await Promise.all(
+        drivers.map(async ({ model, body, skill }) => ({
+          skill,
+          livery: { zones: model.zones, job: { colors: { body } } },
+          spec: model === car ? specOf(car) : model.spec,
+          assets: await load(model),
+        })),
+      ),
+    });
     const finish = ({ times }: RaceResult) => {
       if (!times) return;
       const after = score(current, times);
@@ -547,7 +576,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
       showRound(after, times);
     };
     open(
-      (assets) =>
+      async (assets) =>
         StageRace.create(
           new Stage(courseOf(entry.track), direction),
           specOf(car),
@@ -565,7 +594,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
           locale,
           finish,
           liveryOf(car),
-          field,
+          await fieldOf(),
           entry.mountains,
         ),
       { car },

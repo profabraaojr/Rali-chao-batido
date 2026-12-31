@@ -49,6 +49,7 @@ function spinOnIce(car: Car, wheel: 0 | 2): number {
 /** Speed gained in a straight line with the left wheels on ice. Negative: less is better. */
 function exitSpeed(car: Car): number {
   car.vehicle.assists.tractionControl = false;
+  car.vehicle.assists.stability = false;
   car.launch(8);
   car.run(2, () => ({ throttle: 1, steer: -car.driftAngle() / 20 - car.yawRate() }));
   return -car.speed();

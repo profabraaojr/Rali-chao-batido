@@ -46,7 +46,7 @@ export interface Profile {
 /** Goes up whenever the format changes. Older files are then converted in `parseProfile`. */
 export const PROFILE_VERSION = 1;
 /** Goes up when a change makes old times unfair to compare with new ones. */
-export const PHYSICS = 3;
+export const PHYSICS = 4;
 
 /** Longest name that still fits the screens. */
 export const NAME_LENGTH = 20;

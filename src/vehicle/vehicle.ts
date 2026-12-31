@@ -109,9 +109,16 @@ const AIR_DENSITY = 1.2;
 /** Part of the slip of the peak that the steering adds to the angle of the curve. */
 const SLIP_ALLOWANCE = 0.55;
 /** Rotation beyond the asked one, in rad/s, that the stability leaves to the driver. */
-const YAW_FREE = 0.08;
+const YAW_FREE = 0.05;
 /** How fast the stability brings the car back, per second. */
-const STABILITY_GAIN = 5;
+const STABILITY_GAIN = 7;
+/**
+ * Angle between nose and travel, in radians, that the stability leaves to the driver; how fast it
+ * takes away the sideways speed beyond that, per second; and the most that it pushes, in g.
+ */
+const SLIDE_FREE = (4 * Math.PI) / 180;
+const SLIDE_GAIN = 4;
+const SLIDE_LIMIT = 0.3;
 const UP: Vec3 = { x: 0, y: 1, z: 0 };
 const FORWARD: Vec3 = { x: 0, y: 0, z: 1 };
 
@@ -318,6 +325,7 @@ export class Vehicle {
     });
 
     this.#stabilise(controls.handbrake, forwardSpeed, dot(angular, up));
+    this.#holdSlide(controls.handbrake, rotate(conjugate(rotation), velocity));
 
     const airSpeed = Math.sqrt(dot(velocity, velocity));
     const drag = 0.5 * AIR_DENSITY * this.spec.aerodynamics.dragArea * airSpeed;
@@ -448,6 +456,21 @@ export class Vehicle {
     );
     const up = rotate(this.body.rotation(), UP);
     this.body.addTorque(scale(up, (moment * grounded) / WHEEL_COUNT), true);
+  }
+
+  /**
+   * Takes away part of the sideways speed when the car slides more than a little, so that it goes
+   * where its nose points. The handbrake frees it, as does the level without assistance.
+   */
+  #holdSlide(handbrake: number, { x: side, z: speed }: Vec3): void {
+    if (!this.assists.stability || handbrake > 0.3 || speed < 6) return;
+    const grounded = this.#wheels.filter((wheel) => wheel.contact).length;
+    if (grounded < 2) return;
+    const excess = Math.abs(side) - speed * Math.tan(SLIDE_FREE);
+    if (excess <= 0) return;
+    const force = this.spec.mass * Math.min(excess * SLIDE_GAIN, GRAVITY * SLIDE_LIMIT);
+    const left = rotate(this.body.rotation(), { x: 1, y: 0, z: 0 });
+    this.body.addForce(scale(left, (-Math.sign(side) * force * grounded) / WHEEL_COUNT), true);
   }
 
   /** Angle, in radians, that the full command of the steering gives at a speed, without a slide. */
