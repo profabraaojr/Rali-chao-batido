@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import type { CarAssets } from '../assets/car-assets';
 import { type Atmosphere, STUDIO } from '../render/atmosphere';
+import { createGarageScene, WALL } from '../render/garage-scene';
 import { type Livery, VehicleView } from '../render/vehicle-view';
 import { disposeTree } from '../render/view';
 import { element } from '../ui/dom';
+import { icon } from '../ui/icons';
 import type { Text } from '../ui/text';
 import type { VehicleSpec } from '../vehicle/spec';
 import { restState } from '../vehicle/vehicle';
@@ -15,20 +17,32 @@ const DISTANCE = 6.4;
 const DRAG = 0.008;
 const IDLE_TURN = 0.25;
 /** Screens wider than this have the panel beside the car. The style sheet uses the same number. */
+/** Screens lower than this are telephones lying down. */
+const SHORT = 500;
 const NEAREST = 0.55;
 const FARTHEST = 1.6;
 
 /** Ready views: angle around the car, height of the eye, distance and what is looked at. */
 const VIEWS = {
   free: null,
-  front: { angle: 0, height: 0.12, distance: 6, target: TARGET },
-  rear: { angle: Math.PI, height: 0.16, distance: 6, target: TARGET },
+  front: { angle: 0, height: 0.15, distance: 6.8, target: TARGET },
+  rear: { angle: Math.PI, height: 0.18, distance: 6.8, target: TARGET },
   left: { angle: Math.PI / 2, height: 0.08, distance: 6.2, target: TARGET },
   right: { angle: -Math.PI / 2, height: 0.08, distance: 6.2, target: TARGET },
   wheel: { angle: 1.15, height: 0.08, distance: 2.6, target: new THREE.Vector3(0.75, 0.35, 1.2) },
   cockpit: null,
 } as const;
 export type GarageView = keyof typeof VIEWS;
+
+const VIEW_ICONS = {
+  front: 'front',
+  rear: 'rear',
+  left: 'left',
+  right: 'right',
+  wheel: 'wheel',
+  cockpit: 'steering',
+  free: 'front',
+} as const;
 
 /** The car on show, which the player turns and brings closer. The menu holds the choices. */
 export class Garage implements Activity {
@@ -37,6 +51,8 @@ export class Garage implements Activity {
   /** Buttons of the views, over the scene. */
   readonly #toolbar = element('div');
   #car: VehicleView;
+  /** The car upside down under the floor, which shows as its reflection. */
+  readonly #mirror = new THREE.Group();
   #view: GarageView = 'free';
   #zoom = 1;
   /** Fingers on the screen, to bring the car closer with two of them. */
@@ -55,14 +71,10 @@ export class Garage implements Activity {
     text: Text,
     private livery: Livery,
   ) {
-    const floor = new THREE.Mesh(
-      new THREE.CircleGeometry(60, 48).rotateX(-Math.PI / 2),
-      new THREE.MeshStandardMaterial({ color: 0x57504a, roughness: 0.75 }),
-    );
-    floor.receiveShadow = true;
     // No beam of light: on the floor of the workshop it would only hide the car.
     this.#car = new VehicleView(assets.model, restState(spec), spec, this.livery, false);
-    this.scenery.add(floor, ...workshop(), this.#car.group);
+    this.scenery.add(...createGarageScene(), this.#car.group, this.#mirror);
+    this.#reflect();
     this.#buildToolbar(text);
 
     const { signal } = this.#events;
@@ -112,11 +124,18 @@ export class Garage implements Activity {
     disposeTree(this.#car.group);
     this.#car = new VehicleView(this.assets.model, restState(spec), spec, livery, false);
     this.scenery.add(this.#car.group);
+    this.#reflect();
     this.#car.setInside(this.#view === 'cockpit');
     if (this.#view !== 'cockpit') return;
     const zoom = this.#zoom;
     this.look('cockpit');
     this.#zoom = zoom;
+  }
+
+  #reflect(): void {
+    this.#mirror.clear();
+    this.#mirror.scale.y = -1;
+    this.#mirror.add(this.#car.group.clone());
   }
 
   look(view: GarageView): void {
@@ -133,6 +152,7 @@ export class Garage implements Activity {
     }
     const inside = view === 'cockpit';
     this.#car.setInside(inside);
+    this.#mirror.visible = !inside;
     if (!inside) return;
     this.#angle = 0;
     const car = this.#car;
@@ -173,6 +193,8 @@ export class Garage implements Activity {
       if (view === 'free') continue;
       const node = button(words.views[view], () => this.look(view));
       node.dataset.view = view;
+      // The words stay in one piece, to be put under the drawing on small screens.
+      node.replaceChildren(icon(VIEW_ICONS[view]), element('span', words.views[view]));
       node.setAttribute('aria-pressed', 'false');
       this.#toolbar.append(node);
     }
@@ -206,8 +228,12 @@ export class Garage implements Activity {
     // The car must fit both the width and the height that are left.
     const fit =
       Math.max(1, 1.5 / free) * Math.max(1, (0.72 * height) / Math.max(1, height - below));
-    const distance = (ready?.distance ?? DISTANCE) * fit * this.#zoom;
-    const flat = Math.cos(this.#height) * distance;
+    const distance = Math.min((ready?.distance ?? DISTANCE) * fit * this.#zoom, WALL - 2.5);
+    // Lying telephones: closer to the car, which goes below the buttons of the views.
+    const short = height < SHORT;
+    const above = short ? this.#toolbar.getBoundingClientRect().bottom : 0;
+    const reach = short ? distance * 0.8 : distance;
+    const flat = Math.cos(this.#height) * reach;
     if (this.#view === 'cockpit') {
       // The eye of the driver; dragging turns the head.
       const [x, y, z] = this.assets.files.cameras.cockpit;
@@ -217,14 +243,14 @@ export class Garage implements Activity {
     } else {
       this.camera.position.set(
         target.x + Math.sin(this.#angle) * flat,
-        target.y + Math.sin(this.#height) * distance,
+        target.y + Math.sin(this.#height) * reach,
         target.z + Math.cos(this.#angle) * flat,
       );
       this.camera.lookAt(target);
       this.camera.fov = 40;
     }
     // Centres the car in the area that is left free.
-    this.camera.setViewOffset(width, height, aside / 2, below / 2, width, height);
+    this.camera.setViewOffset(width, height, aside / 2, (below - above) / 2, width, height);
     return TARGET;
   }
 
@@ -237,14 +263,4 @@ export class Garage implements Activity {
     this.#toolbar.remove();
     this.camera.clearViewOffset();
   }
-}
-
-/** Mark on the floor, where the car stands. */
-function workshop(): THREE.Object3D[] {
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(3.3, 3.45, 64).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0xffc400 }),
-  );
-  ring.position.y = 0.004;
-  return [ring];
 }

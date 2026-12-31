@@ -22,6 +22,8 @@ export class Menu {
   constructor(
     private readonly root: HTMLElement,
     private readonly tagline: string,
+    /** Words of the choices that go back or give something up. */
+    private readonly leaving: readonly string[] = [],
   ) {
     this.#box.className = 'panel menu';
     this.#box.setAttribute('role', 'dialog');
@@ -55,6 +57,7 @@ export class Menu {
       const button = element('button', '', element('span', label), icon('next', 'next'));
       if (name) button.prepend(icon(name));
       button.type = 'button';
+      if (this.leaving.includes(label)) button.classList.add('leave');
       button.addEventListener('click', action);
       return button;
     });

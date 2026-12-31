@@ -1,4 +1,5 @@
 import './ui/style.css';
+import './ui/theme.css';
 import type { Activity } from './app/activity';
 import { Attract } from './app/attract';
 import { CARS, type CatalogCar, findCar } from './app/car-catalog';
@@ -71,7 +72,14 @@ function find<T extends HTMLElement>(id: string): T {
 
 const { locale, text } = selectText(navigator.language);
 document.documentElement.lang = locale;
-const menu = new Menu(find('menu'), text.menu.tagline);
+const leaving = [
+  text.menu.back,
+  text.menu.abandon,
+  text.garage.back,
+  text.garage.backToGarage,
+  text.paint.discard,
+];
+const menu = new Menu(find('menu'), text.menu.tagline, leaving);
 
 function showError(error: unknown, explanation = text.startError): void {
   console.error(error);
@@ -109,7 +117,6 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   document.addEventListener('click', ({ target }) => {
     const button = target instanceof Element ? target.closest('#menu button, .views button') : null;
     if (!button) return;
-    const leaving = [text.menu.back, text.garage.back, text.garage.backToGarage, text.menu.abandon];
     sound.click(leaving.includes(button.textContent ?? '') ? 'back' : 'confirm');
   });
   let throttle = 0;

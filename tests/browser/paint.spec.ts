@@ -113,6 +113,7 @@ test('changes wheels, stripes and lamps of each car, and keeps them', async ({ p
   await page.reload();
   await paintShop(page);
   await button(page, /Tiziu/).click();
+  await expect(button(page, 'Confirmar escolha')).toBeVisible(SLOW);
   await button(page, 'Pintura').click();
   await expect(button(page, 'cinco raios')).toHaveAttribute('aria-pressed', 'true');
   await expect(button(page, 'faixas no topo')).toHaveAttribute('aria-pressed', 'true');

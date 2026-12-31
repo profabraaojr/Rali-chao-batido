@@ -162,12 +162,12 @@ export function blendAtmosphere(a: Atmosphere, b: Atmosphere, t: number): Atmosp
 /** Proving ground: clear day, seen up to the mountains. */
 export const OPEN_AIR: Atmosphere = { ...LIGHT.day, sky: 0xbcd2e2, fog: [250, 1500] };
 
-/** Workshop: dark walls around and strong lamps on the car. */
+/** Workshop: dark blue walls around and strong lamps on the car. */
 export const STUDIO: Atmosphere = {
-  sky: 0x1b1512,
-  fog: [18, 70],
-  sun: { color: 0xfff4e4, intensity: 3.2, direction: [30, 55, 40] },
-  ambient: { above: 0xfff1dd, below: 0x4a3426, intensity: 1.8 },
+  sky: 0x080c16,
+  fog: [24, 70],
+  sun: { color: 0xfff8f0, intensity: 4, direction: [30, 55, 40] },
+  ambient: { above: 0xe4efff, below: 0x3a5c96, intensity: 2.6 },
 };
 
 /** Open view. */

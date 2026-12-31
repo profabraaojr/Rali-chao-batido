@@ -10,7 +10,10 @@ import {
 } from '../game/paint';
 import type { PaintZones } from '../render/paint-job';
 import { element } from './dom';
+import { type IconName, icon } from './icons';
 import type { Text } from './text';
+
+const STRIPE_ICONS = { centre: 'stripeTop', side: 'stripeSide' } as const;
 
 export interface PaintBench {
   zones: PaintZones;
@@ -22,8 +25,15 @@ export interface PaintBench {
   change: (job: PaintJob, area: PaintArea, key: string) => void;
 }
 
-function choice(label: string, key: string, chosen: boolean, run: () => void): HTMLButtonElement {
+function choice(
+  label: string,
+  key: string,
+  chosen: boolean,
+  run: () => void,
+  name?: IconName,
+): HTMLButtonElement {
   const button = element('button', label);
+  if (name) button.prepend(icon(name));
   button.type = 'button';
   button.dataset.key = key;
   button.setAttribute('aria-pressed', String(chosen));
@@ -31,12 +41,18 @@ function choice(label: string, key: string, chosen: boolean, run: () => void): H
   return button;
 }
 
-function group(title: string, ...children: Node[]): HTMLElement {
+/** @param listed one choice under the other, each with its drawing */
+function group(title: string, name: IconName, listed: boolean, ...children: Node[]): HTMLElement {
   const box = element('div', '', ...children);
-  box.className = 'choices';
+  box.className = listed ? 'choices list' : 'choices';
   box.setAttribute('role', 'group');
   box.setAttribute('aria-label', title);
-  const section = element('section', '', element('h2', title), box);
+  const section = element(
+    'section',
+    '',
+    element('h2', '', icon(name), element('span', title)),
+    box,
+  );
   section.className = 'card';
   return section;
 }
@@ -80,73 +96,93 @@ export function paintContent({ zones, area, job, text, change }: PaintBench): HT
   own.append(element('b', current?.toUpperCase() ?? ''));
   own.className = 'own';
 
+  const pick = <T extends string | undefined>(
+    property: 'wheels' | 'stripes' | 'finish',
+    value: T,
+    label: string,
+    name?: IconName,
+  ) => {
+    const key = `${property}-${value ?? 'factory'}`;
+    return choice(
+      label,
+      key,
+      job[property] === value,
+      () => change({ ...job, [property]: value }, area, key),
+      name,
+    );
+  };
+  const decoration = (plain: boolean, label: string, name: IconName) => {
+    const key = plain ? 'deco-plain' : 'deco-racing';
+    const chosen = (job.plain === true) === plain;
+    return choice(label, key, chosen, () => change({ ...job, plain }, area, key), name);
+  };
+
   return [
     group(
       words.area,
-      ...zones.areas.map((name) =>
-        choice(nameOf(name), `area-${name}`, name === area, () =>
-          change(job, name, `area-${name}`),
-        ),
+      'car',
+      false,
+      ...zones.areas.map((id) =>
+        choice(nameOf(id), `area-${id}`, id === area, () => change(job, id, `area-${id}`)),
       ),
     ),
     group(
       `${words.colour}: ${nameOf(area)}`,
+      'palette',
+      false,
       choice(words.factory, 'color-factory', !current, () => colour(undefined, 'color-factory')),
       ...swatches,
       own,
     ),
     group(
       words.finish,
-      ...[undefined, ...FINISHES].map((finish) => {
-        const key = `finish-${finish ?? 'factory'}`;
-        return choice(
-          finish ? words.finishes[finish] : words.factory,
-          key,
-          job.finish === finish,
-          () => change({ ...job, finish }, area, key),
-        );
-      }),
+      'brush',
+      false,
+      ...[undefined, ...FINISHES].map((finish) =>
+        pick('finish', finish, finish ? words.finishes[finish] : words.factory),
+      ),
     ),
     group(
       words.wheels,
-      ...[undefined, ...RIM_STYLES].map((wheels) => {
-        const key = `wheels-${wheels ?? 'factory'}`;
-        return choice(wheels ? words.rims[wheels] : words.factory, key, job.wheels === wheels, () =>
-          change({ ...job, wheels }, area, key),
-        );
-      }),
+      'wheel',
+      true,
+      ...[undefined, ...RIM_STYLES].map((wheels) =>
+        pick('wheels', wheels, wheels ? words.rims[wheels] : words.factory, 'wheel'),
+      ),
     ),
     ...(zones.sideStripe
       ? [
           group(
             words.stripes,
-            ...[undefined, ...STRIPES].map((stripes) => {
-              const key = `stripes-${stripes ?? 'none'}`;
-              return choice(
+            'sticker',
+            true,
+            ...[undefined, ...STRIPES].map((stripes) =>
+              pick(
+                'stripes',
+                stripes,
                 stripes ? words.stripeKinds[stripes] : words.noStripes,
-                key,
-                job.stripes === stripes,
-                () => change({ ...job, stripes }, area, key),
-              );
-            }),
+                stripes ? STRIPE_ICONS[stripes] : 'none',
+              ),
+            ),
           ),
         ]
       : []),
-    ...(zones.extras ? [group(words.accessories, ...zones.extras.map(extra))] : []),
+    ...(zones.extras
+      ? [group(words.accessories, 'sliders', false, ...zones.extras.map(extra))]
+      : []),
     group(
       words.decoration,
+      'flag',
+      true,
       ...(zones.oneColour
         ? []
-        : [
-            choice(words.racing, 'deco-racing', !job.plain, () =>
-              change({ ...job, plain: false }, area, 'deco-racing'),
-            ),
-            choice(words.plain, 'deco-plain', job.plain === true, () =>
-              change({ ...job, plain: true }, area, 'deco-plain'),
-            ),
-          ]),
-      choice(words.allFactory, 'all-factory', false, () =>
-        change(factoryPaint(), area, 'all-factory'),
+        : [decoration(false, words.racing, 'flag'), decoration(true, words.plain, 'spray')]),
+      choice(
+        words.allFactory,
+        'all-factory',
+        false,
+        () => change(factoryPaint(), area, 'all-factory'),
+        'car',
       ),
     ),
   ];

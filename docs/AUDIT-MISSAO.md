@@ -189,3 +189,12 @@ Três modelos de roda (cinco raios, multirraios, fechada) nos três carros; faix
 lateral no Tiziu e no RX-01, com cor própria; cor das luzes no RX-01 e no XT-01. As rodas novas são
 faces geradas no código sobre a roda original, e não modelos do Blender. Não há preços nem economia:
 as peças são livres. Os melhoramentos de desempenho já existiam na oficina.
+
+## Visual dos menus (31/12/2026)
+
+Proposta do autor aplicada a todos os menus: painéis grafite, azul no que está escolhido, laranja no
+caminho de volta, ícones nas vistas, nos painéis e nas opções, e oficina 3D com luz azul, anel,
+armários, prateleiras, pneus e piso que reflete o carro. A tela de corrida e os botões de dirigir não
+mudaram. O nome continua "Rali", como na logo. O cenário é feito de formas simples, sem o realismo
+da imagem de referência. O reflexo desenha o carro duas vezes na garagem; custo em celular não
+medido.

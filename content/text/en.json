@@ -45,12 +45,7 @@
   },
   "wheels": {
     "title": "Wheels",
-    "names": [
-      "Front left",
-      "Front right",
-      "Rear left",
-      "Rear right"
-    ],
+    "names": ["Front left", "Front right", "Rear left", "Rear right"],
     "load": "Load (N)",
     "slip": "Slip (%)",
     "angle": "Angle (°)",
