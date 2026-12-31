@@ -99,6 +99,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   );
   camera.mode = settings.current.camera;
   camera.shake = settings.current.shake;
+  frameCamera();
   const sound = new GameSound(settings.current.volumes);
   // The browsers only let a page make sound after the player does something.
   for (const event of ['pointerdown', 'pointerup', 'touchend', 'keydown']) {
@@ -113,6 +114,12 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   });
   let throttle = 0;
   let frames = 0;
+  function frameCamera(): void {
+    const { reach, rise } = settings.current;
+    camera.reach = { near: 0.8, normal: 1, far: 1.3 }[reach];
+    camera.rise = { low: 0.75, normal: 1, high: 1.35 }[rise];
+  }
+
   const roots = { drive: find('drive'), wheels: find('wheels'), tuning: find('tuning') };
   const hud = find('hud');
 
@@ -308,6 +315,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
         settings.update(change);
         camera.mode = settings.current.camera;
         camera.shake = settings.current.shake;
+        frameCamera();
         sound.setVolumes(settings.current.volumes);
         camera.cut();
         activity?.apply?.(settings.current);
@@ -562,12 +570,28 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
           again(0),
         ),
         choice(
+          words.reach,
+          words[`reach_${settings.current.reach}`],
+          (s) => {
+            s.reach = nextChoice(CHOICES.reach, s.reach);
+          },
+          again(1),
+        ),
+        choice(
+          words.rise,
+          words[`rise_${settings.current.rise}`],
+          (s) => {
+            s.rise = nextChoice(CHOICES.rise, s.rise);
+          },
+          again(2),
+        ),
+        choice(
           words.assist,
           words[assist],
           (s) => {
             s.assist = nextChoice(CHOICES.assist, assist);
           },
-          again(1),
+          again(3),
         ),
         choice(
           words.hud,
@@ -575,7 +599,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
           (s) => {
             s.hud = nextChoice(CHOICES.hud, level);
           },
-          again(2),
+          again(4),
         ),
         choice(
           words.shake,
@@ -583,7 +607,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
           (s) => {
             s.shake = !shake;
           },
-          again(3),
+          again(5),
         ),
         choice(
           words.lens,
@@ -591,7 +615,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
           (s) => {
             s.lens = !lens;
           },
-          again(4),
+          again(6),
         ),
         choice(
           words.touch,
@@ -599,7 +623,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
           (s) => {
             s.touch = nextChoice(CHOICES.touch, buttons);
           },
-          again(5),
+          again(7),
         ),
         choice(
           words.fps,
@@ -607,7 +631,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
           (s) => {
             s.fps = !fps;
           },
-          again(6),
+          again(8),
         ),
         choice(
           words.intro,
@@ -615,7 +639,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
           (s) => {
             s.intro = !intro;
           },
-          again(7),
+          again(9),
         ),
         { label: text.menu.audio, action: () => showAudio(() => showSettings(parent)) },
         { label: text.menu.phone, action: () => showPhone(() => showSettings(parent)) },

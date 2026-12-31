@@ -126,6 +126,40 @@ describe('camera motion', () => {
   });
 });
 
+describe('dynamic and adjusted cameras', () => {
+  const moving = (over: Partial<VehicleState> = {}): VehicleState => ({
+    ...restState(parseVehicleSpec(tiziu)),
+    forwardSpeed: 20,
+    velocity: { x: 0, y: 0, z: 20 },
+    ...over,
+  });
+  const settle = (camera: CarCamera, state: VehicleState) => {
+    for (let i = 0; i < 120; i += 1) camera.update(state, 1 / 60);
+    return camera.camera.position.clone();
+  };
+
+  it('follows the distance and the height of the player', () => {
+    const near = new CarCamera();
+    const far = new CarCamera();
+    near.reach = 0.8;
+    far.reach = 1.3;
+    far.rise = 1.35;
+    const [a, b] = [settle(near, moving()), settle(far, moving())];
+    expect(-b.z).toBeGreaterThan(-a.z + 2);
+    expect(b.y).toBeGreaterThan(a.y);
+  });
+
+  it('swings to the outside of a slide', () => {
+    const camera = new CarCamera();
+    camera.mode = 'dynamic';
+    camera.shake = false;
+    const straight = settle(camera, moving());
+    // The car travels to its left of where the nose points.
+    const sliding = settle(camera, moving({ velocity: { x: 8, y: 0, z: 18 } }));
+    expect(Math.abs(sliding.x - straight.x)).toBeGreaterThan(1.5);
+  });
+});
+
 it('keeps the middle of the screen free of mud', () => {
   let seed = 1;
   const random = () => {

@@ -343,7 +343,16 @@
     "fps": "Show FPS",
     "top": "from above",
     "track": "Track",
-    "intro": "Opening film"
+    "intro": "Opening film",
+    "dynamic": "cinematic",
+    "reach": "Camera distance",
+    "reach_near": "near",
+    "reach_normal": "normal",
+    "reach_far": "far",
+    "rise": "Camera height",
+    "rise_low": "low",
+    "rise_normal": "normal",
+    "rise_high": "high"
   },
   "notes": {
     "beginner": "Automatic gearbox, antilock, traction and stability control.",

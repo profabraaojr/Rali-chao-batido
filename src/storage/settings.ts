@@ -15,6 +15,9 @@ export interface Settings {
   /** Buttons on the screen. `auto` shows them where the pointer is a finger. */
   touch: 'auto' | 'on' | 'off';
   steering: 'arrows' | 'wheel' | 'tilt';
+  /** Distance and height of the cameras that follow the car. */
+  reach: 'near' | 'normal' | 'far';
+  rise: 'low' | 'normal' | 'high';
   buttons: 'small' | 'medium' | 'large';
   vibration: boolean;
   /** Frames per second on the screen. */
@@ -39,7 +42,9 @@ export const ASSISTS: Record<AssistLevel, Assists> = {
 };
 
 export const CHOICES = {
-  camera: ['chase', 'far', 'top', 'hood', 'bumper', 'cockpit'],
+  camera: ['chase', 'far', 'top', 'hood', 'bumper', 'cockpit', 'dynamic'],
+  reach: ['near', 'normal', 'far'],
+  rise: ['low', 'normal', 'high'],
   assist: ['beginner', 'intermediate', 'pro'],
   hud: ['full', 'essential'],
   direction: ['forward', 'reverse'],
@@ -65,6 +70,8 @@ export const defaultSettings = (reducedMotion = false): Settings => ({
   lens: true,
   touch: 'auto',
   steering: 'arrows',
+  reach: 'normal',
+  rise: 'normal',
   buttons: 'medium',
   vibration: true,
   fps: false,
@@ -97,6 +104,8 @@ export function parseSettings(stored: string | null, fallback = defaultSettings(
     lens: flag(data.lens, fallback.lens),
     touch: one(CHOICES.touch, data.touch, fallback.touch),
     steering: one(CHOICES.steering, data.steering, fallback.steering),
+    reach: one(CHOICES.reach, data.reach, fallback.reach),
+    rise: one(CHOICES.rise, data.rise, fallback.rise),
     buttons: one(CHOICES.buttons, data.buttons, fallback.buttons),
     vibration: flag(data.vibration, fallback.vibration),
     fps: flag(data.fps, fallback.fps),

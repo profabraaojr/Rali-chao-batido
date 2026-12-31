@@ -58,15 +58,15 @@ describe('cabin', () => {
 });
 
 describe('cameras', () => {
-  it('goes through the six cameras and back to the first', () => {
+  it('goes through the seven cameras and back to the first', () => {
     const camera = new CarCamera();
-    const seen = Array.from({ length: 7 }, () => {
+    const seen = Array.from({ length: 8 }, () => {
       const { mode } = camera;
       camera.update(still, 0);
       camera.next();
       return mode;
     });
-    expect(seen).toEqual(['chase', 'far', 'top', 'hood', 'bumper', 'cockpit', 'chase']);
+    expect(seen).toEqual(['chase', 'far', 'top', 'hood', 'bumper', 'cockpit', 'dynamic', 'chase']);
   });
 
   it('looks ahead from the seat of the driver', () => {

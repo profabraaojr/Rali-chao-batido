@@ -343,7 +343,16 @@
     "fps": "Mostrar FPS",
     "top": "aérea",
     "track": "Pista",
-    "intro": "Abertura"
+    "intro": "Abertura",
+    "dynamic": "cinematográfica",
+    "reach": "Distância da câmera",
+    "reach_near": "perto",
+    "reach_normal": "normal",
+    "reach_far": "longe",
+    "rise": "Altura da câmera",
+    "rise_low": "baixa",
+    "rise_normal": "normal",
+    "rise_high": "alta"
   },
   "notes": {
     "beginner": "Câmbio automático, antitravamento, controle de tração e de estabilidade.",

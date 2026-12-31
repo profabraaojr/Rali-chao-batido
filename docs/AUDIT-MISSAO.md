@@ -155,3 +155,9 @@ Em Configurações, Celular: direção por setas, volante arrastável ou inclina
 pequenos, médios ou grandes; vibração nas pancadas (o iPhone não permite vibração a páginas).
 Testado com toque simulado. A inclinação foi testada só no cálculo, sem sensor real. Falta mudar a
 posição dos botões.
+
+## Câmeras (30/12/2026)
+
+Câmera cinematográfica (vai para fora na curva e na derrapagem, afasta na aceleração e no salto,
+aproxima na freada) e ajustes de distância e altura das câmeras externas. Não há proteção contra
+obstáculos além do terreno.
