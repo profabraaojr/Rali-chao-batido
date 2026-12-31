@@ -41,7 +41,8 @@ export const CARS: readonly [CatalogCar, ...CatalogCar[]] = [
     },
     // Measures from tools/blender/tiziu.py and livery.py, turned to the axes of the game.
     zones: {
-      areas: ['body', 'hood', 'roof', 'rims', 'calipers'],
+      areas: ['body', 'hood', 'roof', 'rims', 'calipers', 'stripes'],
+      sideStripe: [0.6, 0.7],
       base: '#0b1d3c',
       roofAbove: 1.3,
       hood: { from: 0.86, to: 1.77, above: 0.7, halfWidth: 0.62 },
@@ -63,7 +64,19 @@ export const CARS: readonly [CatalogCar, ...CatalogCar[]] = [
     },
     // The bonnet, the bumpers, the mirrors and the wing are apart in the model.
     zones: {
-      areas: ['body', 'hood', 'roof', 'bumpers', 'mirrors', 'spoiler', 'rims', 'calipers'],
+      areas: [
+        'body',
+        'hood',
+        'roof',
+        'bumpers',
+        'mirrors',
+        'spoiler',
+        'rims',
+        'calipers',
+        'stripes',
+        'lights',
+      ],
+      sideStripe: [0.64, 0.75],
       base: '#053ba8',
       roofAbove: 1.38,
       labels: [
@@ -90,7 +103,7 @@ export const CARS: readonly [CatalogCar, ...CatalogCar[]] = [
     },
     // A tube frame of one colour, with the seats and the shocks to choose.
     zones: {
-      areas: ['body', 'rims', 'calipers', 'seats'],
+      areas: ['body', 'rims', 'calipers', 'seats', 'lights'],
       names: { body: 'chassis', calipers: 'shocks' },
       extras: ['lamps', 'guards', 'decals'],
       oneColour: true,

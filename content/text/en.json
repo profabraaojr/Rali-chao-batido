@@ -45,7 +45,12 @@
   },
   "wheels": {
     "title": "Wheels",
-    "names": ["Front left", "Front right", "Rear left", "Rear right"],
+    "names": [
+      "Front left",
+      "Front right",
+      "Rear left",
+      "Rear right"
+    ],
     "load": "Load (N)",
     "slip": "Slip (%)",
     "angle": "Angle (°)",
@@ -406,7 +411,9 @@
       "calipers": "Brake calipers",
       "seats": "Seats",
       "chassis": "Frame",
-      "shocks": "Shocks and calipers"
+      "shocks": "Shocks and calipers",
+      "stripes": "Stripes",
+      "lights": "Lamps"
     },
     "finishes": {
       "gloss": "Gloss",
@@ -431,7 +438,19 @@
       "lamps": "Extra lamps",
       "guards": "Tube guards",
       "decals": "Stickers"
-    }
+    },
+    "wheels": "Wheel design",
+    "rims": {
+      "five": "five spokes",
+      "multi": "many spokes",
+      "disc": "closed"
+    },
+    "stripes": "Decals",
+    "stripeKinds": {
+      "centre": "stripes on top",
+      "side": "side stripe"
+    },
+    "noStripes": "no stripes"
   },
   "championship": {
     "title": "Championship",

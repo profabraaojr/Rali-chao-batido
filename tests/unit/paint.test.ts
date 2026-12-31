@@ -63,6 +63,15 @@ describe('paint of a car', () => {
 
   it('offers on each car only the areas that its model has', () => {
     expect(TIZIU.zones.areas).not.toContain('spoiler');
-    expect(RX01.zones.areas).toHaveLength(8);
+    expect(RX01.zones.areas).toHaveLength(10);
   });
+});
+
+it('keeps the wheels and stripes that exist, and drops the others', () => {
+  expect(parsePaint({ wheels: 'multi', stripes: 'side' })).toEqual({
+    colors: {},
+    wheels: 'multi',
+    stripes: 'side',
+  });
+  expect(parsePaint({ wheels: 'square', stripes: 'dots' })).toEqual(factoryPaint());
 });

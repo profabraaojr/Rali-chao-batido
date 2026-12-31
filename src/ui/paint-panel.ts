@@ -4,6 +4,8 @@ import {
   factoryPaint,
   type PaintArea,
   type PaintJob,
+  RIM_STYLES,
+  STRIPES,
   SWATCHES,
 } from '../game/paint';
 import type { PaintZones } from '../render/paint-job';
@@ -105,6 +107,31 @@ export function paintContent({ zones, area, job, text, change }: PaintBench): HT
         );
       }),
     ),
+    group(
+      words.wheels,
+      ...[undefined, ...RIM_STYLES].map((wheels) => {
+        const key = `wheels-${wheels ?? 'factory'}`;
+        return choice(wheels ? words.rims[wheels] : words.factory, key, job.wheels === wheels, () =>
+          change({ ...job, wheels }, area, key),
+        );
+      }),
+    ),
+    ...(zones.sideStripe
+      ? [
+          group(
+            words.stripes,
+            ...[undefined, ...STRIPES].map((stripes) => {
+              const key = `stripes-${stripes ?? 'none'}`;
+              return choice(
+                stripes ? words.stripeKinds[stripes] : words.noStripes,
+                key,
+                job.stripes === stripes,
+                () => change({ ...job, stripes }, area, key),
+              );
+            }),
+          ),
+        ]
+      : []),
     ...(zones.extras ? [group(words.accessories, ...zones.extras.map(extra))] : []),
     group(
       words.decoration,

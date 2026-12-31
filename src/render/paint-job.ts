@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { ExtraId, PaintArea, PaintJob } from '../game/paint';
+import { type ExtraId, type PaintArea, type PaintJob, SWATCHES } from '../game/paint';
 
 /** What the model of a car lets be painted, and where. */
 export interface PaintZones {
@@ -12,6 +12,8 @@ export interface PaintZones {
   oneColour?: boolean;
   /** Factory colour of the body in the texture, which the body colour replaces. */
   base: string;
+  /** Lowest and highest height of the stripe along the sides, when the car takes stripes. */
+  sideStripe?: readonly [number, number];
   /** The roof is what faces up above this height. */
   roofAbove: number;
   /** The bonnet, when the model does not have it apart: from and to along the car. */
@@ -32,8 +34,12 @@ export function applyPaint(root: THREE.Object3D, zones: PaintZones, job: PaintJo
     copies.set(key, material);
     return material;
   };
-  const { colors, finish, plain } = job;
-  const painted = Object.keys(colors).length > 0 || finish !== undefined || plain === true;
+  const { colors, finish, plain, stripes } = job;
+  const painted =
+    Object.keys(colors).length > 0 ||
+    finish !== undefined ||
+    plain === true ||
+    stripes !== undefined;
   if (!painted) return;
 
   root.traverse((object) => {
@@ -99,7 +105,7 @@ function setFinish(material: THREE.MeshPhysicalMaterial, finish: PaintJob['finis
 function paintMaterial(
   original: THREE.MeshPhysicalMaterial,
   zones: PaintZones,
-  { colors, finish, plain }: PaintJob,
+  { colors, finish, plain, stripes }: PaintJob,
   part: PaintArea | 'other',
 ): THREE.MeshPhysicalMaterial {
   const material = original.clone();
@@ -122,6 +128,11 @@ function paintMaterial(
         ...(hood && colors.hood ? [hood.from, hood.to, hood.above, hood.halfWidth] : [1, -1, 0, 0]),
       ),
     },
+    stripeMode: {
+      value: zones.sideStripe && stripes ? (stripes === 'centre' ? 1 : 2) : 0,
+    },
+    stripeColor: { value: color(colors.stripes ?? SWATCHES.black) },
+    stripeSide: { value: new THREE.Vector2(...(zones.sideStripe ?? [0, 0])) },
     roofColor: { value: color(colors.roof) },
     roofAbove: { value: colors.roof ? zones.roofAbove : 100 },
     labels: {
@@ -163,6 +174,9 @@ uniform vec3 hoodColor;
 uniform vec4 hoodPlace;
 uniform vec3 roofColor;
 uniform float roofAbove;
+uniform float stripeMode;
+uniform vec3 stripeColor;
+uniform vec2 stripeSide;
 uniform vec4 labels[4];`;
 
 /** After the colour of the texture is read. */
@@ -182,6 +196,11 @@ const REPAINT = `
     abs(vSpot.x) < hoodPlace.w && vFacing.y > 0.45;
   if (onHood) diffuseColor.rgb = hoodColor;
   if (vSpot.y > roofAbove && vFacing.y > 0.6) diffuseColor.rgb = roofColor;
+  bool onTop = stripeMode > 0.5 && stripeMode < 1.5 && vFacing.y > 0.45 &&
+    abs(vSpot.x) > 0.09 && abs(vSpot.x) < 0.25;
+  bool onSide = stripeMode > 1.5 && abs(vFacing.x) > 0.6 &&
+    vSpot.y > stripeSide.x && vSpot.y < stripeSide.y;
+  if (onTop || onSide) diffuseColor.rgb = stripeColor;
 }`;
 
 /** Copy of the texture of the small parts with other colours in some of its places. */

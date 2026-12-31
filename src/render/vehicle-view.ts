@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import type { CabinModel, CarModel, Links } from '../assets/car-model';
-import type { ExtraId, PaintJob } from '../game/paint';
+import { type ExtraId, type PaintJob, SWATCHES } from '../game/paint';
 import type { VehicleSpec } from '../vehicle/spec';
 import type { VehicleState, WheelState } from '../vehicle/vehicle';
 import { BodyDirt } from './body-dirt';
 import { CabinView } from './cabin-view';
 import { applyPaint, type PaintZones } from './paint-job';
+import { createRim } from './rim';
 
 /** Distance, in metres, from which each level of detail is used. */
 const LEVEL_DISTANCES = [0, 22, 70];
@@ -64,8 +65,14 @@ export class VehicleView {
     const { frontShare } = spec.transmission;
     this.#corners = initial.wheels.map((wheel, index) => {
       const driven = index < 2 ? frontShare > 0 : frontShare < 1;
-      return new Corner(model, wheel, index < 2, driven, spec.wheel.radius);
+      return new Corner(model, wheel, index < 2, driven, spec.wheel.radius, paint?.job);
     });
+    // Colour of the lamps of the player.
+    const lamp = paint?.job.colors.lights;
+    if (lamp) {
+      for (const material of this.#headlamps) material.emissive.set(lamp);
+      this.#beam?.color.set(lamp);
+    }
     this.setHeadlamps(true);
     this.group.add(...this.#corners.map((corner) => corner.group));
     this.update(initial);
@@ -134,12 +141,22 @@ class Corner {
     driven: boolean,
     /** Height of the hubs above the ground in the modelled car. */
     private readonly restHeight: number,
+    job?: PaintJob,
   ) {
     this.#side = Math.sign(position.x);
     this.group.scale.x = this.#side;
     this.group.position.set(position.x, 0, position.z);
 
     this.#wheel = levels(model.wheels);
+    if (job?.wheels) {
+      // Over the two nearest versions of the wheel; farther away it is too small to be told.
+      for (const [i, level] of this.#wheel.levels.slice(0, 2).entries()) {
+        const face = new THREE.Box3().setFromObject(model.wheels[i] as THREE.Object3D).max.x;
+        level.object.add(
+          createRim(job.wheels, restHeight, face, job.colors.rims ?? SWATCHES.silver),
+        );
+      }
+    }
     // The suspension is too small to be seen from the distance of the second level.
     const near = new THREE.Group();
     this.#hub.add(this.#wheel, nearOnly(model.gear[front ? 'hub_front' : 'hub_rear'].clone()));

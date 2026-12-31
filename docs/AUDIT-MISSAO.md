@@ -182,3 +182,10 @@ Opção de tempo "muda durante a prova": seca até um quarto do percurso, depois
 cai, o chão molha, a terra vira barro (menos aderência) e há relâmpago e trovão. O tempo não volta a
 abrir e não há neblina depois da chuva nem escolha de estação seca ou chuvosa. Visto apenas em
 imagens do navegador sem placa de vídeo; o custo em celular não foi medido.
+
+## Personalização dos carros (31/12/2026)
+
+Três modelos de roda (cinco raios, multirraios, fechada) nos três carros; faixas no topo ou na
+lateral no Tiziu e no RX-01, com cor própria; cor das luzes no RX-01 e no XT-01. As rodas novas são
+faces geradas no código sobre a roda original, e não modelos do Blender. Não há preços nem economia:
+as peças são livres. Os melhoramentos de desempenho já existiam na oficina.
