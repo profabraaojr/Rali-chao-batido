@@ -1,0 +1,356 @@
+{
+  "name": "Serra de São Vicente",
+  "points": [
+    {
+      "x": 0,
+      "z": 0,
+      "width": 8,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": 0,
+      "z": 115,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": 0,
+      "z": 230,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": 46.8,
+      "z": 335.1,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": 148.3,
+      "z": 389,
+      "width": 7.2,
+      "lift": 1,
+      "bank": 0
+    },
+    {
+      "x": 262.7,
+      "z": 401.1,
+      "width": 7.2,
+      "lift": 2,
+      "bank": 0
+    },
+    {
+      "x": 366,
+      "z": 451.5,
+      "width": 7.2,
+      "lift": 3,
+      "bank": 0
+    },
+    {
+      "x": 412.8,
+      "z": 556.5,
+      "width": 7.2,
+      "lift": 4,
+      "bank": 0
+    },
+    {
+      "x": 388.9,
+      "z": 669,
+      "width": 7.2,
+      "lift": 5,
+      "bank": 0
+    },
+    {
+      "x": 349.6,
+      "z": 777.1,
+      "width": 7.2,
+      "lift": 6,
+      "bank": 0
+    },
+    {
+      "x": 377.4,
+      "z": 888.7,
+      "width": 7.2,
+      "lift": 8,
+      "bank": 0
+    },
+    {
+      "x": 472.7,
+      "z": 953,
+      "width": 7.2,
+      "lift": 9,
+      "bank": 0
+    },
+    {
+      "x": 584.3,
+      "z": 980.8,
+      "width": 7.2,
+      "lift": 10,
+      "bank": 0
+    },
+    {
+      "x": 681.8,
+      "z": 1041.7,
+      "width": 7.2,
+      "lift": 11,
+      "bank": 0
+    },
+    {
+      "x": 721.2,
+      "z": 1149.8,
+      "width": 7.2,
+      "lift": 12,
+      "bank": 0
+    },
+    {
+      "x": 701.2,
+      "z": 1263.1,
+      "width": 7.2,
+      "lift": 13,
+      "bank": 0
+    },
+    {
+      "x": 681.2,
+      "z": 1376.3,
+      "width": 7.2,
+      "lift": 14,
+      "bank": 0
+    },
+    {
+      "x": 712.9,
+      "z": 1486.9,
+      "width": 7.2,
+      "lift": 15,
+      "bank": 0
+    },
+    {
+      "x": 803.6,
+      "z": 1557.7,
+      "width": 7.2,
+      "lift": 15,
+      "bank": 0
+    },
+    {
+      "x": 915.1,
+      "z": 1585.5,
+      "width": 7.2,
+      "lift": 14,
+      "bank": 0
+    },
+    {
+      "x": 1008.2,
+      "z": 1653.1,
+      "width": 7.2,
+      "lift": 13,
+      "bank": 0
+    },
+    {
+      "x": 1036,
+      "z": 1764.7,
+      "width": 7.2,
+      "lift": 12,
+      "bank": 0
+    },
+    {
+      "x": 1012.1,
+      "z": 1877.1,
+      "width": 7.2,
+      "lift": 11,
+      "bank": 0
+    },
+    {
+      "x": 1000.1,
+      "z": 1991.5,
+      "width": 7.2,
+      "lift": 10,
+      "bank": 0
+    },
+    {
+      "x": 1046.8,
+      "z": 2096.6,
+      "width": 7.2,
+      "lift": 8,
+      "bank": 0
+    },
+    {
+      "x": 1137.5,
+      "z": 2167.4,
+      "width": 7.2,
+      "lift": 6,
+      "bank": 0
+    },
+    {
+      "x": 1228.1,
+      "z": 2238.2,
+      "width": 7.2,
+      "lift": 4,
+      "bank": 0
+    },
+    {
+      "x": 1289,
+      "z": 2335.7,
+      "width": 7.2,
+      "lift": 3,
+      "bank": 0
+    },
+    {
+      "x": 1305,
+      "z": 2449.6,
+      "width": 7.2,
+      "lift": 2,
+      "bank": 0
+    },
+    {
+      "x": 1321,
+      "z": 2563.5,
+      "width": 7.2,
+      "lift": 1,
+      "bank": 0
+    },
+    {
+      "x": 1337,
+      "z": 2677.3,
+      "width": 7.2,
+      "lift": 0,
+      "bank": 0
+    }
+  ],
+  "runOff": 80,
+  "sections": [
+    {
+      "from": 1200,
+      "to": 1900,
+      "surface": "asphalt"
+    }
+  ],
+  "splits": {
+    "forward": [829, 1657, 2486],
+    "reverse": [829, 1657, 2486]
+  },
+  "notes": {
+    "forward": [
+      {
+        "at": 134,
+        "turn": "left",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 478,
+        "turn": "right",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 930,
+        "turn": "left",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 1294,
+        "turn": "right",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 1752,
+        "turn": "left",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 2098,
+        "turn": "right",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 2560,
+        "turn": "left",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 2926,
+        "turn": "right",
+        "grade": 6,
+        "details": []
+      }
+    ],
+    "reverse": [
+      {
+        "at": 246,
+        "turn": "left",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 588,
+        "turn": "right",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 934,
+        "turn": "left",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 1280,
+        "turn": "right",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 1742,
+        "turn": "left",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 2098,
+        "turn": "right",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 2550,
+        "turn": "left",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 2908,
+        "turn": "right",
+        "grade": 6,
+        "details": []
+      }
+    ]
+  },
+  "fences": [
+    {
+      "from": 1200,
+      "to": 1900
+    }
+  ],
+  "buildings": [],
+  "surface": "gravel",
+  "terrain": {
+    "seed": 41,
+    "hillHeight": 38,
+    "hillSize": 320
+  },
+  "vegetation": {
+    "kind": "cerrado",
+    "seed": 42,
+    "trees": 6,
+    "bushes": 14
+  },
+  "timeOfDay": "sunset"
+}

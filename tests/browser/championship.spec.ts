@@ -16,7 +16,7 @@ test('starts a championship, races the first round and can give it up', async ({
   await button('Carros no grid: 6').click();
   await button('Carros no grid: 4').click();
   await button('Começar campeonato').click();
-  await expect(menu).toContainText('Etapa 1/4: Olaria');
+  await expect(menu).toContainText('Etapa 1/6: Olaria');
   await expect(menu.getByRole('row')).toHaveCount(7);
   await page.screenshot({ path: test.info().outputPath('table.png') });
 
@@ -35,7 +35,7 @@ test('starts a championship, races the first round and can give it up', async ({
   // The round was not finished, so the championship is still at the first.
   await page.reload();
   await button('Campeonato').click();
-  await expect(menu).toContainText('Etapa 1/4');
+  await expect(menu).toContainText('Etapa 1/6');
   await button('Abandonar campeonato').click();
   await expect(button('Começar campeonato')).toBeVisible();
   expect(problems).toEqual([]);

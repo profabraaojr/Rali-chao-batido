@@ -17,6 +17,8 @@ export const ROUNDS: readonly Round[] = [
   { track: 'sao-jeronimo', direction: 'forward' },
   { track: 'chapada', direction: 'forward' },
   { track: 'pantanal', direction: 'forward' },
+  { track: 'sao-vicente', direction: 'forward' },
+  { track: 'jaciara', direction: 'forward' },
 ];
 
 /** Points by finishing place, from the winner. */

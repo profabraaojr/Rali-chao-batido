@@ -167,3 +167,11 @@ obstáculos além do terreno.
 Seis horários (amanhecer, manhã, meio-dia, tarde, pôr do sol, crepúsculo) com céu pintado, sol e
 nuvens em todas as pistas; ipê amarelo e roxo, buriti e pedras. As árvores são formas simples
 geradas no código, não modelos do Blender.
+
+## Geografia, bloco 2: água, pontes e duas pistas (31/12/2026)
+
+Pistas Serra de São Vicente e Jaciara; rios com ponte de madeira e guarda-corpo (Jaciara e
+Pantanal) e lagoas no Pantanal; campeonato com seis etapas. São fictícias e inspiradas nas regiões,
+sem reproduzir estrada ou relevo real. A ponte é uma faixa de terra pintada como madeira: não há
+vão por baixo. Sem cachoeiras. A água não tem ondas nem efeito sobre o carro, que não a alcança por
+causa do guarda-corpo (as lagoas ficam longe da pista).

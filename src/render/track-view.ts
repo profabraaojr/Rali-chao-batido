@@ -6,6 +6,7 @@ import type { Course, Stage } from '../track/stage';
 import { CELL_SIZE, roadSurface, type Terrain } from '../track/terrain';
 import { label } from './proving-ground-view';
 import { createVegetation } from './vegetation';
+import { createWater } from './water-view';
 import { WET_COLOR, WET_REFLECTION, WET_ROUGHNESS } from './wet-ground';
 
 /** Range of the distances stored in the road mask, in metres. */
@@ -36,6 +37,7 @@ export function createTrackView(
     ...createVegetation(course),
     ...buildings(course),
     ...posts(course),
+    ...createWater(course, sky),
   );
   const gates: [number, string][] = [
     [0, words.start],

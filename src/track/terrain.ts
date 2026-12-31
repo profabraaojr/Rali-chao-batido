@@ -4,6 +4,7 @@ import type { SurfaceName } from '../terrain/surfaces';
 import { CROSS_SLOPE, crestShape, findBerms, SHOULDER } from './berm';
 import type { Path, PathSample } from './path';
 import type { Track } from './track';
+import { BANK, BED, DECK_MARGIN, riverShare, riversOf, WATER } from './water';
 
 /** Side of the terrain cells, in metres. */
 export const CELL_SIZE = 2;
@@ -41,6 +42,8 @@ export interface Terrain {
   heightAt: (x: number, z: number) => number;
   /** Strength and side of the berm at a distance along the road. See berm.ts. */
   berm: (distance: number) => number;
+  /** Height of the water of each river and then of each pond. */
+  waterLevels: number[];
 }
 
 /** Builds the terrain: gentle hills, with the road cut into them, a shoulder and ditches. */
@@ -124,6 +127,32 @@ export function buildTerrain(track: Track, path: Path): Terrain {
     }
   }
 
+  // Water is dug out of everything except the strip of the road.
+  const rivers = riversOf(track, path).map((river, i) => ({
+    ...river,
+    road: road(track.bridges?.[i]?.at ?? 0),
+  }));
+  const ponds = (track.ponds ?? []).map((pond) => ({
+    ...pond,
+    level: naturalHeight(pond.x, pond.z),
+  }));
+  if (rivers.length + ponds.length > 0) {
+    for (let i = 0; i < size; i += 1) {
+      if ((edge[i] ?? FAR) <= DECK_MARGIN) continue;
+      const x = originX + (i % columns) * CELL_SIZE;
+      const z = originZ + Math.floor(i / columns) * CELL_SIZE;
+      const dig = (share: number, bed: number) => {
+        const height = heights[i] ?? 0;
+        if (share > 0 && bed < height) heights[i] = height + (bed - height) * share;
+      };
+      for (const river of rivers) dig(riverShare(river, x, z), river.road - BED);
+      for (const pond of ponds) {
+        const t = clamp((pond.radius + BANK - Math.hypot(x - pond.x, z - pond.z)) / BANK, 0, 1);
+        dig(t * t * (3 - 2 * t), pond.level - BED);
+      }
+    }
+  }
+
   const heightAt = (x: number, z: number): number => {
     const u = (x - originX) / CELL_SIZE;
     const v = (z - originZ) / CELL_SIZE;
@@ -152,6 +181,10 @@ export function buildTerrain(track: Track, path: Path): Terrain {
     naturalHeight,
     heightAt,
     berm,
+    waterLevels: [
+      ...rivers.map((river) => river.road - WATER),
+      ...ponds.map((pond) => pond.level - WATER),
+    ],
   };
 }
 

@@ -64,7 +64,7 @@ export class StageRun {
     const { terrain, scenery, track } = stage.course;
     return new StageRun(
       stage,
-      await createTerrainWorld(terrain, scenery.trees, track.buildings),
+      await createTerrainWorld(terrain, scenery.trees, [...track.buildings, ...scenery.rails]),
       spec,
       opponents,
       slot,

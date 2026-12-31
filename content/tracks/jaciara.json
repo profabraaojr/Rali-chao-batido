@@ -1,0 +1,327 @@
+{
+  "name": "Jaciara",
+  "points": [
+    {
+      "x": 0,
+      "z": 0,
+      "width": 8.200000000000001,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": 0,
+      "z": 115,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": 0,
+      "z": 230,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -31.7,
+      "z": 340.5,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -114.4,
+      "z": 420.4,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -226,
+      "z": 448.3,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -337.6,
+      "z": 476.1,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -449.2,
+      "z": 503.9,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -534.6,
+      "z": 580.8,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -558.5,
+      "z": 693.3,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -542.5,
+      "z": 807.2,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -546.6,
+      "z": 922.1,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -550.6,
+      "z": 1037.1,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -554.6,
+      "z": 1152,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -622.2,
+      "z": 1245,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -731.5,
+      "z": 1280.6,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -845.9,
+      "z": 1292.6,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -949.3,
+      "z": 1343,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -1006.8,
+      "z": 1442.6,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -1018.8,
+      "z": 1557,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -1030.8,
+      "z": 1671.3,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -1042.8,
+      "z": 1785.7,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -1103.8,
+      "z": 1883.2,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -1205.3,
+      "z": 1937.2,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -1306.9,
+      "z": 1991.2,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -1377.7,
+      "z": 2081.8,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -1401.6,
+      "z": 2194.3,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -1425.5,
+      "z": 2306.8,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    },
+    {
+      "x": -1449.4,
+      "z": 2419.3,
+      "width": 7.4,
+      "lift": 0,
+      "bank": 0
+    }
+  ],
+  "runOff": 80,
+  "sections": [
+    {
+      "from": 900,
+      "to": 1600,
+      "surface": "gravel"
+    }
+  ],
+  "splits": {
+    "forward": [769, 1538, 2306],
+    "reverse": [769, 1538, 2306]
+  },
+  "notes": {
+    "forward": [
+      {
+        "at": 248,
+        "turn": "right",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 702,
+        "turn": "left",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 1390,
+        "turn": "right",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 1750,
+        "turn": "left",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 2326,
+        "turn": "right",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 2676,
+        "turn": "left",
+        "grade": 6,
+        "details": []
+      }
+    ],
+    "reverse": [
+      {
+        "at": 244,
+        "turn": "right",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 584,
+        "turn": "left",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 1056,
+        "turn": "right",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 1504,
+        "turn": "left",
+        "grade": 5,
+        "details": []
+      },
+      {
+        "at": 2098,
+        "turn": "right",
+        "grade": 6,
+        "details": []
+      },
+      {
+        "at": 2664,
+        "turn": "left",
+        "grade": 6,
+        "details": []
+      }
+    ]
+  },
+  "fences": [],
+  "buildings": [],
+  "surface": "packedDirt",
+  "terrain": {
+    "seed": 51,
+    "hillHeight": 14,
+    "hillSize": 260
+  },
+  "vegetation": {
+    "kind": "forest",
+    "seed": 52,
+    "trees": 22,
+    "bushes": 24
+  },
+  "timeOfDay": "morning",
+  "bridges": [
+    {
+      "at": 635,
+      "length": 22
+    },
+    {
+      "at": 1387,
+      "length": 30
+    },
+    {
+      "at": 2288,
+      "length": 18
+    }
+  ]
+}

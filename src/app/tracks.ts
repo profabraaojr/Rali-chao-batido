@@ -1,11 +1,13 @@
 import chapada from '../../content/tracks/chapada.json';
+import jaciara from '../../content/tracks/jaciara.json';
 import olaria from '../../content/tracks/olaria.json';
 import pantanal from '../../content/tracks/pantanal.json';
 import saoJeronimo from '../../content/tracks/sao-jeronimo.json';
+import saoVicente from '../../content/tracks/sao-vicente.json';
 import { parseTrack, type Track } from '../track/track';
 
 export interface TrackEntry {
-  id: 'olaria' | 'sao-jeronimo' | 'chapada' | 'pantanal';
+  id: 'olaria' | 'sao-jeronimo' | 'chapada' | 'pantanal' | 'sao-vicente' | 'jaciara';
   track: Track;
   /** Table mountains on the horizon. */
   mountains: boolean;
@@ -20,6 +22,8 @@ export const TRACKS: readonly TrackEntry[] = [
   { id: 'sao-jeronimo', track: parseTrack(saoJeronimo), mountains: true },
   { id: 'chapada', track: parseTrack(chapada), mountains: true },
   { id: 'pantanal', track: parseTrack(pantanal), mountains: false },
+  { id: 'sao-vicente', track: parseTrack(saoVicente), mountains: true },
+  { id: 'jaciara', track: parseTrack(jaciara), mountains: false },
 ];
 
 export const findTrack = (id: string): TrackEntry =>

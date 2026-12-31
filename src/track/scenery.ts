@@ -2,7 +2,8 @@ import { createRandom } from '../core/random';
 import type { Path } from './path';
 import type { Terrain } from './terrain';
 import { CELL_SIZE } from './terrain';
-import type { Track } from './track';
+import type { Building, Track } from './track';
+import { inWater } from './water';
 
 export interface Plant {
   x: number;
@@ -16,6 +17,8 @@ export interface Scenery {
   trees: Plant[];
   bushes: Plant[];
   posts: Omit<Plant, 'scale'>[];
+  /** Rails of the bridges, which stop the car. */
+  rails: Building[];
 }
 
 /** Clear space between the road edge and each kind of object, in metres. */
@@ -29,7 +32,7 @@ const BUILDING_GAP = 3;
 function createFreeTest(track: Track, path: Path) {
   return (x: number, z: number, gap: number): boolean => {
     const { lateral, halfWidth } = path.locate(x, z);
-    if (Math.abs(lateral) - halfWidth < gap) return false;
+    if (Math.abs(lateral) - halfWidth < gap || inWater(track, path, x, z)) return false;
     return track.buildings.every(
       (b) => Math.hypot(x - b.x, z - b.z) > Math.hypot(b.width, b.length) / 2 + BUILDING_GAP,
     );
@@ -69,7 +72,26 @@ export function buildScenery(track: Track, path: Path, terrain: Terrain): Scener
       }
     }
   }
+  const rails: Scenery['rails'] = [];
+  for (const { at, length } of track.bridges ?? []) {
+    // In short pieces, which follow the bends of the road.
+    for (let distance = at - length / 2 - 3; distance < at + length / 2 + 3; distance += 3) {
+      const { x, z, directionX, directionZ, halfWidth } = path.at(distance + 1.5);
+      for (const side of [1, -1]) {
+        const offset = side * (halfWidth + 0.45);
+        rails.push({
+          x: x + directionZ * offset,
+          z: z - directionX * offset,
+          heading: (Math.atan2(directionX, directionZ) * 180) / Math.PI,
+          width: 0.25,
+          length: 3.1,
+          height: 0.9,
+        });
+      }
+    }
+  }
   return {
+    rails,
     trees: scatter(track.vegetation.trees, TREE_GAP),
     bushes: scatter(track.vegetation.bushes, BUSH_GAP),
     posts,

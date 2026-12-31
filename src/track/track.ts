@@ -71,6 +71,10 @@ export interface Track {
   /** Parts of the road with fences on both sides. */
   fences: { from: number; to: number }[];
   buildings: Building[];
+  /** Rivers that the road crosses, each at a distance along the centre line. */
+  bridges?: { at: number; length: number }[];
+  /** Still water beside the road. */
+  ponds?: { x: number; z: number; radius: number }[];
 }
 
 /** Plants of each kind of place. See render/vegetation.ts. */
@@ -163,6 +167,16 @@ export function parseTrack(data: unknown): Track {
     for (const [i, { surface }] of [track, ...track.sections].entries()) {
       const where = i === 0 ? 'surface' : `sections[${i - 1}].surface`;
       if (!Object.hasOwn(SURFACES, surface)) problems.push(`${where}: unknown "${surface}"`);
+    }
+    for (const [i, { at, length }] of (track.bridges ?? []).entries()) {
+      if (!(at > 0 && length >= 6 && length <= 60)) {
+        problems.push(`bridges[${i}]: expected a place on the road and 6 to 60 m of length`);
+      }
+    }
+    for (const [i, { x, z, radius }] of (track.ponds ?? []).entries()) {
+      if (!(Number.isFinite(x + z) && radius > 0 && radius <= 80)) {
+        problems.push(`ponds[${i}]: expected a centre and up to 80 m of radius`);
+      }
     }
     for (const list of ['sections', 'fences'] as const) {
       track[list].forEach(({ from, to }, i) => {
