@@ -14,6 +14,9 @@ export interface Settings {
   lens: boolean;
   /** Buttons on the screen. `auto` shows them where the pointer is a finger. */
   touch: 'auto' | 'on' | 'off';
+  steering: 'arrows' | 'wheel' | 'tilt';
+  buttons: 'small' | 'medium' | 'large';
+  vibration: boolean;
   /** Frames per second on the screen. */
   fps: boolean;
   /** Film of the opening, before the menu. */
@@ -44,6 +47,8 @@ export const CHOICES = {
   weather: ['dry', 'rain'],
   touch: ['auto', 'on', 'off'],
   volume: [100, 75, 50, 25, 0],
+  steering: ['arrows', 'wheel', 'tilt'],
+  buttons: ['small', 'medium', 'large'],
 } as const;
 
 /** The value after this one, going round. */
@@ -59,6 +64,9 @@ export const defaultSettings = (reducedMotion = false): Settings => ({
   shake: !reducedMotion,
   lens: true,
   touch: 'auto',
+  steering: 'arrows',
+  buttons: 'medium',
+  vibration: true,
   fps: false,
   intro: true,
   volumes: { engine: 75, effects: 75, ambient: 75, music: 50, interface: 75 },
@@ -88,6 +96,9 @@ export function parseSettings(stored: string | null, fallback = defaultSettings(
     shake: flag(data.shake, fallback.shake),
     lens: flag(data.lens, fallback.lens),
     touch: one(CHOICES.touch, data.touch, fallback.touch),
+    steering: one(CHOICES.steering, data.steering, fallback.steering),
+    buttons: one(CHOICES.buttons, data.buttons, fallback.buttons),
+    vibration: flag(data.vibration, fallback.vibration),
     fps: flag(data.fps, fallback.fps),
     intro: flag(data.intro, fallback.intro),
     volumes: Object.fromEntries(

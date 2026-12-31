@@ -28,6 +28,8 @@ const PATHS: Record<Icon | 'up' | 'down', string> = {
 
 /** How many times more the drawn wheel turns than the wheels of the car. */
 const WHEEL_TURNS = 2;
+/** Drag, in widths of the drawn wheel, that gives the whole steering. */
+const DRAG_REACH = 0.55;
 const WHEEL =
   '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rim" cx="50" cy="50" r="42"/><path class="spoke" d="M10 50h28M62 50h28M50 62v28"/><circle class="boss" cx="50" cy="50" r="13"/><path class="mark" d="M44 8h12"/></svg>';
 
@@ -40,6 +42,10 @@ export class TouchControls {
   readonly cluster: Cluster;
   /** Drawing of a steering wheel between the arrows, which turns with the car. */
   readonly #wheel = element('div');
+  /** The drawn wheel is dragged to steer. */
+  dragged = 0;
+  #dragging: { finger: number; x: number } | null = null;
+  #draggable = false;
   /** Which key each finger holds. */
   readonly #fingers = new Map<number, string>();
 
@@ -58,6 +64,24 @@ export class TouchControls {
     // A finger on the wheel counts for the arrow of that side.
     this.#wheel.className = 'wheel';
     this.#wheel.innerHTML = WHEEL;
+    this.#wheel.addEventListener('pointerdown', (event) => {
+      if (!this.#draggable) return;
+      event.preventDefault();
+      event.stopPropagation();
+      this.#wheel.setPointerCapture(event.pointerId);
+      this.#dragging = { finger: event.pointerId, x: event.clientX };
+    });
+    this.#wheel.addEventListener('pointermove', (event) => {
+      if (event.pointerId !== this.#dragging?.finger) return;
+      // Half a wheel to the side is the whole steering.
+      const reach = this.#wheel.offsetWidth * DRAG_REACH;
+      this.dragged = Math.max(-1, Math.min(1, (this.#dragging.x - event.clientX) / reach));
+    });
+    for (const end of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
+      this.#wheel.addEventListener(end, (event) => {
+        if (event.pointerId === this.#dragging?.finger) this.#letGo();
+      });
+    }
     steer.insertBefore(this.#wheel, steer.lastChild);
     const pedals = this.#group('pedals', [
       this.#button('brake', words.brake, 'KeyS', words.brake),
@@ -88,10 +112,25 @@ export class TouchControls {
     this.#wheel.style.transform = `rotate(${degrees}deg)`;
   }
 
+  /** Arrows, a wheel to drag, or the turn of the telephone. */
+  steering(kind: 'arrows' | 'wheel' | 'tilt'): void {
+    this.#draggable = kind === 'wheel';
+    this.root.dataset.steering = kind;
+    if (!this.#draggable) this.#letGo();
+  }
+
+  #letGo(): void {
+    this.#dragging = null;
+    this.dragged = 0;
+  }
+
   show(visible: boolean): void {
     if (this.root.hidden === !visible) return;
     this.root.hidden = !visible;
-    if (!visible) this.#releaseAll();
+    if (!visible) {
+      this.#releaseAll();
+      this.#letGo();
+    }
   }
 
   #button(icon: keyof typeof PATHS, name: string, code: string, caption = ''): HTMLButtonElement {

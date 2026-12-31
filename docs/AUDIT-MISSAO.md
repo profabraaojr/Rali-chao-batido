@@ -148,3 +148,10 @@ quatro tomadas de câmera, logo e "Pressione Start", aceitando Enter, espaço, c
 A e Start do controle; pode ser desligada nas configurações. Não há saltos nem filme gravado: é a
 própria simulação.
 
+
+## Controles do celular (30/12/2026)
+
+Em Configurações, Celular: direção por setas, volante arrastável ou inclinação do aparelho; botões
+pequenos, médios ou grandes; vibração nas pancadas (o iPhone não permite vibração a páginas).
+Testado com toque simulado. A inclinação foi testada só no cálculo, sem sensor real. Falta mudar a
+posição dos botões.

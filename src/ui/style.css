@@ -1855,3 +1855,27 @@ body[data-touch="true"] .track-map .drawing {
     animation: none;
   }
 }
+
+/* Steering with a wheel that is dragged, or with the turn of the telephone. */
+#touch[data-steering="wheel"] .steer button,
+#touch[data-steering="tilt"] .steer button {
+  display: none;
+}
+
+#touch[data-steering="wheel"] .wheel {
+  width: calc(var(--size) * 1.7);
+  height: calc(var(--size) * 1.7);
+  touch-action: none;
+}
+
+#touch[data-steering="wheel"] .cluster .gauge {
+  bottom: calc(var(--edge-bottom) + var(--size) * 1.7 + 0.5rem);
+}
+
+body[data-buttons="small"] #touch {
+  --size: clamp(3.5rem, 16vmin, 5.25rem);
+}
+
+body[data-buttons="large"] #touch {
+  --size: clamp(5rem, 22vmin, 7.5rem);
+}

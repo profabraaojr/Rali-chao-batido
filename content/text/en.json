@@ -98,7 +98,8 @@
     "tagline": "The thrill of Brazilian rally!",
     "driver": "Driver",
     "audio": "Audio",
-    "press": "Press Start to play"
+    "press": "Press Start to play",
+    "phone": "Phone"
   },
   "race": {
     "go": "Go!",
@@ -448,5 +449,25 @@
     "music": "Music",
     "interface": "Interface",
     "note": "On an iPhone, the silent switch also mutes the game."
+  },
+  "phone": {
+    "steering": "Steering",
+    "kinds": {
+      "arrows": "arrows",
+      "wheel": "wheel",
+      "tilt": "tilt the phone"
+    },
+    "size": "Button size",
+    "sizes": {
+      "small": "small",
+      "medium": "medium",
+      "large": "large"
+    },
+    "vibration": "Vibration",
+    "notes": {
+      "arrows": "Touch the arrows to steer.",
+      "wheel": "Drag the wheel to the sides.",
+      "tilt": "Turn the phone as a wheel. It may ask for permission."
+    }
   }
 }

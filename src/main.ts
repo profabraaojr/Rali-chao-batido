@@ -9,6 +9,7 @@ import { ProvingGround } from './app/proving-ground';
 import { type RaceResult, StageRace } from './app/stage-race';
 import { findTrack, TRACKS } from './app/tracks';
 import { CarAssets } from './assets/car-assets';
+import { Impacts } from './audio/mix';
 import { GameSound } from './audio/sound';
 import { CarCamera } from './camera/car-camera';
 import { FixedStepClock } from './core/fixed-step';
@@ -34,6 +35,7 @@ import { factoryPaint, type PaintArea, type PaintJob } from './game/paint';
 import { PHYSICS } from './game/profile';
 import { StageLog } from './game/stage-log';
 import { type Command, connectedPad, DriverInput, listenToKeyboard } from './input/driver-input';
+import { Tilt } from './input/tilt';
 import { View } from './render/view';
 import { browserStorage, ProfileStore } from './storage/profile-store';
 import {
@@ -616,6 +618,7 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
           again(7),
         ),
         { label: text.menu.audio, action: () => showAudio(() => showSettings(parent)) },
+        { label: text.menu.phone, action: () => showPhone(() => showSettings(parent)) },
         { label: text.menu.back, action: parent },
       ],
       false,
@@ -640,6 +643,65 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
             },
             () => showAudio(parent, i),
           ),
+        ),
+        { label: text.menu.back, action: parent },
+      ],
+      false,
+      'mark',
+      focused,
+    );
+  }
+
+  /** How the game is driven with the fingers. */
+  function showPhone(parent: () => void, focused = 0): void {
+    back = parent;
+    const words = text.phone;
+    const { steering, buttons, vibration } = settings.current;
+    const again = (index: number) => () => showPhone(parent, index);
+    menu.show(
+      text.menu.phone,
+      [element('p', words.notes[steering])],
+      [
+        {
+          label: `${words.steering}: ${words.kinds[steering]}`,
+          action: () => {
+            const next = nextChoice(CHOICES.steering, steering);
+            const save = () => {
+              settings.update((s) => {
+                s.steering = next;
+              });
+              showPhone(parent, 0);
+            };
+            if (next !== 'tilt') save();
+            // Refused or without a sensor: the arrows stay.
+            else {
+              tilt.allow().then((allowed) => {
+                if (allowed) save();
+                else {
+                  settings.update((s) => {
+                    s.steering = 'arrows';
+                  });
+                  showPhone(parent, 0);
+                }
+              }, showError);
+            }
+          },
+        },
+        choice(
+          words.size,
+          words.sizes[buttons],
+          (s) => {
+            s.buttons = nextChoice(CHOICES.buttons, buttons);
+          },
+          again(1),
+        ),
+        choice(
+          words.vibration,
+          vibration ? text.settings.on : text.settings.off,
+          (s) => {
+            s.vibration = !vibration;
+          },
+          again(2),
         ),
         { label: text.menu.back, action: parent },
       ],
@@ -923,6 +985,8 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
   const input = new DriverInput(handle);
   listenToKeyboard(input);
   const touch = new TouchControls(input, text);
+  const tilt = new Tilt();
+  const jolts = new Impacts();
   document.body.append(touch.root);
   let finger = matchMedia('(pointer: coarse)').matches;
   // A touch screen beside a mouse shows the buttons after the first touch.
@@ -947,6 +1011,11 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
     const { dataset } = document.body;
     dataset.touch = String(visible);
     dataset.fps = String(settings.current.fps);
+    const { steering, buttons } = settings.current;
+    dataset.buttons = buttons;
+    touch.steering(steering);
+    tilt.use(visible && steering === 'tilt');
+    input.analog = visible ? (steering === 'tilt' ? tilt.steer : touch.dragged) : 0;
     // Before anything is loaded, the menus stand in front of the landscape.
     dataset.home = String(activity === null);
     dataset.driving = activity instanceof ProvingGround ? 'ground' : 'race';
@@ -1001,7 +1070,14 @@ function start({ track, draft }: ReturnType<typeof chooseTrack>, direction: stri
     menu.updatePad(pad);
     input.updatePad(pad);
     showTouch();
-    sound.update(activity?.sound?.(throttle) ?? null, menu.open || title !== null);
+    const scape = activity?.sound?.(throttle) ?? null;
+    sound.update(scape, menu.open || title !== null);
+    // Only some telephones can vibrate for a page.
+    const blow = scape && !menu.open ? jolts.update(scape.car) : 0;
+    if (blow > 0.2 && settings.current.vibration && !touch.root.hidden) {
+      navigator.vibrate?.(Math.round(20 + 80 * blow));
+    }
+    if (!scape) jolts.clear();
     // Written for the tests, which cannot hear.
     frames += 1;
     if (frames % 8 === 0) {

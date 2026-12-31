@@ -98,7 +98,8 @@
     "tagline": "A emoção do rali brasileiro!",
     "driver": "Piloto",
     "audio": "Áudio",
-    "press": "Pressione Start para jogar"
+    "press": "Pressione Start para jogar",
+    "phone": "Celular"
   },
   "race": {
     "go": "Vai!",
@@ -448,5 +449,25 @@
     "music": "Música",
     "interface": "Interface",
     "note": "No iPhone, o botão de silencioso também cala o jogo."
+  },
+  "phone": {
+    "steering": "Direção",
+    "kinds": {
+      "arrows": "setas",
+      "wheel": "volante",
+      "tilt": "inclinar o celular"
+    },
+    "size": "Tamanho dos botões",
+    "sizes": {
+      "small": "pequeno",
+      "medium": "médio",
+      "large": "grande"
+    },
+    "vibration": "Vibração",
+    "notes": {
+      "arrows": "Toque nas setas para virar.",
+      "wheel": "Arraste o volante para os lados.",
+      "tilt": "Gire o celular como um volante. O aparelho pode pedir permissão."
+    }
   }
 }

@@ -62,6 +62,8 @@ export class DriverInput {
   #pad: PadState | null = null;
   #shift: -1 | 0 | 1 = 0;
   #steer = 0;
+  /** Steering of a wheel on the screen or of the turn of the telephone, from -1 to 1. */
+  analog = 0;
   #throttle = 0;
   #brake = 0;
   #resetSeconds = 0;
@@ -88,6 +90,7 @@ export class DriverInput {
   release(): void {
     this.#held.clear();
     this.#pad = null;
+    this.analog = 0;
   }
 
   /** Reads the gamepad once per frame. */
@@ -135,7 +138,7 @@ export class DriverInput {
     return {
       throttle: Math.max(this.#throttle, button(PAD.throttle)),
       brake: Math.max(this.#brake, button(PAD.brake)),
-      steer: clamp(this.#steer + stick, -1, 1),
+      steer: clamp(this.#steer + stick + this.analog, -1, 1),
       handbrake: Math.max(isHeld(KEYS.handbrake), button(PAD.handbrake)),
       shift,
     };
